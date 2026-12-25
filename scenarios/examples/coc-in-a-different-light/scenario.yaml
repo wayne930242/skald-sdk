@@ -513,6 +513,7 @@ inventory:
   - kind: handout
     key: county
     style: book
+    image: images/district.png
     locales:
       zh-TW:
         title: 郡地圖集的一頁

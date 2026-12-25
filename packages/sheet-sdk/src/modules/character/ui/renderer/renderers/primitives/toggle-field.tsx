@@ -15,6 +15,8 @@ export function ToggleFieldRenderer({ field }: FieldRendererProps<ToggleField>) 
   const { resolveI18n } = useSchemaI18n();
   const fieldLabel = resolveI18n(field.label);
   const stateLabel = resolveI18n(value ? field.onLabel : field.offLabel);
+  // A check that is merely thinner still reads as ticked, on screen and on paper: draw a box instead
+  const checkbox = !field.icon || field.icon === "Check";
 
   return (
     <button
@@ -32,11 +34,13 @@ export function ToggleFieldRenderer({ field }: FieldRendererProps<ToggleField>) 
         value ? "text-foreground" : "text-muted-foreground",
       )}
     >
-      <FieldIcon
-        name={field.icon}
-        fallback={Check}
-        className={cn("h-4 w-4", value && "fill-current")}
-      />
+      {checkbox ? (
+        <span aria-hidden="true" className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border border-current">
+          {value && <Check className="h-3 w-3" />}
+        </span>
+      ) : (
+        <FieldIcon name={field.icon} className={cn("h-4 w-4", value && "fill-current")} />
+      )}
       {fieldLabel && <span>{fieldLabel}</span>}
     </button>
   );

@@ -20,10 +20,12 @@ const casting = localizedOwn(castingText);
 const handoutFace = text(32_768);
 /** The papers a handout can be on: a notebook page of that kind. The database lists the same ones. */
 export const HANDOUT_STYLES = ["clipping", "journal", "letter", "note", "typed", "book"] as const;
-const handout = z.strictObject({
-  // Without a style, the page is a plain one.
-  ...item, kind: z.literal("handout"), style: z.enum(HANDOUT_STYLES).optional(),
-  locales: localizedOwn(z.strictObject({ title: text(120), body: handoutFace, back: handoutFace.optional() })),
+/** One line: on a paper only the first line after a picture is set as its caption. */
+const caption = text(200).refine((value) => !/[\r\n]/.test(value));
+const handout = (image: z.ZodType<string>) => z.strictObject({
+  // Without a style, the page is a plain one. A picture stands above the front's text, in every language.
+  ...item, kind: z.literal("handout"), style: z.enum(HANDOUT_STYLES).optional(), image: image.optional(),
+  locales: localizedOwn(z.strictObject({ title: text(120), caption: caption.optional(), body: handoutFace, back: handoutFace.optional() })),
 });
 const encounter = z.strictObject({
   ...item, kind: z.literal("encounter"), mode: z.enum(TURN_MODES).optional(),
@@ -56,11 +58,31 @@ const rollTable = z.strictObject({
     min: z.int(), max: z.int(), value: localizedOwn(text(SCENARIO_LIMITS.materialText)),
   }))).min(1).max(SCENARIO_LIMITS.rollRows),
 });
+/** What a table map marks a place with; the same list as its own (gm-materials.test.ts). */
+export const SCENARIO_MARKER_ICONS = ["pin", "skull", "coins", "eye", "flag", "home", "users", "star", "unknown", "rumor"] as const;
+/** The table's own text rule: no space around it. */
+const trimmed = (max: number) => text(max).refine((value) => value === value.trim());
+/** A number that SQL and JavaScript print alike, since both hash it. */
+const percent = z.number().min(0).max(100).refine((value) => Math.round(value * 1000) / 1000 === value);
+export const scenarioMarker = ownFields(z.strictObject({
+  key: idSchema,
+  /** Percent of the picture's width from the left, and of its height from the top. */
+  at: z.tuple([percent, percent]),
+  icon: z.enum(SCENARIO_MARKER_ICONS).optional(),
+  /** Without it, only GMs see the marker. */
+  visibility: z.enum(["gm", "public"]).optional(),
+  locales: localizedOwn(z.strictObject({
+    label: trimmed(SCENARIO_LIMITS.markerLabel), note: text(SCENARIO_LIMITS.markerNote).optional(),
+  })),
+}));
+export type ScenarioMarker = z.infer<typeof scenarioMarker>;
+export const scenarioMarkers = z.array(scenarioMarker).max(SCENARIO_LIMITS.mapMarkers);
 const inventorySchema = (image: z.ZodType<string>) => z.array(ownFields(z.discriminatedUnion("kind", [
   z.strictObject({ ...item, kind: z.literal("pc"), sheet: idSchema, casting: casting.optional() }),
   z.strictObject({ ...item, kind: z.literal("npc"), sheet: idSchema }),
-  handout,
-  z.strictObject({ ...item, kind: z.literal("map"), image, locales: localized(z.strictObject({ title: text(80) })) }),
+  handout(image),
+  z.strictObject({ ...item, kind: z.literal("map"), image, locales: localized(z.strictObject({ title: text(80) })),
+    markers: scenarioMarkers.optional() }),
   encounter, deck(image), rollTable,
 ]))).max(SCENARIO_LIMITS.inventory);
 const inventory = inventorySchema(imageNameSchema);
@@ -278,8 +300,24 @@ export function importIssues(document: ScenarioDocument, versionLicence?: string
     if (keys.has(entry.key)) issues.push({ code: "duplicate-id", detail: where });
     keys.add(entry.key);
     if ("locales" in entry) checkLocales(`${where}.locales`, entry.locales);
-    if (entry.kind === "map" || entry.kind === "handout") {
-      if (entry.kind === "map") checkImage(where, entry.image);
+    if (entry.kind === "map") {
+      checkImage(where, entry.image);
+      const marked = new Set<string>();
+      for (const [index, marker] of (entry.markers ?? []).entries()) {
+        const path = `${where}.markers.${index}`;
+        if (marked.has(marker.key)) issues.push({ code: "duplicate-id", detail: `${path}.key: ${marker.key}` });
+        marked.add(marker.key);
+        checkLocales(`${path}.locales`, marker.locales);
+        checkTranslation(path, marker.locales, "note");
+      }
+      continue;
+    }
+    if (entry.kind === "handout") {
+      if (entry.image) checkImage(where, entry.image);
+      checkTranslation(where, entry.locales, "caption");
+      if (!entry.image && Object.values(entry.locales).some(copy => copy.caption)) {
+        issues.push({ code: "manifest-invalid", detail: `${where}.caption: add an image or omit caption` });
+      }
       continue;
     }
     if (entry.kind === "encounter") {

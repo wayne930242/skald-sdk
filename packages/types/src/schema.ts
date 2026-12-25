@@ -8,7 +8,9 @@
  * - 資源追蹤（HP/SAN/MP 等）
  */
 
-import type { RollConfig } from "@skald/dice/roll-expression";
+import type { FieldChange, FieldChangeSource, RollConfig } from "@skald/dice/roll-expression";
+
+export type { FieldChange, FieldChangeSource };
 
 // ============================================================================
 // 基礎類型
@@ -1354,6 +1356,17 @@ export interface MacroTriggerButtonField extends FieldBase {
   };
 }
 
+/** 按鈕欄位：按下後直接改動角色卡的其他欄位（例如「休息」補滿資源），不擲骰。 */
+export interface ActionButtonField extends FieldBase {
+  type: "action-button";
+  /** 依序套用，全部成功或全部不動 */
+  changes: FieldChange[];
+  /** 圖示名稱，與 macro-trigger-button 相同 */
+  icon?: string;
+  /** 提示文字 */
+  tooltip?: string;
+}
+
 // ============================================================================
 // UI 語意欄位類型
 //
@@ -1495,6 +1508,7 @@ export type Field =
   | FateRefreshField
   | FateResetButtonField
   | MacroTriggerButtonField
+  | ActionButtonField
   | ListField
   | ToggleableReferenceField
   | ObjectField;
@@ -1565,6 +1579,7 @@ export const FIELD_TYPES = [
   "fate-refresh",
   "fate-reset-button",
   "macro-trigger-button",
+  "action-button",
   "list",
   "toggleable-reference",
   "object",

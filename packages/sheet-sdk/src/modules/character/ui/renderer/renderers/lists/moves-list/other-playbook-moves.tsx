@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@skald/sheet-sdk/lib/utils";
 import type { MoveDefinition } from "@skald/types/schema";
 import { Badge } from "@skald/sheet-sdk/components/ui/badge";
@@ -42,6 +43,7 @@ export function OtherPlaybookMoves({
   moves,
   getStatLabel,
 }: OtherPlaybookMovesProps) {
+  const tRenderer = useTranslations("renderer");
   const canSelectMore =
     adjustedMaxSelected !== undefined &&
     selectedMoves.length < adjustedMaxSelected;
@@ -61,15 +63,18 @@ export function OtherPlaybookMoves({
             <div
               key={move.id}
               className={cn(
-                "border rounded break-inside-avoid relative group",
+                // flow-root: on touch the remove button floats and the card holds it
+                "border rounded break-inside-avoid relative group no-hover:flow-root",
                 viewMode === "web" ? "p-3 text-sm" : "p-2 text-xs",
               )}
             >
               {/* Hover delete button */}
               {editable && (
                 <button
+                  type="button"
+                  aria-label={tRenderer("removeItem")}
                   onClick={() => handleToggleMove(move.id)}
-                  className="absolute top-1 right-1 text-destructive hover:text-destructive/80 opacity-0 group-hover:opacity-100 transition-opacity print:hidden"
+                  className="reveal-control absolute top-1 right-1 text-destructive hover:text-destructive/80 group-hover:opacity-100 transition-opacity no-hover:static no-hover:float-right no-hover:ml-1 print:hidden"
                 >
                   <X className="h-4 w-4" />
                 </button>

@@ -18,11 +18,28 @@ If the file does not load, the page lists each problem’s code, JSON pointer an
 
 The previewer does not run the character creation wizard. Import the pack on the site, read the import report, then try the wizard with the owner’s account.
 
+## Write your own
+
+Start from a copy of the example, then start the previewer:
+
+```sh
+bun run new system my-game "My Game" --locale en
+bun run dev
+```
+
+The first command makes `system-packs/my-game/` with your ID and name. Change `description` and `notice` in its `system.json` to your own, then open <http://localhost:3100/en/pack>. The page opens the pack you changed last.
+Each time you save a file, the page builds the pack again, says whether it compiled and shows the new sheet. The character you filled in stays.
+If the build fails, the page shows the same errors as `bun run system-pack build` and keeps the last sheet that worked.
+Reload the page after you add a folder. Git leaves `system-packs/` out, so keep a copy elsewhere.
+
+To write it with an AI agent, start the agent in the SDK folder and ask it to make a system with you. The [writing-systems](../.agents/skills/writing-systems/SKILL.md) skill tells it how to work: it edits the files, and you try the sheet.
+Select the text you want changed, choose **Talk to your agent** and say what you want. The agent answers in the same place. The conversation stays on your computer, in `.skald/`.
+
 ## Source files and format
 
 `skald/system-pack/v1` describes a whole game system. To add entries to a built-in system, write a [content pack](content-packs.md) instead; the two kinds of file are not interchangeable.
 
-Copy the [example’s source folder](../packages/sheet-sdk/src/scripts/system-pack/example/) and change one file at a time:
+A pack’s folder holds these files. Change one at a time:
 
 | Source | Purpose |
 | --- | --- |

@@ -56,3 +56,10 @@
     display: none !important;
   }
 }
+
+/* A labelled input gives its width to the dice button on its line; three digits still fit */
+@media screen {
+  [data-control-line] input:not(.view-mode-print *) {
+    min-width: 3rem;
+  }
+}

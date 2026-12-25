@@ -65,6 +65,7 @@ describe("Fate built-in fallback", () => {
     expect(onChange).not.toHaveBeenCalled();
     expect(onBlur).not.toHaveBeenCalled();
     expect(screen.getByDisplayValue("Current ghost story")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Remove item" }).length).toBeGreaterThan(0);
     expect(screen.getByDisplayValue("Legacy only")).toBeInTheDocument();
     expect(screen.getByText(/Older ghost story/)).toBeInTheDocument();
     expect(screen.getByText("0")).toBeInTheDocument();
@@ -91,6 +92,7 @@ describe("Fate built-in fallback", () => {
       <FateStuntListFieldRenderer field={{ id: "stunts", type: "fate-stunt-list" }} />
     </>, { mentalStress: { stress2: true, stress6: true }, stunts: { stunts: [stunt] } }, true);
     expect(screen.getByText("Marks outside current capacity: 6")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Remove item" })).toBeInTheDocument();
     expect(screen.getByText(/Ghosts look out for me/)).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: "1" })[0]);
     expect(onBlur).toHaveBeenCalledOnce();

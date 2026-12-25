@@ -5,6 +5,7 @@ export * from "./printer";
 export * from "./compiler";
 export * from "./evaluator";
 export * from "./lifecycle";
+export * from "./list-totals";
 export * from "./runtime";
 export * from "./lookup-overrides";
 export * from "./conformance";

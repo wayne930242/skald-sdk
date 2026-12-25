@@ -18,7 +18,7 @@ import { CORE_SCHEMA, load } from "js-yaml";
 import { z } from "zod";
 import { derivedFromSchema, LIBRARY_LOCALES, OUTGOING_LICENCES, type LibraryLocale } from "@skald/sheet-sdk/modules/library/licensing";
 import { idSchema, ID_PATTERN, IMAGE_NAME_PATTERN } from "./schema-values";
-import { HANDOUT_STYLES, importDiagnostics, importFields, sourceInventory } from "./import-package";
+import { HANDOUT_STYLES, SCENARIO_MARKER_ICONS, importDiagnostics, importFields, sourceInventory } from "./import-package";
 import type { Report } from "./markdown-file";
 import { PROMOTION_CSS_PATTERN, sourcePromotion } from "./promotion/schema";
 import { classifySeedPackPath } from "./seeds/source";
@@ -69,6 +69,14 @@ export function readScenarioManifest(raw: unknown, report: Report) {
       for (const key of issue.keys) diagnostics.push({ code: "manifest-invalid", detail: `${path}.${key}${!/^[\w-]+$/.test(key) ? " (put quotes around a text that has a comma)" : ""}` });
     } else if (issue.path[0] === "inventory" && issue.path[2] === "locales" && issue.path[4] === "back") {
       diagnostics.push({ code: "manifest-invalid", detail: `${path}: use non-blank text without NUL or omit back` });
+    } else if (issue.path[0] === "inventory" && issue.path[2] === "locales" && issue.path[4] === "caption") {
+      diagnostics.push({ code: "manifest-invalid", detail: `${path}: use one line of text or omit caption` });
+    } else if (issue.path[0] === "inventory" && issue.path[2] === "markers" && issue.path[4] === "at") {
+      diagnostics.push({ code: "manifest-invalid", detail: `${path}: use two numbers from 0 to 100 with up to three decimals, from the left and from the top` });
+    } else if (issue.path[0] === "inventory" && issue.path[2] === "markers" && issue.path[4] === "icon") {
+      diagnostics.push({ code: "manifest-invalid", detail: `${path}: use ${SCENARIO_MARKER_ICONS.join(", ")} or omit icon` });
+    } else if (issue.path[0] === "inventory" && issue.path[2] === "markers" && issue.path[4] === "visibility") {
+      diagnostics.push({ code: "manifest-invalid", detail: `${path}: use gm or public` });
     } else if (issue.path[0] === "inventory" && issue.path[2] === "style") {
       diagnostics.push({ code: "manifest-invalid", detail: `${path}: use ${HANDOUT_STYLES.join(", ")} or omit style` });
     } else if (issue.path[0] === "newTable" && issue.code === "invalid_value" && issue.values.length > 1) {

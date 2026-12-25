@@ -60,7 +60,7 @@ function shapeOf(value: unknown): JsonShape | "null" {
 }
 
 /** Fields that only display; they hold no data of their own. */
-const DISPLAY_TYPES = new Set(["divider", "heading", "stat-list", "macro-trigger-button", "fate-reset-button"]);
+const DISPLAY_TYPES = new Set(["divider", "heading", "stat-list", "macro-trigger-button", "action-button", "fate-reset-button"]);
 
 function optionsOf(raw: unknown, valueKey: "value" | "id"): SheetOption[] | undefined {
   if (!Array.isArray(raw)) return undefined;

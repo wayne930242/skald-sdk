@@ -2,6 +2,7 @@
 "use client";
 
 import type { ComputedField } from "@skald/types/schema";
+import { ControlLine } from "@skald/sheet-sdk/components/ui/control-slot";
 import { useFieldValue } from "@skald/sheet-sdk/modules/character/ui/renderer/schema-context";
 import {
   SheetInput,
@@ -39,9 +40,11 @@ export function ComputedFieldRenderer({
         <span className="text-3xs text-muted-foreground font-medium tracking-wide uppercase">
           {label}
         </span>
-        <span className="text-lg font-bold bg-muted print:bg-transparent print:border-b print:border-black px-2 w-[62px] text-center">
-          {String(value ?? "")}
-        </span>
+        <ControlLine className="min-w-[62px] items-center">
+          <span className="text-lg font-bold bg-muted print:bg-transparent print:border-b print:border-black px-2 w-[62px] text-center">
+            {String(value ?? "")}
+          </span>
+        </ControlLine>
       </div>
     );
   }

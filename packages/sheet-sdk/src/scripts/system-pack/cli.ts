@@ -19,7 +19,7 @@ import {
   type SystemPackIssue,
 } from "@skald/sheet-sdk/modules/systems";
 import type { JsonObject } from "@skald/sheet-sdk/modules/sheet-schema";
-import { findSheetIssues, findUnknownPageFields } from "@skald/sheet-sdk/modules/templates/sheet-artifact";
+import { findAuthorWarnings, findSheetIssues } from "@skald/sheet-sdk/modules/templates/sheet-artifact";
 import { buildSystemPack, systemPackText } from "./build";
 import { SystemPackBuildError } from "./markdown";
 
@@ -78,9 +78,8 @@ function describe(pack: SystemPack, bytes: number, io: SystemPackCliIo): void {
   io.log(`  entries: ${entries} in ${collections.length} collections`);
   io.log(`  game data: ${Object.keys(pack.gameData ?? {}).length} keys`);
   io.log(`  hash: ${pack.hash}`);
-  // The site takes such a pack; the field just never shows, so the author hears of it here.
-  const { schema, template } = pack.system;
-  for (const { code, path: at, message } of findUnknownPageFields({ schema, template } as unknown as JsonObject)) {
+  // The site takes such a pack; the field never shows or its roll fails, so the author hears of it here.
+  for (const { code, path: at, message } of findAuthorWarnings(pack.system as unknown as JsonObject)) {
     io.error(`warning: ${code} ${issuePointer(at)}: ${message}`);
   }
 }

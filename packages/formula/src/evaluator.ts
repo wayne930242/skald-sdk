@@ -1,4 +1,4 @@
-import { FORMULA_COMPILER_VERSION, FORMULA_LANGUAGE } from "./policy";
+import { FORMULA_COMPILER_VERSION, FORMULA_LANGUAGE, FORMULA_LIST_FUNCTIONS } from "./policy";
 import type {
   CompiledFormulaExpression,
   FormulaEvaluationContext,
@@ -59,7 +59,7 @@ function evaluateReference(
   if (reference.scope === "list") {
     return failure(
       "evaluation_error",
-      "List aggregate runtime is not available for this compiled formula."
+      "A List column is read only by a function that totals it."
     );
   }
   const source = reference.scope === "row" ? context.row : context.character;
@@ -73,6 +73,10 @@ function evaluateReference(
       `Reference ${reference.fieldId} has no value.`
     );
   }
+  // How `evaluateRows` hands on a value that could not be worked out, whatever its type
+  if (Number.isNaN(resolved)) {
+    return failure("evaluation_error", `Reference ${reference.fieldId} could not be worked out.`);
+  }
   if (typeof resolved !== expression.valueType) {
     return failure(
       "evaluation_error",
@@ -80,6 +84,18 @@ function evaluateReference(
     );
   }
   return value(resolved);
+}
+
+/** The numbers a List column holds; an empty one has none. NaN stands for a row formula that failed (`evaluateRows`). */
+function listColumn(
+  { listFieldId = "", fieldId }: Extract<FormulaExpression, { op: "reference" }>["reference"],
+  { lists }: FormulaEvaluationContext
+): number[] {
+  const rows = lists && Object.hasOwn(lists, listFieldId) ? lists[listFieldId] : [];
+  return rows.flatMap((row) => {
+    const item = Object.hasOwn(row, fieldId) ? row[fieldId] : undefined;
+    return typeof item === "number" ? [item] : [];
+  });
 }
 
 function evaluateCall(
@@ -106,6 +122,14 @@ function evaluateCall(
 
   const evaluated: FormulaValue[] = [];
   for (const argument of expression.arguments) {
+    if (argument.op === "reference" && argument.reference.scope === "list" && FORMULA_LIST_FUNCTIONS.has(expression.function)) {
+      const column = listColumn(argument.reference, context);
+      if (column.some(Number.isNaN)) {
+        return failure("evaluation_error", `A row of ${argument.reference.listFieldId} has no valid ${argument.reference.fieldId}.`);
+      }
+      for (const item of column) evaluated.push(item);
+      continue;
+    }
     const result = evaluateExpression(argument, context);
     if (!result.success) return result;
     evaluated.push(result.value);
@@ -140,6 +164,8 @@ function evaluateCall(
       `${expression.function} received a non-number argument.`
     );
   }
+  // Only a List without a number leaves nothing to total: a new character's 0, not an error
+  if (numbers.length === 0) return value(0);
   switch (expression.function) {
     case "ABS":
       return value(Math.abs(numbers[0]));
@@ -148,9 +174,9 @@ function evaluateCall(
     case "COUNT":
       return value(numbers.length);
     case "MAX":
-      return value(Math.max(...numbers));
+      return value(numbers.reduce((most, item) => Math.max(most, item)));
     case "MIN":
-      return value(Math.min(...numbers));
+      return value(numbers.reduce((least, item) => Math.min(least, item)));
     case "SUM":
       return value(numbers.reduce((sum, item) => sum + item, 0));
     case "ROUND":

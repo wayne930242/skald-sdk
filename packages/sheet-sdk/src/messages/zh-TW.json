@@ -1,5 +1,16 @@
 {
   "renderer": {
+    "changes": {
+      "changed": "{field}：{before} → {after}",
+      "unchanged": "{action}：沒有需要改動的數值",
+      "undo": "復原",
+      "changedSince": "之後又改過的數值維持不變。",
+      "on": "開",
+      "off": "關",
+      "empty": "空白",
+      "insufficient": "{field}不夠：需要 {needed}，目前剩下 {available}。",
+      "failed": "這張角色卡無法完成這項改動。"
+    },
     "unknownFieldType": "未知欄位類型：{type}",
     "computedColumnMissingFormula": "欄位「{column}」是 computed 但沒有設定 formula",
     "refreshDerivedValue": "依範本公式重新計算",

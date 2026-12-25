@@ -34,6 +34,7 @@ import {
   PopoverAnchor,
   PopoverContent,
 } from "@skald/sheet-sdk/components/ui/popover";
+import { useInControlSlot } from "@skald/sheet-sdk/components/ui/control-slot";
 import { FieldIcon } from "../../primitives/field-icon";
 import { registerFieldRenderer, type FieldRendererProps } from "../../registry";
 import { cn } from "@skald/sheet-sdk/lib/utils";
@@ -89,6 +90,7 @@ export function TextFieldRenderer({ field }: FieldRendererProps<TextField>) {
     useSchema();
   const { resolveI18n } = useSchemaI18n();
   const runHandler = useRunFieldHandler();
+  const inControlSlot = useInControlSlot();
 
   const labelPosition = (field.labelPosition || "left") as SheetLabelPosition;
   // On a form every input shows its box (a "plain" sheet textarea has none), and a
@@ -190,6 +192,45 @@ export function TextFieldRenderer({ field }: FieldRendererProps<TextField>) {
     if (hasSuggestions && !isSuggestionOpen) setIsSuggestionOpen(true);
   };
 
+  const actionVisible =
+    !!fieldAction &&
+    (setupMode || field.id === "lifeEventTitle") &&
+    evaluateCondition(fieldAction.visibleWhen, data);
+
+  const handleActionClick = () => {
+    if (!fieldAction || !setData || !handlers) return;
+    if (isLegacyFieldAction(fieldAction)) {
+      const handler = handlers[fieldAction.handler];
+      if (handler) runHandler(handler, data, setData);
+    }
+    onBlur?.();
+  };
+
+  const actionButton = actionVisible ? (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute right-0 top-1/2 -translate-y-1/2 h-6 w-6 print:hidden opacity-70 hover:opacity-100"
+            onClick={handleActionClick}
+          >
+            {/* schema 的 action.icon 原本沒有任何消費端，一律畫 Calculator */}
+            <FieldIcon
+              name={fieldAction?.icon}
+              fallback={Calculator}
+              className="h-4 w-4"
+            />
+          </Button>
+        </TooltipTrigger>
+        {fieldAction?.tooltip && (
+          <TooltipContent>{resolveI18n(fieldAction.tooltip)}</TooltipContent>
+        )}
+      </Tooltip>
+    </TooltipProvider>
+  ) : null;
+
   const textInput = (
     <SheetInput
       label={resolvedLabel}
@@ -202,6 +243,8 @@ export function TextFieldRenderer({ field }: FieldRendererProps<TextField>) {
       onBlur={onBlur}
       placeholder={resolvedPlaceholder}
       readOnly={isReadonly}
+      // Over the input only: the field's line also holds the dice button
+      adornment={inControlSlot ? actionButton : undefined}
       onFocus={() => {
         if (!hasSuggestions) return;
         setSuggestionQuery("");
@@ -255,45 +298,10 @@ export function TextFieldRenderer({ field }: FieldRendererProps<TextField>) {
     textInput
   );
 
-  const actionVisible =
-    !!fieldAction &&
-    (setupMode || field.id === "lifeEventTitle") &&
-    evaluateCondition(fieldAction.visibleWhen, data);
-
-  const handleActionClick = () => {
-    if (!fieldAction || !setData || !handlers) return;
-    if (isLegacyFieldAction(fieldAction)) {
-      const handler = handlers[fieldAction.handler];
-      if (handler) runHandler(handler, data, setData);
-    }
-    onBlur?.();
-  };
-
   const wrappedInput = actionVisible ? (
     <div className="relative w-full group">
       {input}
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="absolute right-0 top-1/2 -translate-y-1/2 h-6 w-6 print:hidden opacity-70 hover:opacity-100"
-              onClick={handleActionClick}
-            >
-              {/* schema 的 action.icon 原本沒有任何消費端，一律畫 Calculator */}
-              <FieldIcon
-                name={fieldAction?.icon}
-                fallback={Calculator}
-                className="h-4 w-4"
-              />
-            </Button>
-          </TooltipTrigger>
-          {fieldAction?.tooltip && (
-            <TooltipContent>{resolveI18n(fieldAction.tooltip)}</TooltipContent>
-          )}
-        </Tooltip>
-      </TooltipProvider>
+      {!inControlSlot && actionButton}
     </div>
   ) : (
     input

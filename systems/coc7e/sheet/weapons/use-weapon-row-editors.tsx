@@ -71,7 +71,7 @@ export function useWeaponRowEditors({
                   showOnHover={false}
                   showDifficulty={difficultySupported}
                   className="absolute right-1 top-1 z-10 print:hidden"
-                  buttonClassName="h-5 w-5 opacity-0 transition-opacity group-hover/skill:opacity-100"
+                  buttonClassName="reveal-control h-5 w-5 transition-opacity group-hover/skill:opacity-100"
                   onRoll={(payload) =>
                     handleWeaponRoll(weapon, skillValue, payload)
                   }
@@ -149,7 +149,7 @@ export function useWeaponRowEditors({
                 variant="inline"
                 showOnHover={false}
                 className="absolute right-1 top-1 z-10 print:hidden"
-                buttonClassName="h-5 w-5 opacity-0 transition-opacity group-hover/damage:opacity-100"
+                buttonClassName="reveal-control h-5 w-5 transition-opacity group-hover/damage:opacity-100"
                 onRoll={async () => handleDamageRoll(weapon)}
               />
             )}

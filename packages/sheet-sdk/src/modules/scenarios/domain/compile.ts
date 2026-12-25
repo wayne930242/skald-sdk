@@ -539,7 +539,7 @@ async function compilePackage(files: ReadonlyMap<string, Uint8Array>, options: C
   };
   const shown = scenarioReaderImageNames(document);
   for (const entry of document.inventory ?? []) {
-    if (entry.kind === "map") shown.add(entry.image);
+    if ((entry.kind === "map" || entry.kind === "handout") && entry.image) shown.add(entry.image);
     if (entry.kind === "deck") for (const card of entry.cards) if (card.image) shown.add(card.image);
   }
   for (const name of imageNames) {

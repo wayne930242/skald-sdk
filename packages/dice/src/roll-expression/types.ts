@@ -92,6 +92,28 @@ export interface RollConfig {
   table?: string;
   /** CoC7e bonus/penalty dice 支援 */
   bonusDice?: BonusDiceConfig;
+  /**
+   * Fields the roll changes when it is made from the character sheet (a resource it spends). The
+   * sheet makes them before the dice fall, and a `spend` it cannot pay stops the roll.
+   */
+  changes?: FieldChange[];
+}
+
+/** A number another field holds: a computed, number, resource or checkbox-track field. */
+export interface FieldChangeSource {
+  from: string;
+}
+
+/** One change of a character's field; names exactly one of `set`, `add` and `spend`. */
+export interface FieldChange {
+  /** The field's id: a number, resource, checkbox-track, toggle, text or single select field. */
+  field: string;
+  /** The new value. */
+  set?: number | boolean | string | FieldChangeSource;
+  /** Added to the number it holds, down to the field's lowest or up to its highest value. */
+  add?: number | FieldChangeSource;
+  /** Taken from the number it holds; with too little left, nothing at all is changed. */
+  spend?: number | FieldChangeSource;
 }
 
 /** 解析後的表達式 */

@@ -1,5 +1,16 @@
 {
   "renderer": {
+    "changes": {
+      "changed": "{field}: {before} → {after}",
+      "unchanged": "{action}: nothing to change",
+      "undo": "Undo",
+      "changedSince": "A value changed since then stays as it is.",
+      "on": "on",
+      "off": "off",
+      "empty": "empty",
+      "insufficient": "Not enough {field}: this takes {needed}, and {available} is left.",
+      "failed": "The sheet could not make this change."
+    },
     "unknownFieldType": "Unknown field type: {type}",
     "computedColumnMissingFormula": "Column \"{column}\" is computed but has no formula",
     "refreshDerivedValue": "Refresh from template formula",

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Dices } from "lucide-react";
 import type { MacroTriggerButtonField, SelectField } from "@skald/types/schema";
+import { useFieldChanges } from "../../field-changes";
 import { useSchema } from "../../schema-context";
 import { useRollOptional } from "@skald/sheet-sdk/modules/rolls/ui/context/roll-context";
 import { flattenDataToContext } from "@skald/sheet-sdk/modules/rolls";
@@ -28,6 +29,7 @@ export function MacroTriggerButtonFieldRenderer({
   const { data, schema, optionSources } = useSchema();
   const { resolveI18n } = useSchemaI18n();
   const t = useTranslations("roll");
+  const change = useFieldChanges();
   const [pending, setPending] = React.useState(false);
 
   const label = resolveI18n(field.label);
@@ -56,13 +58,19 @@ export function MacroTriggerButtonFieldRenderer({
       argOverrides = { [field.optionSource.argParam]: options.length };
     }
 
+    // Like any roll: its changes come first, and are taken back when nothing was rolled
+    const changes = field.macro.changes;
+    const applied = change && changes?.length ? change(changes) : null;
+    if (applied === false) return;
+    let rolled = false;
     setPending(true);
     try {
-      await rollContext.executeMacroTrigger(field.macro, context, label, argOverrides);
+      rolled = null !== await rollContext.executeMacroTrigger(field.macro, context, label, argOverrides);
     } catch (error) {
       console.error("[MacroTriggerButton] Macro evaluation failed:", error);
       toast.error(t("error.title"), { description: t("error.invalidExpression") });
     } finally {
+      if (!rolled) applied?.undo();
       setPending(false);
     }
   };

@@ -30,6 +30,10 @@ export const SCENARIO_LIMITS = {
   participantName: 60,
   encounterName: 80,
   gmNote: 500,
+  // The table map's own limits, checked against MAP_LIMITS in gm-materials.test.ts.
+  mapMarkers: 200,
+  markerLabel: 60,
+  markerNote: 500,
   deckCards: 200,
   cardTitle: 120,
   materialText: 2000,

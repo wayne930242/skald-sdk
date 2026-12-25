@@ -2,6 +2,7 @@
 
 import { copyListSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Plus, X } from "lucide-react";
 import type { FateStuntListField, FateStunt } from "@skald/types/schema";
 import {
@@ -34,6 +35,7 @@ export function FateStuntListFieldRenderer({
   const system = useSystemOptional();
   const builtin = system?.systemId === "fate-condensed" && system.builtinTemplate === true && field.id === "stunts";
   const { resolveI18n, t, locale } = useSchemaI18n();
+  const tRenderer = useTranslations("renderer");
   const canonicalStunts = builtin ? readFateStunts(data) : undefined;
   const stunts = canonicalStunts ?? rawData?.stunts ?? [];
   const mayEdit = editable && (!builtin || Boolean(setData));
@@ -107,7 +109,8 @@ export function FateStuntListFieldRenderer({
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-6 w-6 shrink-0 opacity-0 group-hover:opacity-100 text-destructive"
+                      className="reveal-control h-6 w-6 shrink-0 group-hover:opacity-100 text-destructive"
+                      aria-label={tRenderer("removeItem")}
                       onClick={() => handleRemoveStunt(stunt.id)}
                     >
                       <X className="h-4 w-4" />

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Plus, X, Pencil, Check } from "lucide-react";
 import type { FateAspectListField, FateAspect } from "@skald/types/schema";
 import {
@@ -12,6 +13,7 @@ import type { FieldRendererProps } from "@skald/sheet-sdk/modules/systems/ui/sys
 import { useSchemaI18n } from "@skald/sheet-sdk/lib/i18n/use-schema-i18n";
 import { Input } from "@skald/sheet-sdk/components/ui/input";
 import { Button } from "@skald/sheet-sdk/components/ui/button";
+import { cn } from "@skald/sheet-sdk/lib/utils";
 import { useSystemOptional } from "@skald/sheet-sdk/components/providers/system-provider";
 import type { FateAspectRow } from "../domain/character";
 import { readFateAspects, updateFateAspects } from "../domain/normalize";
@@ -41,6 +43,7 @@ export function FateAspectListFieldRenderer({
   const system = useSystemOptional();
   const builtin = system?.systemId === "fate-condensed" && system.builtinTemplate === true && field.id === "aspects";
   const { resolveI18n, t } = useSchemaI18n();
+  const tRenderer = useTranslations("renderer");
 
   const defaultAspects = field.defaultAspects ?? DEFAULT_ASPECTS;
   const allowAdd = field.allowAdd ?? true;
@@ -60,6 +63,7 @@ export function FateAspectListFieldRenderer({
       : defaultAspects.map(a => ({ id: a.id, label: resolveI18n(a.label), value: "" }));
   const mayEdit = editable && (!builtin || Boolean(setData));
   const mayEditStructure = mayEdit && (!builtin || setupMode);
+  const editsLabels = mayEditStructure && allowEditLabel;
 
   const commit = (update: (rows: readonly FateAspectRow[]) => readonly FateAspectRow[], save = true) => {
     if (!mayEdit || !setData) return;
@@ -116,9 +120,9 @@ export function FateAspectListFieldRenderer({
   return (
     <div className="space-y-1">
       {rows.map((aspect) => (
-        <div key={aspect.id} className="flex items-center gap-2 group">
+        <div key={aspect.id} className={cn("flex items-center gap-2 group", editsLabels && "no-hover:flex-wrap")}>
           {/* Label */}
-          <div className="w-20 shrink-0">
+          <div className={cn("w-20 shrink-0", editsLabels && "no-hover:w-full")}>
             {editingLabelId === aspect.id && mayEditStructure ? (
               <div className="flex items-center gap-1">
                 <Input
@@ -143,11 +147,11 @@ export function FateAspectListFieldRenderer({
             ) : (
               <div className="flex items-center gap-1">
                 <span className="text-sm text-muted-foreground">{aspect.label}</span>
-                {mayEditStructure && allowEditLabel && (
+                {editsLabels && (
                   <Button
                     size="icon"
                     variant="ghost"
-                    className="h-4 w-4 opacity-0 group-hover:opacity-100"
+                    className="reveal-control h-4 w-4 group-hover:opacity-100"
                     onClick={() => handleStartEditLabel(aspect)}
                   >
                     <Pencil className="h-3 w-3" />
@@ -177,7 +181,8 @@ export function FateAspectListFieldRenderer({
             <Button
               size="icon"
               variant="ghost"
-              className="h-5 w-5 opacity-0 group-hover:opacity-100 text-destructive"
+              className="reveal-control h-5 w-5 group-hover:opacity-100 text-destructive"
+              aria-label={tRenderer("removeItem")}
               onClick={() => handleRemoveAspect(aspect.id)}
             >
               <X className="h-3 w-3" />

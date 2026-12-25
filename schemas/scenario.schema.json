@@ -1,0 +1,1600 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Skald scenario (scenario.yaml)",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "skald/scenario-src/v1",
+      "description": "Always skald/scenario-src/v1."
+    },
+    "key": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Its ID: lowercase letters, digits and single hyphens."
+    },
+    "system": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "The game this is written for, such as coc7e. Leave it out if the scenario fits any game."
+    },
+    "defaultLocale": {
+      "type": "string",
+      "enum": [
+        "zh-TW",
+        "en"
+      ],
+      "description": "The language you wrote first."
+    },
+    "locales": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "zh-TW",
+          "en"
+        ]
+      },
+      "description": "The languages this scenario is written in. Each has a folder of its own."
+    },
+    "title": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The name players and GMs see.",
+      "properties": {
+        "zh-TW": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What a GM reads before choosing this scenario.",
+      "properties": {
+        "zh-TW": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "en": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      }
+    },
+    "chapters": {
+      "minItems": 1,
+      "maxItems": 60,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "description": "Chapter IDs in reading order. Each has a file such as en/chapters/01-arrival.md."
+    },
+    "licence": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "cc0-1.0",
+            "cc-by-4.0",
+            "cc-by-sa-4.0",
+            "cc-by-nc-4.0",
+            "cc-by-nc-sa-4.0",
+            "cc-by-nd-4.0",
+            "cc-by-nc-nd-4.0",
+            "original"
+          ]
+        },
+        {
+          "type": "string",
+          "const": "all-rights-reserved"
+        }
+      ],
+      "description": "What others may do with your work."
+    },
+    "derivedFrom": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The name players and GMs see."
+        },
+        "authors": {
+          "minItems": 1,
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": "Who wrote the original."
+        },
+        "publisher": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Who published the original."
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^https://",
+          "description": "Where the original is, starting with https://."
+        },
+        "licence": {
+          "type": "string",
+          "enum": [
+            "cc0-1.0",
+            "cc-by-4.0",
+            "cc-by-sa-4.0",
+            "cc-by-nc-4.0",
+            "cc-by-nc-sa-4.0",
+            "cc-by-nd-4.0",
+            "cc-by-nc-nd-4.0",
+            "original",
+            "cc-by-3.0",
+            "cc-by-sa-3.0",
+            "cc-by-nc-3.0",
+            "cc-by-nc-sa-3.0",
+            "cc-by-nd-3.0",
+            "cc-by-nc-nd-3.0",
+            "public-domain"
+          ],
+          "description": "What others may do with your work."
+        },
+        "notice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "The words the original asks you to repeat."
+        },
+        "changes": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "What you changed.",
+          "properties": {
+            "zh-TW": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          }
+        }
+      },
+      "required": [
+        "title",
+        "authors",
+        "licence",
+        "changes"
+      ],
+      "additionalProperties": false,
+      "description": "The work this one adapts or translates."
+    },
+    "credits": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One line for each writer, artist and source.",
+      "properties": {
+        "zh-TW": {
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "en": {
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "sources": {
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The file's name."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Its SHA-256."
+          }
+        },
+        "required": [
+          "file",
+          "sha256"
+        ],
+        "additionalProperties": false
+      },
+      "description": "The exact files you worked from."
+    },
+    "mysteries": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "description": "Case IDs in order. Each has a file such as en/mysteries/dark-lamp.md."
+    },
+    "inventory": {
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "description": "Its ID: lowercase letters, digits and single hyphens."
+              },
+              "citations": {
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "book": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "description": "The book's title."
+                    },
+                    "locator": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "description": "The page or chapter."
+                    },
+                    "field": {
+                      "type": "string",
+                      "maxLength": 120,
+                      "description": "What was taken from there."
+                    }
+                  },
+                  "required": [
+                    "book"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Where in a book this comes from. Shown to the GM only."
+              },
+              "kind": {
+                "type": "string",
+                "const": "pc",
+                "description": "What this entry is."
+              },
+              "sheet": {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "description": "The ID of a file in sheets/ and of the character's own file in npcs/."
+              },
+              "casting": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "How a player chooses this character.",
+                "properties": {
+                  "zh-TW": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "description": "A short name."
+                      },
+                      "blurb": {
+                        "type": "string",
+                        "maxLength": 500,
+                        "description": "One or two sentences for the player who may choose this character."
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "en": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "description": "A short name."
+                      },
+                      "blurb": {
+                        "type": "string",
+                        "maxLength": 500,
+                        "description": "One or two sentences for the player who may choose this character."
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              }
+            },
+            "required": [
+              "key",
+              "kind",
+              "sheet"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "description": "Its ID: lowercase letters, digits and single hyphens."
+              },
+              "citations": {
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "book": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "description": "The book's title."
+                    },
+                    "locator": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "description": "The page or chapter."
+                    },
+                    "field": {
+                      "type": "string",
+                      "maxLength": 120,
+                      "description": "What was taken from there."
+                    }
+                  },
+                  "required": [
+                    "book"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Where in a book this comes from. Shown to the GM only."
+              },
+              "kind": {
+                "type": "string",
+                "const": "npc",
+                "description": "What this entry is."
+              },
+              "sheet": {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "description": "The ID of a file in sheets/ and of the character's own file in npcs/."
+              }
+            },
+            "required": [
+              "key",
+              "kind",
+              "sheet"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "description": "Its ID: lowercase letters, digits and single hyphens."
+              },
+              "citations": {
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "book": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "description": "The book's title."
+                    },
+                    "locator": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "description": "The page or chapter."
+                    },
+                    "field": {
+                      "type": "string",
+                      "maxLength": 120,
+                      "description": "What was taken from there."
+                    }
+                  },
+                  "required": [
+                    "book"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Where in a book this comes from. Shown to the GM only."
+              },
+              "kind": {
+                "type": "string",
+                "const": "handout",
+                "description": "What this entry is."
+              },
+              "style": {
+                "type": "string",
+                "enum": [
+                  "clipping",
+                  "journal",
+                  "letter",
+                  "note",
+                  "typed",
+                  "book"
+                ],
+                "description": "The paper it is on. Without one, a plain page."
+              },
+              "image": {
+                "type": "string",
+                "pattern": "^images\\/.*",
+                "description": "A picture in this folder, such as images/harbour.webp."
+              },
+              "locales": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "The text in each language.",
+                "properties": {
+                  "zh-TW": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "description": "The name players and GMs see."
+                      },
+                      "caption": {
+                        "type": "string",
+                        "maxLength": 200,
+                        "description": "One line under the picture, in every language or none."
+                      },
+                      "body": {
+                        "type": "string",
+                        "maxLength": 32768,
+                        "description": "The front. Players read it once the GM shares it."
+                      },
+                      "back": {
+                        "type": "string",
+                        "maxLength": 32768,
+                        "description": "The other side, such as a translation."
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "body"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "en": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "description": "The name players and GMs see."
+                      },
+                      "caption": {
+                        "type": "string",
+                        "maxLength": 200,
+                        "description": "One line under the picture, in every language or none."
+                      },
+                      "body": {
+                        "type": "string",
+                        "maxLength": 32768,
+                        "description": "The front. Players read it once the GM shares it."
+                      },
+                      "back": {
+                        "type": "string",
+                        "maxLength": 32768,
+                        "description": "The other side, such as a translation."
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "body"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            },
+            "required": [
+              "key",
+              "kind",
+              "locales"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "description": "Its ID: lowercase letters, digits and single hyphens."
+              },
+              "citations": {
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "book": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "description": "The book's title."
+                    },
+                    "locator": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "description": "The page or chapter."
+                    },
+                    "field": {
+                      "type": "string",
+                      "maxLength": 120,
+                      "description": "What was taken from there."
+                    }
+                  },
+                  "required": [
+                    "book"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Where in a book this comes from. Shown to the GM only."
+              },
+              "kind": {
+                "type": "string",
+                "const": "map",
+                "description": "What this entry is."
+              },
+              "image": {
+                "type": "string",
+                "pattern": "^images\\/.*",
+                "description": "A picture in this folder, such as images/harbour.webp."
+              },
+              "locales": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "The text in each language.",
+                "properties": {
+                  "zh-TW": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "description": "The map's name."
+                      }
+                    },
+                    "required": [
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "en": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "description": "The map's name."
+                      }
+                    },
+                    "required": [
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "markers": {
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string",
+                      "maxLength": 64,
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "Its ID: lowercase letters, digits and single hyphens."
+                    },
+                    "at": {
+                      "type": "array",
+                      "items": [
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        }
+                      ],
+                      "description": "Percent from the left and from the top of the picture."
+                    },
+                    "icon": {
+                      "type": "string",
+                      "enum": [
+                        "pin",
+                        "skull",
+                        "coins",
+                        "eye",
+                        "flag",
+                        "home",
+                        "users",
+                        "star",
+                        "unknown",
+                        "rumor"
+                      ],
+                      "description": "The marker's sign. Without one, a pin."
+                    },
+                    "visibility": {
+                      "type": "string",
+                      "enum": [
+                        "gm",
+                        "public"
+                      ],
+                      "description": "gm (the usual) or public: whether players see it from the start."
+                    },
+                    "locales": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "description": "The text in each language.",
+                      "properties": {
+                        "zh-TW": {
+                          "type": "object",
+                          "properties": {
+                            "label": {
+                              "type": "string",
+                              "maxLength": 60,
+                              "description": "A short name."
+                            },
+                            "note": {
+                              "type": "string",
+                              "maxLength": 500,
+                              "description": "What the marker says when it is opened."
+                            }
+                          },
+                          "required": [
+                            "label"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "en": {
+                          "type": "object",
+                          "properties": {
+                            "label": {
+                              "type": "string",
+                              "maxLength": 60,
+                              "description": "A short name."
+                            },
+                            "note": {
+                              "type": "string",
+                              "maxLength": 500,
+                              "description": "What the marker says when it is opened."
+                            }
+                          },
+                          "required": [
+                            "label"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "at",
+                    "locales"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Places on the map. Set them on the preview page with Set places."
+              }
+            },
+            "required": [
+              "key",
+              "kind",
+              "image",
+              "locales"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "description": "Its ID: lowercase letters, digits and single hyphens."
+              },
+              "citations": {
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "book": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "description": "The book's title."
+                    },
+                    "locator": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "description": "The page or chapter."
+                    },
+                    "field": {
+                      "type": "string",
+                      "maxLength": 120,
+                      "description": "What was taken from there."
+                    }
+                  },
+                  "required": [
+                    "book"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Where in a book this comes from. Shown to the GM only."
+              },
+              "kind": {
+                "type": "string",
+                "const": "encounter",
+                "description": "What this entry is."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "initiative",
+                  "popcorn",
+                  "free",
+                  "cards"
+                ],
+                "description": "How turns go."
+              },
+              "locales": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "The text in each language.",
+                "properties": {
+                  "zh-TW": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "description": "The name the GM sees."
+                      },
+                      "publicTitle": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "description": "The name players see. Without one, they see the title."
+                      },
+                      "gmNote": {
+                        "type": "string",
+                        "maxLength": 500,
+                        "description": "For the GM only."
+                      }
+                    },
+                    "required": [
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "en": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "description": "The name the GM sees."
+                      },
+                      "publicTitle": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "description": "The name players see. Without one, they see the title."
+                      },
+                      "gmNote": {
+                        "type": "string",
+                        "maxLength": 500,
+                        "description": "For the GM only."
+                      }
+                    },
+                    "required": [
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "participants": {
+                "minItems": 1,
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 99,
+                      "description": "How many of them."
+                    },
+                    "npc": {
+                      "type": "string",
+                      "maxLength": 64,
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "The key of an NPC in this inventory."
+                    },
+                    "hidden": {
+                      "type": "boolean",
+                      "description": "true: players don't see them until the GM shows them."
+                    },
+                    "locales": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "description": "The text in each language.",
+                      "properties": {
+                        "zh-TW": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "maxLength": 60,
+                              "description": "The name in the turn order."
+                            }
+                          },
+                          "required": [
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "en": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "maxLength": 60,
+                              "description": "The name in the turn order."
+                            }
+                          },
+                          "required": [
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "count",
+                    "locales"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Who takes part. A group is one entry with a count."
+              }
+            },
+            "required": [
+              "key",
+              "kind",
+              "locales",
+              "participants"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "description": "Its ID: lowercase letters, digits and single hyphens."
+              },
+              "citations": {
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "book": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "description": "The book's title."
+                    },
+                    "locator": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "description": "The page or chapter."
+                    },
+                    "field": {
+                      "type": "string",
+                      "maxLength": 120,
+                      "description": "What was taken from there."
+                    }
+                  },
+                  "required": [
+                    "book"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Where in a book this comes from. Shown to the GM only."
+              },
+              "kind": {
+                "type": "string",
+                "const": "deck",
+                "description": "What this entry is."
+              },
+              "locales": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "The text in each language.",
+                "properties": {
+                  "zh-TW": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "description": "The name players and GMs see."
+                      }
+                    },
+                    "required": [
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "en": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "description": "The name players and GMs see."
+                      }
+                    },
+                    "required": [
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "cards": {
+                "minItems": 1,
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 64,
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "The card's ID."
+                    },
+                    "image": {
+                      "type": "string",
+                      "pattern": "^images\\/.*",
+                      "description": "A picture in this folder, such as images/harbour.webp."
+                    },
+                    "locales": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "description": "The text in each language.",
+                      "properties": {
+                        "zh-TW": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "maxLength": 120,
+                              "description": "The name players and GMs see."
+                            },
+                            "explanation": {
+                              "type": "string",
+                              "maxLength": 2000,
+                              "description": "The text on the card."
+                            }
+                          },
+                          "required": [
+                            "title"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "en": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "maxLength": 120,
+                              "description": "The name players and GMs see."
+                            },
+                            "explanation": {
+                              "type": "string",
+                              "maxLength": 2000,
+                              "description": "The text on the card."
+                            }
+                          },
+                          "required": [
+                            "title"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "locales"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "The cards of the deck."
+              }
+            },
+            "required": [
+              "key",
+              "kind",
+              "locales",
+              "cards"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "description": "Its ID: lowercase letters, digits and single hyphens."
+              },
+              "citations": {
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "book": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "description": "The book's title."
+                    },
+                    "locator": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "description": "The page or chapter."
+                    },
+                    "field": {
+                      "type": "string",
+                      "maxLength": 120,
+                      "description": "What was taken from there."
+                    }
+                  },
+                  "required": [
+                    "book"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Where in a book this comes from. Shown to the GM only."
+              },
+              "kind": {
+                "type": "string",
+                "const": "roll-table",
+                "description": "What this entry is."
+              },
+              "locales": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "The text in each language.",
+                "properties": {
+                  "zh-TW": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "description": "The name players and GMs see."
+                      }
+                    },
+                    "required": [
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "en": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "description": "The name players and GMs see."
+                      }
+                    },
+                    "required": [
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "die": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "d6",
+                        "description": "What this entry is."
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "d66",
+                        "description": "What this entry is."
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "dN",
+                        "description": "What this entry is."
+                      },
+                      "sides": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100,
+                        "description": "How many sides the die has."
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "sides"
+                    ],
+                    "additionalProperties": false
+                  }
+                ],
+                "description": "What to roll: d6, d66, or dN with a number of sides."
+              },
+              "rows": {
+                "minItems": 1,
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "min": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The lowest number of this row."
+                    },
+                    "max": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The highest number of this row."
+                    },
+                    "value": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "description": "What this result says.",
+                      "properties": {
+                        "zh-TW": {
+                          "type": "string",
+                          "maxLength": 2000
+                        },
+                        "en": {
+                          "type": "string",
+                          "maxLength": 2000
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "min",
+                    "max",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "The results. Together they cover every number of the die once."
+              }
+            },
+            "required": [
+              "key",
+              "kind",
+              "locales",
+              "die",
+              "rows"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "description": "What a GM can bring to the table: characters, handouts, maps, encounters, decks and roll tables."
+    },
+    "newTable": {
+      "type": "object",
+      "properties": {
+        "hiddenTabs": {
+          "maxItems": 13,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "character",
+              "party",
+              "shelf",
+              "clocks",
+              "calendar",
+              "turns",
+              "rules",
+              "scenario",
+              "info",
+              "scene",
+              "map",
+              "relations",
+              "cases"
+            ]
+          },
+          "description": "Table tabs that start closed."
+        },
+        "genre": {
+          "type": "string",
+          "enum": [
+            "neutral",
+            "metropolitan",
+            "sci-fi",
+            "fantasy",
+            "medieval",
+            "eastern",
+            "hardboiled",
+            "cozy",
+            "romance",
+            "hard-vacuum",
+            "hard-light"
+          ],
+          "description": "The look of the table."
+        },
+        "brightness": {
+          "type": "string",
+          "enum": [
+            "personal",
+            "light",
+            "dark"
+          ],
+          "description": "personal: each player's own choice. light or dark: the same for everyone."
+        },
+        "houseRules": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Rules of this scenario, for the table's rules tab.",
+          "properties": {
+            "zh-TW": {
+              "type": "string",
+              "maxLength": 8000
+            },
+            "en": {
+              "type": "string",
+              "maxLength": 8000
+            }
+          }
+        },
+        "config": {
+          "type": "object",
+          "description": "The settings of a table, as Skald saves them."
+        }
+      },
+      "additionalProperties": false,
+      "description": "How a new table starts when it is made from this scenario."
+    },
+    "compatibility": {
+      "type": "string",
+      "const": "native-only",
+      "description": "native-only: do not offer this scenario to compatible systems."
+    },
+    "seedPack": {
+      "type": "string",
+      "const": "seeds",
+      "description": "seeds: this folder also holds adventure seeds, in seeds/."
+    },
+    "promotion": {
+      "type": "object",
+      "properties": {
+        "images": {
+          "maxItems": 20,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 127,
+            "pattern": "^images\\/[A-Za-z0-9][A-Za-z0-9_-]*(?:\\.[A-Za-z0-9_-]+)*\\.(?:png|jpe?g|webp)$"
+          },
+          "description": "The only pictures the introduction may use."
+        },
+        "locales": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The text in each language.",
+          "properties": {
+            "zh-TW": {
+              "type": "object",
+              "properties": {
+                "teaser": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000,
+                  "description": "The introduction's text."
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "description": "The name players and GMs see."
+                },
+                "subtitle": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "description": "A line under the title."
+                },
+                "kicker": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "description": "A short line above the title."
+                },
+                "players": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "description": "How many players."
+                },
+                "duration": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "description": "How long it takes."
+                },
+                "credit": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "description": "Who made this."
+                },
+                "version": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "The version of the original."
+                },
+                "cover": {
+                  "type": "object",
+                  "properties": {
+                    "asset": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 127,
+                      "description": "One of the images named in promotion.images."
+                    },
+                    "alt": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300,
+                      "description": "What the picture shows, for those who can't see it."
+                    }
+                  },
+                  "required": [
+                    "asset",
+                    "alt"
+                  ],
+                  "additionalProperties": false,
+                  "description": "The picture at the top."
+                },
+                "theme": {
+                  "type": "string",
+                  "enum": [
+                    "paper",
+                    "letter"
+                  ],
+                  "description": "The introduction's look."
+                },
+                "animation": {
+                  "type": "string",
+                  "const": "cat-letter",
+                  "description": "How the introduction moves."
+                },
+                "css": {
+                  "type": "string",
+                  "maxLength": 80,
+                  "pattern": "^promotion\\/([a-z0-9]+(?:-[a-z0-9]+)*)\\.css$",
+                  "description": "A file in promotion/ with your own styles."
+                }
+              },
+              "required": [
+                "teaser"
+              ],
+              "additionalProperties": false
+            },
+            "en": {
+              "type": "object",
+              "properties": {
+                "teaser": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000,
+                  "description": "The introduction's text."
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "description": "The name players and GMs see."
+                },
+                "subtitle": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "description": "A line under the title."
+                },
+                "kicker": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "description": "A short line above the title."
+                },
+                "players": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "description": "How many players."
+                },
+                "duration": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "description": "How long it takes."
+                },
+                "credit": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "description": "Who made this."
+                },
+                "version": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "The version of the original."
+                },
+                "cover": {
+                  "type": "object",
+                  "properties": {
+                    "asset": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 127,
+                      "description": "One of the images named in promotion.images."
+                    },
+                    "alt": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300,
+                      "description": "What the picture shows, for those who can't see it."
+                    }
+                  },
+                  "required": [
+                    "asset",
+                    "alt"
+                  ],
+                  "additionalProperties": false,
+                  "description": "The picture at the top."
+                },
+                "theme": {
+                  "type": "string",
+                  "enum": [
+                    "paper",
+                    "letter"
+                  ],
+                  "description": "The introduction's look."
+                },
+                "animation": {
+                  "type": "string",
+                  "const": "cat-letter",
+                  "description": "How the introduction moves."
+                },
+                "css": {
+                  "type": "string",
+                  "maxLength": 80,
+                  "pattern": "^promotion\\/([a-z0-9]+(?:-[a-z0-9]+)*)\\.css$",
+                  "description": "A file in promotion/ with your own styles."
+                }
+              },
+              "required": [
+                "teaser"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "required": [
+        "locales"
+      ],
+      "additionalProperties": false,
+      "description": "The public introduction. Players read it: no spoilers."
+    }
+  },
+  "required": [
+    "schema",
+    "defaultLocale",
+    "locales",
+    "title",
+    "summary",
+    "chapters",
+    "licence"
+  ],
+  "additionalProperties": false
+}

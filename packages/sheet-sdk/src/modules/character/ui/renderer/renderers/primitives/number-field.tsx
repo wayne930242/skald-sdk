@@ -17,6 +17,7 @@ import {
   type LabelPosition as SheetLabelPosition,
 } from "@skald/sheet-sdk/modules/character/ui/fields";
 import { Button } from "@skald/sheet-sdk/components/ui/button";
+import { useInControlSlot } from "@skald/sheet-sdk/components/ui/control-slot";
 import {
   Tooltip,
   TooltipContent,
@@ -105,6 +106,7 @@ export function NumberFieldRenderer({
   const runHandler = useRunFieldHandler();
   const display = useFieldDisplay();
   const mode = useSheetMode();
+  const inControlSlot = useInControlSlot();
   const editorSystemSlug = useTemplateEditorSystemSlug();
   const systemId = useSystemOptional()?.systemId ?? editorSystemSlug;
   const [isHovered, setIsHovered] = useState(false);
@@ -203,6 +205,33 @@ export function NumberFieldRenderer({
   }
 
   // With action definition, always wrap in hover container (button visibility controlled separately)
+  const actionButton = actionVisible ? (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className={`absolute right-0 top-1/2 -translate-y-1/2 h-6 w-6 print:hidden transition-opacity ${
+              alwaysShowAction || isHovered
+                ? "opacity-70 hover:opacity-100"
+                : "opacity-0 pointer-events-none"
+            }`}
+            onClick={handleActionClick}
+          >
+            {/* schema 的 action.icon 原本沒有任何消費端，一律畫 Calculator */}
+            <FieldIcon
+              name={field.action?.icon}
+              fallback={Calculator}
+              className="h-4 w-4"
+            />
+          </Button>
+        </TooltipTrigger>
+        {tooltip && <TooltipContent>{tooltip}</TooltipContent>}
+      </Tooltip>
+    </TooltipProvider>
+  ) : null;
+
   return (
     <div
       className="relative w-full group"
@@ -225,33 +254,10 @@ export function NumberFieldRenderer({
         readOnly={!editable || showPlaceholder}
         min={field.min}
         max={field.max}
+        // Over the input only: the field's line also holds the dice button
+        adornment={inControlSlot ? actionButton : undefined}
       />
-      {actionVisible && (
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className={`absolute right-0 top-1/2 -translate-y-1/2 h-6 w-6 print:hidden transition-opacity ${
-                  alwaysShowAction || isHovered
-                    ? "opacity-70 hover:opacity-100"
-                    : "opacity-0 pointer-events-none"
-                }`}
-                onClick={handleActionClick}
-              >
-                {/* schema 的 action.icon 原本沒有任何消費端，一律畫 Calculator */}
-                <FieldIcon
-                  name={field.action?.icon}
-                  fallback={Calculator}
-                  className="h-4 w-4"
-                />
-              </Button>
-            </TooltipTrigger>
-            {tooltip && <TooltipContent>{tooltip}</TooltipContent>}
-          </Tooltip>
-        </TooltipProvider>
-      )}
+      {!inControlSlot && actionButton}
     </div>
   );
 }

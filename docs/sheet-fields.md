@@ -8,9 +8,8 @@ Fields go in `schema.json`, their places in `template.json`, and what a total me
 
 ## What a sheet can’t do
 
-- A button or a roll can’t change a field. A “Rest” button that refills a resource, or a roll that spends one, isn’t possible; players change those numbers themselves.
+- A button or a roll can’t change a list row, such as the ammunition of one weapon. It can change [the character’s own fields](#buttons-and-rolls-that-change-fields).
 - Choosing an option doesn’t fill in other fields. A formula can read the choice, though.
-- A formula can’t add up the rows of a list.
 - A roll can’t look its result up in a table. Put the table in `rules/` and let the player read it.
 - A portrait can’t be uploaded in the previewer, only on the site.
 
@@ -21,7 +20,7 @@ Each entry under `fields` in `schema.json` has an `id`, a `type` and usually a `
 | Type | For | Useful settings |
 | --- | --- | --- |
 | `text` | A name or a note | `multiline`, `rows`, `placeholder` |
-| `number` | A number the player sets | `min`, `max`, `defaultValue` |
+| `number` | A whole number the player sets; decimals are cut off | `min`, `max`, `defaultValue` |
 | `computed` | A value the sheet works out | `formula`, `format`: `"text"` when the formula gives words |
 | `select` | One choice from a list | `options`: `[{ "value": "diver", "label": "Diver" }]` |
 | `toggle` | On or off | `defaultValue`, `icon` such as `game:lantern-flame` |
@@ -29,6 +28,7 @@ Each entry under `fields` in `schema.json` has an `id`, a `type` and usually a `
 | `checkbox-track` | A row of boxes | `boxes` |
 | `list` | Rows the player adds | `rowTemplate`, `maxItems` |
 | `image` | A portrait | `aspectRatio`, `allowUpload` |
+| `action-button` | A button that changes other fields, such as “Rest” | `changes`, `icon`, `tooltip` |
 
 Add `roll` to a field to make it rollable.
 
@@ -77,10 +77,13 @@ There are three ways to write it, depending on where you are:
 | Where | Write | Example |
 | --- | --- | --- |
 | `formula` | `[field]` | `=[grit]+1` |
+| `formula` of a field in a list row | `[@field]` for the same row, `[field]` for the character | `=[@count]*[@weight]` |
+| `formula` that totals a list | `[List.list.field]` | `=SUM([List.gear.weight])` |
 | `roll` | `{{@field}}` | `2d6+{{@grit}}` |
 | `visibleWhen` | `{{field}}` | `{{hasBoat}}`, `{{age >= 18}}`, `{{class == 'diver'}}` |
 
 `visibleWhen` can’t read a computed field.
+If a roll reads a name that no field has, `bun run system-pack check` and the previewer warn you.
 
 ## Formulas
 
@@ -105,6 +108,29 @@ The formula above gives divers +1, and −1 to anyone whose “Soaked” toggle 
 
 - **Functions:** `ABS`, `AND`, `AVERAGE`, `CEILING`, `COUNT`, `FLOOR`, `IF`, `LOOKUP`, `MAX`, `MIN`, `NOT`, `OR`, `ROUND`, `ROUNDDOWN`, `ROUNDUP`, `SUM`. `ROUND`, `ROUNDDOWN` and `ROUNDUP` need the number of decimals: `ROUNDDOWN([str]/2,0)`. Results aren’t rounded for you.
 - **Operators:** `+ - * / = <> < <= > >=`. Text goes in double quotes.
+
+### Totals over a list
+
+Give `SUM` a whole column of a list, written `[List.<list>.<field>]`:
+
+```json
+"carried": { "id": "carried", "type": "computed", "label": "Carried", "formula": "=SUM([List.gear.weight])" }
+```
+
+The total follows as rows are added, changed or removed. To count only some rows, or to multiply by a quantity, put a `computed` field in the row and total that one:
+
+```json
+{ "id": "load", "type": "computed", "label": "Load", "formula": "=IF([@stored],0,[@count]*[@weight])" }
+```
+
+```json
+"carried": { "id": "carried", "type": "computed", "label": "Carried", "formula": "=SUM([List.gear.load])" }
+```
+
+- `AVERAGE`, `COUNT`, `MAX` and `MIN` take a column too. `COUNT` counts the rows that hold a number.
+- A column is only for these functions, and it must hold numbers.
+- Rows left empty are passed over. A list without numbers gives 0.
+- A total belongs in a field of the character. A row can read it as `[carried]`.
 
 ## Rolls
 
@@ -136,6 +162,49 @@ To offer one-off bonuses, add a question to the roll. A click rolls at once; a l
   }
 }
 ```
+
+## Buttons and rolls that change fields
+
+`changes` lists what to change. An `action-button` changes the fields when pressed:
+
+```json
+"rest": {
+  "id": "rest",
+  "type": "action-button",
+  "label": "Rest",
+  "changes": [
+    { "field": "breath", "set": { "from": "breathMax" } },
+    { "field": "supplies", "spend": 1 },
+    { "field": "soaked", "set": false }
+  ]
+}
+```
+
+A roll takes the same list, and changes the fields as it is made:
+
+```json
+"roll": {
+  "expression": "2d6+{{@gritRoll}}",
+  "changes": [{ "field": "breath", "spend": 1 }]
+}
+```
+
+Each change names one `field` and one of these:
+
+| Write | Does |
+| --- | --- |
+| `"set": 3` | Gives the field this value: a number, `true` or `false`, or text |
+| `"add": 2` | Adds to a number; `-2` subtracts. It stops at the field’s limits |
+| `"spend": 1` | Subtracts, but only if there is enough. Otherwise nothing changes, the roll isn’t made, and the player is told why |
+
+- To use another field’s number, write `{ "from": "breathMax" }` in place of the number. It is read before anything changes.
+- `field` can be a `number`, `resource`, `checkbox-track`, `toggle`, `text` or single-choice `select` field.
+- The roll itself reads the values from before the change.
+- After a press, a message lists what changed and offers **Undo**.
+- Someone who can only read the sheet can’t press the button. Their rolls change nothing.
+- A roll made with the Discord bot changes nothing.
+
+`bun run system-pack check` and the previewer warn you about a change that can’t work.
 
 ## Naming the result
 

@@ -169,7 +169,7 @@ How the clues fit together, for the GM.
 
 `icon` is `ticket`, `letter`, `key`, `clock`, `photo`, `document`, `object` or `place`.
 `detail`, `icon` and `image` are optional.
-A clue is the way to show players a picture; a handout holds text only.
+To show players a picture, use a clue or [a handout with an `image`](../CONTRIBUTING.md#check-and-submit-a-scenario).
 
 ## Maps
 
@@ -182,7 +182,23 @@ inventory:
       en: { title: Wuwei Harbour }
 ```
 
-A map is a picture with a title. You can’t put places on it in the pack.
+To mark places on it, open your scenario in the [preview](#check-and-preview), find the map under **Import list** and choose **Set places**. Click the map to add a place, drag it, name it, and choose who sees it. **Save to scenario.yaml** writes only that map’s `markers`:
+
+```yaml
+    markers:
+      - key: lighthouse
+        at: [42.5, 31]
+        icon: flag
+        visibility: public
+        locales:
+          en: { label: Lighthouse, note: Dark for nine days. }
+```
+
+- `at` is the place in percent of the picture: from the left, then from the top, with up to three decimals.
+- Without `visibility: public`, only the GMs see the place.
+- `icon` is `pin` (the default), `skull`, `coins`, `eye`, `flag`, `home`, `users`, `star`, `unknown` or `rumor`.
+- `note` is optional. Write it in every language or in none.
+
 If it hides something, add a second map for the GM to change to.
 
 ## Encounters
@@ -252,14 +268,37 @@ A pack can’t create a clock or play music. Ask for them in `houseRules` or in 
 
 ## Check and preview
 
+Start your own scenario, then the local server:
+
 ```sh
-bun run check:scenario path/to/my-scenario
+bun run new scenario my-scenario --locale en --system coc7e
 bun run dev
 ```
 
-Open [the scenario preview](http://localhost:3100/en/scenario) and choose **Open a local ZIP**.
-Zip the scenario folder itself or the files in it; both work.
-After a change, make the ZIP again and reopen it.
+The first command makes `scenarios/drafts/my-scenario/` with a `scenario.yaml` and one chapter that already compile. Leave out `--system` if the scenario fits any game. Git ignores `scenarios/drafts/`, so keep a copy elsewhere.
+An editor that knows YAML schemas, such as VS Code with the YAML extension, reads the first line of `scenario.yaml`: it offers the fields, says what each is for and marks a wrong one as you type.
+
+Open [the scenario preview](http://localhost:3100/en/scenario). It opens the scenario you changed last.
+Each time you save a file, the page checks the folder again, shows whether it compiled and updates the scenario.
+If it didn’t compile, the page lists the problems with their files and lines and keeps the last version that did. **Copy the problems** copies the list, for a question or for an AI assistant.
+After you add a new scenario folder, reload the page.
+
+### Add content from a form
+
+Under **Import list**, **Add content** makes a handout, an NPC, a key encounter, a deck or a roll table. Fill in the form in every language of the scenario and choose **Add to the scenario**: the entry goes at the end of `inventory` in `scenario.yaml`, or an NPC into its own file, and the page shows it. The rest of your file stays as it was. To change an entry later, edit the file.
+
+### Write it with an AI agent
+
+Start your agent in the SDK folder and ask it to write a scenario with you. The [writing-scenarios](../.agents/skills/writing-scenarios/SKILL.md) skill tells it how to work: it edits the files, and you read the result in the preview.
+To ask for a change, select the text on the page, choose **Talk to your agent** and write what should change. The agent gets your message with the selected text and answers in the same place.
+The agent reads messages with `bun run feedback wait` and answers with `bun run feedback reply "…"`, so any agent that can run a command will do. Your messages also appear in the terminal that runs `bun run dev`.
+The conversation is kept in `.skald/` on your computer, and Git ignores it.
+
+### Other ways to check
+
+To read a draft from somewhere else, choose **Open a local ZIP**. Zip the scenario folder itself or the files in it; both work.
+
+`bun run check:scenario scenarios/drafts/my-scenario` runs the same check in the terminal.
 
 The preview shows the text, cards, maps, sheets, handouts and public introduction.
 **Import list** shows what is in each encounter, deck and roll table, and **Table tabs** lists the settings for a new table. You can’t play them here.

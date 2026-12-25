@@ -8,12 +8,20 @@ export {
   type CharacterFormulaRuntime,
   type CharacterFormulaRuntimeResult,
 } from "./domain/character-runtime";
-export { inputDefaultsOf, withInputDefaults, withSchemaInputDefaults } from "./domain/input-defaults";
+export {
+  fieldChangeOperation,
+  fieldChangeProblem,
+  fieldChangeTarget,
+  type FieldChangeTarget,
+} from "./domain/field-changes";
+export { inputDefaultsOf, rowInputDefaultsOf, withInputDefaults, withSchemaInputDefaults } from "./domain/input-defaults";
 export {
   evaluateCharacterDerivedValues,
   evaluateListRowFormulaRuntime,
+  listRowCharacter,
   listRowInputDefaults,
   type CharacterDerivedValues,
+  type ListRowCharacter,
 } from "./domain/list-row-runtime";
 export {
   checkSheetDataPatch,

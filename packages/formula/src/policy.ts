@@ -20,6 +20,9 @@ export const FORMULA_FUNCTIONS = [
   "SUM",
 ] as const;
 
+/** Functions that take a whole List column (`[List.gear.weight]`), in a character formula. */
+export const FORMULA_LIST_FUNCTIONS: ReadonlySet<string> = new Set(["AVERAGE", "COUNT", "MAX", "MIN", "SUM"]);
+
 export const FORMULA_OPERATORS = [
   "+",
   "-",

@@ -21,6 +21,39 @@
   min-height: 44px;
 }
 
+/* A finger on screen: nothing to hover with, or a coarse pointer. Print layouts are paper, not controls. */
+@custom-variant no-hover {
+  @media screen and (hover: none), screen and (pointer: coarse) {
+    &:not(.view-mode-print *) {
+      @slot;
+    }
+  }
+}
+
+/*
+ * A row control a mouse finds by hovering its row (pair it with `group-hover:opacity-100`).
+ * Touch always sees it, as a 44px target, and keyboard focus shows it. A control that lies over
+ * its row's content also needs a place of its own there (`no-hover:static` or the like).
+ */
+@utility reveal-control {
+  opacity: 0;
+  &:focus-visible,
+  &:has(:focus-visible) {
+    opacity: 1;
+  }
+  @variant no-hover {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    opacity: 1;
+  }
+  @media print {
+    visibility: hidden;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@skald/sheet-sdk/lib/utils";
+import { ControlLine } from "@skald/sheet-sdk/components/ui/control-slot";
 
 // ============================================================================
 // Types
@@ -32,6 +33,8 @@ export interface SheetInputProps extends Omit<
   suffix?: string;
   /** 前綴文字 */
   prefix?: string;
+  /** A button drawn over the right end of the input's own box. */
+  adornment?: React.ReactNode;
 }
 
 export interface SheetTextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
@@ -95,6 +98,7 @@ export const SheetInput = React.forwardRef<HTMLInputElement, SheetInputProps>(
       displayOnly = false,
       suffix,
       prefix,
+      adornment,
       type = "text",
       ...props
     },
@@ -223,6 +227,7 @@ export const SheetInput = React.forwardRef<HTMLInputElement, SheetInputProps>(
             {suffix}
           </span>
         )}
+        {adornment}
       </div>
     );
 
@@ -244,7 +249,7 @@ export const SheetInput = React.forwardRef<HTMLInputElement, SheetInputProps>(
           >
             {label}
           </label>
-          {inputElement}
+          <ControlLine>{inputElement}</ControlLine>
         </div>
       );
     }
@@ -262,7 +267,7 @@ export const SheetInput = React.forwardRef<HTMLInputElement, SheetInputProps>(
           >
             {label}
           </label>
-          {inputElement}
+          <ControlLine>{inputElement}</ControlLine>
         </div>
       );
     }
@@ -279,7 +284,9 @@ export const SheetInput = React.forwardRef<HTMLInputElement, SheetInputProps>(
         >
           {label}
         </label>
-        <div className="flex-1">{inputElement}</div>
+        <div className="flex-1">
+          <ControlLine>{inputElement}</ControlLine>
+        </div>
       </div>
     );
   },

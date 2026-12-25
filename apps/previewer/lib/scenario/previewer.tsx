@@ -2,24 +2,29 @@
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Button } from "@skald/sheet-sdk/components/ui/button";
 import { Input } from "@skald/sheet-sdk/components/ui/input";
 import { ToggleGroup, ToggleGroupItem } from "@skald/sheet-sdk/components/ui/toggle-group";
 import { ScenarioReader } from "@skald/sheet-sdk/modules/scenarios/ui/reader/scenario-reader";
+import { AgentChat } from "../agent-chat";
 import { LocaleSwitch } from "../previewer-nav";
 import { isLocale } from "../systems";
 import { Inspector } from "./inspector";
 import { PromotionPreview } from "./promotion-preview";
-import { Checks, Files, Versions } from "./report";
+import { Checks, Files, Live, Versions } from "./report";
 import { useTrial, type Draft, type Examples, type ImageUrl, type Selection, type Viewport } from "./trial";
 
-export function ScenarioPreviewer({ examples }: { examples: Examples }) {
+export function ScenarioPreviewer({ examples, folders = [] }: { examples: Examples; folders?: readonly string[] }) {
   const locale = useLocale();
   const t = useTranslations("previewer.scenario");
-  const [choice, setChoice] = useState<{ id: number; selection: Selection }>({ id: 0, selection: { kind: "dnd" } });
+  const [choice, setChoice] = useState<{ id: number; selection: Selection }>({
+    id: 0, selection: folders.length ? { kind: "folder", dir: folders[0] } : { kind: "dnd" },
+  });
   const [viewport, setViewport] = useState<Viewport>("phone");
+  const [shown, setShown] = useState<{ label: string; compiled: boolean }>();
   const input = useRef<HTMLInputElement>(null);
+  const area = useRef<HTMLDivElement>(null);
   const select = (selection: Selection) => setChoice((last) => ({ id: last.id + 1, selection }));
   return (
     <main className="min-w-0 wrap-anywhere">
@@ -27,6 +32,11 @@ export function ScenarioPreviewer({ examples }: { examples: Examples }) {
         <Link href={`/${locale}`} className="font-mono font-bold underline-offset-4 hover:underline">skald-sdk</Link>
         <h1 className="font-semibold">{t("title")}</h1>
         <div className="flex flex-wrap gap-2">
+          {folders.map((dir) => {
+            const chosen = choice.selection.kind === "folder" && choice.selection.dir === dir;
+            return <Button key={dir} size="sm" variant={chosen ? "default" : "secondary"} className="font-mono"
+              aria-pressed={chosen} onClick={() => select({ kind: "folder", dir })}>{dir}</Button>;
+          })}
           {(["dnd", "coc", "plain", "cited"] as const).map((kind) => (
             <Button key={kind} size="sm" variant={choice.selection.kind === kind ? "default" : "secondary"}
               aria-pressed={choice.selection.kind === kind} onClick={() => select({ kind })}>{t(kind)}</Button>
@@ -46,7 +56,10 @@ export function ScenarioPreviewer({ examples }: { examples: Examples }) {
         </ToggleGroup>
         <LocaleSwitch path={(next) => `/${next}/scenario`} />
       </header>
-      <Trial key={choice.id} examples={examples} selection={choice.selection} viewport={viewport} />
+      <div ref={area}>
+        <Trial key={choice.id} examples={examples} selection={choice.selection} viewport={viewport} onChecked={setShown} />
+      </div>
+      {shown && <AgentChat about={shown.label} compiled={shown.compiled} area={area} own={choice.selection.kind === "folder"} />}
     </main>
   );
 }
@@ -55,18 +68,23 @@ interface TrialProps {
   examples: Examples;
   selection: Selection;
   viewport: Viewport;
+  onChecked: (shown: { label: string; compiled: boolean }) => void;
 }
 
-function Trial({ selection, examples, viewport }: TrialProps) {
+function Trial({ selection, examples, viewport, onChecked }: TrialProps) {
   const t = useTranslations("previewer.scenario");
   const trial = useTrial(selection, examples);
+  const newest = trial && (trial.failed ?? trial.report);
+  useEffect(() => { if (newest) onChecked({ label: newest.label, compiled: newest.ok }); }, [newest, onChecked]);
   if (!trial) return <p role="status" className="p-5">{t("checking")}</p>;
-  const { report, imageUrl } = trial;
+  const { report, imageUrl, failed, live } = trial;
   return (
     <>
-      <Versions report={report} />
+      <Versions report={failed ?? report} />
+      {live && <Live report={failed ?? report} stale={!!failed} {...live} />}
+      {failed && <div className="p-4"><Checks report={failed} /></div>}
       {report.ok ? (
-        <Workspace draft={report} imageUrl={imageUrl} viewport={viewport} examples={selection.kind === "plain" || selection.kind === "cited" ? examples : undefined} />
+        <Workspace draft={report} imageUrl={imageUrl} viewport={viewport} dir={selection.kind === "folder" ? selection.dir : undefined} examples={selection.kind === "plain" || selection.kind === "cited" ? examples : undefined} />
       ) : (
         <div className="grid gap-5 md:grid-cols-[18rem_minmax(0,1fr)]">
           <Files report={report} />
@@ -77,14 +95,16 @@ function Trial({ selection, examples, viewport }: TrialProps) {
   );
 }
 
-function Workspace({ draft, imageUrl, viewport, examples }: {
-  draft: Draft; imageUrl: ImageUrl; viewport: Viewport; examples?: Examples;
+function Workspace({ draft, imageUrl, viewport, examples, dir }: {
+  draft: Draft; imageUrl: ImageUrl; viewport: Viewport; examples?: Examples; dir?: string;
 }) {
   const t = useTranslations("previewer.scenario");
   const ui = useLocale();
   const p = useTranslations("scenarios.promotion");
   const [promotion, setPromotion] = useState(false);
-  const [locale, setLocale] = useState(isLocale(ui) && draft.document.locales[ui] ? ui : draft.document.defaultLocale);
+  const [chosen, setLocale] = useState(ui);
+  // A save can take away the language that was open.
+  const locale = isLocale(chosen) && draft.document.locales[chosen] ? chosen : draft.document.defaultLocale;
   const reader = useRef<HTMLDivElement>(null);
   const navigate = (anchor: string) => {
     const target = Array.from(reader.current?.querySelectorAll<HTMLElement>("[id]") ?? []).find((node) => node.id === anchor);
@@ -125,7 +145,7 @@ function Workspace({ draft, imageUrl, viewport, examples }: {
           </div>
         </div>
       </div>
-      <Inspector draft={draft} locale={locale} navigate={navigate} imageUrl={imageUrl} examples={examples} />
+      <Inspector draft={draft} locale={locale} navigate={navigate} imageUrl={imageUrl} examples={examples} dir={dir} />
     </div>
   );
 }

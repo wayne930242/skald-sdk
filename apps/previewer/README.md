@@ -36,13 +36,18 @@ Open `/en` or `/zh-TW` and pick a system and a mode, or go straight to
   entries and overlays on the sheet. Packs stay in the tab's memory; a reload clears them. See
   [docs/content-packs.md](../../docs/content-packs.md).
 
+- **System packs**: open `/<locale>/pack` to try your own system from `system-packs/`, the example, or a
+  built JSON file. With `bun run dev`, a folder is built again each time you save a file. See
+  [docs/system-packs.md](../../docs/system-packs.md).
+
 These features need the Skald service and show as unavailable here: table sessions, portrait upload,
 PDF download and Excel formulas.
 
 ## Scenarios
 
-Open `/<locale>/scenario` to read a sample scenario, or a ZIP of your own draft: its text, cards, handouts,
-maps and local checks. **Open the character sheet** shows a card on its system's sheet as a trial copy;
+Open `/<locale>/scenario` to read your own scenario from `scenarios/drafts/` or `scenarios/submissions/`,
+a sample, or a ZIP: its text, cards, handouts, maps and local checks. With `bun run dev`, a folder in
+`scenarios/` is checked again each time you save a file, and the page shows whether it compiled. **Open the character sheet** shows a card on its system's sheet as a trial copy;
 changes there are not saved. The draft stays in the tab and is not uploaded.
 
 ## Manual check before a pull request

@@ -28,6 +28,7 @@ import {
   withSchemaInputDefaults,
   type CharacterFormulaRuntime,
 } from "@skald/sheet-sdk/modules/sheet-schema";
+import { SheetChangesProvider } from "./field-changes";
 import { RollDataProvider } from "./roll-data-context";
 import type { PlayViewModes } from "@skald/sheet-sdk/modules/systems/ui/system-plugin-ui";
 import { SheetViewerContext, type SheetViewer } from "./viewer-context";
@@ -298,6 +299,7 @@ export function TemplateRenderer({
       characterName={characterName}
       onDiceRoll={onDiceRoll}
     >
+      <SheetChangesProvider sheet={staticContextValue} data={data}>
       <SchemaStaticContext.Provider value={staticContextValue}>
         <SchemaDataContext.Provider value={dataContextValue}>
           <RollDataProvider source={data} value={rollData}>
@@ -332,6 +334,7 @@ export function TemplateRenderer({
           </RollDataProvider>
         </SchemaDataContext.Provider>
       </SchemaStaticContext.Provider>
+      </SheetChangesProvider>
     </RollScope>
   );
   // 宿主沒給 viewer 時不包 provider，CoC／D&D 等既有的渲染樹完全不變

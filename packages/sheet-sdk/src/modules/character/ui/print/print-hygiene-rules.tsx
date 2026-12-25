@@ -57,6 +57,8 @@ interface SectionWalk {
 function fieldState(field: Field, printHidden: boolean | undefined, walk: SectionWalk): ContentState | null {
   if (field.hidden) return null;
   if (field.type === "heading" || field.type === "divider") return "decorative";
+  // A button never prints
+  if (field.type === "action-button") return "empty";
   const omitted = omitsField(walk.omitEmpty, field.type, valueAt(walk.context.data, field.id), {
     printHidden: printHidden ?? field.layout?.printHidden,
     derived: walk.derived.has(field.id),

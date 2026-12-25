@@ -3,6 +3,7 @@ import {
   FORMULA_FUNCTIONS,
   FORMULA_LANGUAGE,
   FORMULA_LIMITS,
+  FORMULA_LIST_FUNCTIONS,
   FORMULA_OPERATORS,
 } from "./policy";
 import { parseFormula, type FormulaSyntaxNode } from "./parser";
@@ -117,7 +118,9 @@ class FormulaCompiler {
   }
 
   private compileReference(
-    node: Extract<FormulaSyntaxNode, { type: "reference" }>
+    node: Extract<FormulaSyntaxNode, { type: "reference" }>,
+    /** The reference is an argument of a function that takes a whole List column. */
+    takesList = false
   ): CompiledNode | null {
     const raw = node.value;
     let dependency: FormulaDependency;
@@ -154,10 +157,12 @@ class FormulaCompiler {
       }
       dependency = { scope: "list", listFieldId, fieldId };
       valueType = ownGet(ownGet(this.catalog.lists, listFieldId), fieldId);
-      if (valueType) {
+      if (valueType && (!takesList || this.definition.location.scope !== "character")) {
         this.issue(
           "reference_scope",
-          "List aggregate references require the V1 List Row runtime.",
+          takesList
+            ? "A List total belongs in a field of the character, not in a row."
+            : `[${raw}] is a whole column: put it in ${[...FORMULA_LIST_FUNCTIONS].join(", ")}.`,
           node,
           { reference: dependency }
         );
@@ -246,7 +251,9 @@ class FormulaCompiler {
     depth: number
   ): CompiledNode | null {
     const args = node.arguments.map((argument) =>
-      this.compileNode(argument, depth + 1)
+      argument.type === "reference" && FORMULA_LIST_FUNCTIONS.has(node.name) && depth < FORMULA_LIMITS.maxAstDepth
+        ? this.compileReference(argument, true)
+        : this.compileNode(argument, depth + 1)
     );
     if (!allowedFunctions.has(node.name)) {
       this.issue("function_not_allowed", `Function ${node.name} is not allowed.`, node);
@@ -518,8 +525,11 @@ export function compileFormulaSet(
   const dependencies: Record<string, string[]> = {};
   for (const formula of formulas) {
     dependencies[formula.formulaId] = formula.dependencies.flatMap((dependency) => {
+      // A total reads a column, whose values may be a row formula's
       const target = targets.get(
-        dependencyKey(dependency, formula.location.listFieldId)
+        dependency.scope === "list"
+          ? `row:${dependency.listFieldId ?? ""}:${dependency.fieldId}`
+          : dependencyKey(dependency, formula.location.listFieldId)
       );
       return target ? [target.formulaId] : [];
     });

@@ -334,8 +334,8 @@ export function WeaponListInput({
                 aria-label={t("delete")}
                 onClick={() => handleRemoveWeapon(weapon.id)}
                 className={cn(
-                  "absolute right-0 top-1/2 z-20 -translate-y-1/2 rounded-full border border-border bg-background/95 p-1 text-muted-foreground opacity-0 shadow-sm transition-opacity",
-                  "hover:text-destructive group-hover:opacity-100 print:hidden",
+                  "absolute right-0 top-1/2 z-20 -translate-y-1/2 rounded-full border border-border bg-background/95 p-1 text-muted-foreground shadow-sm transition-opacity",
+                  "reveal-control hover:text-destructive group-hover:opacity-100 print:hidden",
                 )}
               >
                 <X className="h-3.5 w-3.5" />

@@ -87,6 +87,12 @@ export function buildFormulaReferenceCatalog(source: JsonObject): FormulaReferen
   return { character, rows, lookups };
 }
 
+/** The catalog of the template's own formulas, which may also total a List column. A wizard's formulas may not. */
+export function buildTemplateFormulaCatalog(source: JsonObject): FormulaReferenceCatalog {
+  const catalog = buildFormulaReferenceCatalog(source);
+  return { ...catalog, lists: catalog.rows };
+}
+
 /** conditions 項目 id 與保留前綴的結構檢查；任何一項都會擋下發布 */
 export function conditionStructuralIssues(
   source: JsonObject,

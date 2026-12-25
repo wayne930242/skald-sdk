@@ -244,6 +244,42 @@
             "both"
           ]
         },
+        "changes": {
+          "type": "array",
+          "description": "action-button: the fields the button changes, in order, all or nothing. A roll takes the same list as roll.changes",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["field"],
+            "additionalProperties": false,
+            "properties": {
+              "field": { "type": "string", "description": "A number, resource, checkbox-track, toggle, text or single select field" },
+              "set": {
+                "description": "The new value, or { from } the number of another field",
+                "anyOf": [
+                  { "type": "number" },
+                  { "type": "boolean" },
+                  { "type": "string" },
+                  { "type": "object", "required": ["from"], "properties": { "from": { "type": "string" } }, "additionalProperties": false }
+                ]
+              },
+              "add": {
+                "description": "Added to the field's number, within its limits",
+                "anyOf": [
+                  { "type": "number" },
+                  { "type": "object", "required": ["from"], "properties": { "from": { "type": "string" } }, "additionalProperties": false }
+                ]
+              },
+              "spend": {
+                "description": "Taken from the field's number; with too little left nothing is changed",
+                "anyOf": [
+                  { "type": "number" },
+                  { "type": "object", "required": ["from"], "properties": { "from": { "type": "string" } }, "additionalProperties": false }
+                ]
+              }
+            }
+          }
+        },
         "columns": {
           "description": "number of grid columns (conditions), or the shown number columns (stat-list)",
           "oneOf": [
@@ -1138,6 +1174,7 @@
             "fate-refresh",
             "fate-reset-button",
             "macro-trigger-button",
+            "action-button",
             "list",
             "toggleable-reference",
             "object"

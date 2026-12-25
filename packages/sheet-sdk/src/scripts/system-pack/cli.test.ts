@@ -53,6 +53,40 @@ describe("system-pack build and check", () => {
     expect(err).toEqual([expect.stringMatching(/^warning: template_page_unknown_field .*omenz/)]);
   });
 
+  it("names what a roll reads and no field holds, and takes a part of a field", async () => {
+    const { hash: _, ...pack } = await buildSystemPack(example);
+    const system = pack.system as { schema: { fields: Record<string, { roll?: object }> } };
+    system.schema.fields.might.roll = { expression: "2d6+{{@mightt}}" };
+    system.schema.fields.grace.roll = { expression: "2d6+{{@grace_value}}" };
+    const { io, err } = memoryIo();
+    const text = JSON.stringify({ ...pack, hash: await systemPackHash(pack) });
+    expect(await runSystemPackCli(["check", "pack"], { ...io, read: () => text })).toBe(0);
+    expect(err).toEqual([expect.stringMatching(/^warning: roll_unknown_field .*might.*@mightt/)]);
+  });
+
+  it("names a change the sheet cannot make, and a macro write it ignores", async () => {
+    const { hash: _, ...pack } = await buildSystemPack(example);
+    const system = pack.system as { schema: { fields: Record<string, object> }; template: { pages: { children: object[] }[] }; dsl?: object };
+    system.schema.fields.camp = {
+      id: "camp", type: "action-button", label: "Camp",
+      changes: [{ field: "oil", set: 3 }, { field: "oill", add: 1 }],
+    };
+    system.schema.fields.might = { ...system.schema.fields.might, roll: { expression: "2d6", changes: [{ field: "name", spend: 1 }] } };
+    system.schema.fields.idle = { id: "idle", type: "action-button", label: "Idle", change: [] };
+    system.template.pages[0].children.push({ type: "field-ref", fieldId: "might", roll: { expression: "2d6", changes: [{ field: "nope", spend: 1 }] } });
+    system.dsl = { ...system.dsl, rollMacros: { macros: { burn: { params: [], body: '@oil := 0; return roll("1d6");' } } } };
+    const { io, err } = memoryIo();
+    const text = JSON.stringify({ ...pack, hash: await systemPackHash(pack) });
+    expect(await runSystemPackCli(["check", "pack"], { ...io, read: () => text })).toBe(0);
+    expect(err).toEqual([
+      expect.stringMatching(/^warning: field_change_invalid \/schema\/fields\/might\/roll\/changes\/0: "name" holds no number/),
+      expect.stringMatching(/^warning: field_change_invalid \/schema\/fields\/camp\/changes\/1: "oill" is not a field/),
+      expect.stringMatching(/^warning: field_change_invalid \/schema\/fields\/idle\/changes: the button does nothing/),
+      expect.stringMatching(/^warning: field_change_invalid \/template\/pages\/0\/children\/\d+\/roll\/changes\/0: "nope" is not a field/),
+      expect.stringMatching(/^warning: macro_write_ignored .*burn/),
+    ]);
+  });
+
   it("refuses a formula and a style that the sheet cannot use, and names the word", async () => {
     const { hash: _, ...pack } = await buildSystemPack(example);
     const system = pack.system as { schema: { fields: Record<string, object> }; template: { scopedStyles?: object } };

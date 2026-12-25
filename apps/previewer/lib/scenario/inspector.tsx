@@ -4,13 +4,14 @@ import zhTW from "../../messages/zh-TW.json";
 import { Fragment, useMemo, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@skald/sheet-sdk/components/ui/tabs";
 import { scenarioMysteries } from "@skald/sheet-sdk/modules/scenarios/domain/mysteries/document";
-import { previewScenarioCasting, scenarioTableSettings } from "@skald/sheet-sdk/modules/scenarios/domain/import-package";
+import { previewScenarioCasting, scenarioTableSettings, type ScenarioImportItem } from "@skald/sheet-sdk/modules/scenarios/domain/import-package";
 import { ScenarioReaderProvider } from "@skald/sheet-sdk/modules/scenarios/ui/reader/reader-context";
-import { ScenarioImageView } from "@skald/sheet-sdk/modules/scenarios/ui/reader/blocks";
 import { sceneSearchIndex, searchScenes } from "@skald/sheet-sdk/modules/scenarios/ui/reader/reader-text";
 import { ScenarioToc } from "@skald/sheet-sdk/modules/scenarios/ui/reader/toc";
 import type { Locale } from "../systems";
+import { AddContent } from "./add-content";
 import { Handout } from "./handout";
+import { MapView } from "./map-view";
 import { Material } from "./materials";
 import { Cards, Sources } from "./sources";
 import { Checks } from "./report";
@@ -24,8 +25,8 @@ export interface Reading {
 type Navigate = (anchor: string) => void;
 const panels = ["toc", "cards", "sources", "pages", "inventory"] as const;
 
-export function Inspector({ draft, locale, navigate, imageUrl, examples }: Reading & {
-  navigate: Navigate; imageUrl: ImageUrl; examples?: Examples;
+export function Inspector({ draft, locale, navigate, imageUrl, examples, dir }: Reading & {
+  navigate: Navigate; imageUrl: ImageUrl; examples?: Examples; dir?: string;
 }) {
   const t = useTranslations("previewer.scenario");
   return (
@@ -42,7 +43,7 @@ export function Inspector({ draft, locale, navigate, imageUrl, examples }: Readi
       <TabsContent value="cards"><Cards draft={draft} locale={locale} imageUrl={imageUrl} navigate={navigate} /></TabsContent>
       <TabsContent value="sources"><Sources draft={draft} locale={locale} examples={examples} /></TabsContent>
       <TabsContent value="pages"><Pages draft={draft} locale={locale} /></TabsContent>
-      <TabsContent value="inventory"><Inventory draft={draft} locale={locale} imageUrl={imageUrl} /></TabsContent>
+      <TabsContent value="inventory"><Inventory draft={draft} locale={locale} imageUrl={imageUrl} dir={dir} /></TabsContent>
     </Tabs>
   );
 }
@@ -74,7 +75,8 @@ function exampleCode(position: number) {
 /** Kinds whose content follows in a row of its own, under the same line. */
 const hasDetails = (kind: string) => ["handout", "map", "encounter", "deck", "roll-table"].includes(kind);
 
-function Inventory({ draft: { document, meta }, locale, imageUrl }: Reading & { imageUrl: ImageUrl }) {
+function Inventory({ draft, locale, imageUrl, dir }: Reading & { imageUrl: ImageUrl; dir?: string }) {
+  const { document, meta } = draft;
   const t = useTranslations("previewer.scenario");
   const entries = document.inventory ?? [];
   const codes = new Map(entries.filter(item => item.kind === "pc").map((item, i) => [item.key, exampleCode(i + 1)]));
@@ -85,6 +87,7 @@ function Inventory({ draft: { document, meta }, locale, imageUrl }: Reading & { 
       <p className="text-muted-foreground">
         {entries.length ? t("stable") : t("noItems")} {codes.size > 0 && t("exampleCodes")}
       </p>
+      {dir !== undefined && <AddContent dir={dir} draft={draft} locale={locale} />}
       {entries.length > 0 && (
         <table className="w-full table-fixed text-start">
           <thead className="bg-muted text-muted-foreground">
@@ -117,7 +120,7 @@ function Inventory({ draft: { document, meta }, locale, imageUrl }: Reading & { 
                     <td colSpan={3} className="p-2 pb-4" data-material={item.kind}>
                       <ScenarioReaderProvider value={{ text, images: document.images, assetBaseUrl: "", localImageUrl: imageUrl, openCard: () => {} }}>
                         {item.kind === "map"
-                          ? <ScenarioImageView name={item.image} alt={item.locales[locale]!.title} />
+                          ? <MapView dir={dir} item={item} src={imageUrl(document.images[item.image].assetPath) ?? ""} locale={locale} locales={meta.locales} />
                           : <Material item={item} locale={locale} />}
                       </ScenarioReaderProvider>
                     </td>
@@ -126,7 +129,7 @@ function Inventory({ draft: { document, meta }, locale, imageUrl }: Reading & { 
                 {item.kind === "handout" && (
                   <tr className="border-b">
                     <td colSpan={3} className="pb-4">
-                      <Handout title={item.locales[locale]!.title} body={item.locales[locale]!.body} back={item.locales[locale]!.back} style={item.style} />
+                      <HandoutItem item={item} locale={locale} images={document.images} imageUrl={imageUrl} />
                     </td>
                   </tr>
                 )}
@@ -139,6 +142,16 @@ function Inventory({ draft: { document, meta }, locale, imageUrl }: Reading & { 
       {document.newTable && <p>{t("setupOnly")}</p>}
     </div>
   );
+}
+
+function HandoutItem({ item, locale, images, imageUrl }: {
+  item: Extract<ScenarioImportItem, { kind: "handout" }>; locale: Locale; images: Draft["document"]["images"]; imageUrl: ImageUrl;
+}) {
+  const { title, caption, body, back } = item.locales[locale]!;
+  const image = item.image === undefined ? undefined : images[item.image];
+  const src = image && imageUrl(image.assetPath);
+  const picture = useMemo(() => image && src ? { src, width: image.width, height: image.height, caption } : undefined, [image, src, caption]);
+  return <Handout title={title} body={body} back={back} style={item.style} picture={picture} />;
 }
 
 function Pages({ draft: { document }, locale }: Reading) {

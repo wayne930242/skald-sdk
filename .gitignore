@@ -2,3 +2,9 @@ node_modules/
 .next/
 next-env.d.ts
 *.tsbuildinfo
+# Scenarios you are writing; move one to scenarios/submissions/ to submit it.
+scenarios/drafts/
+# System packs you are writing. Keep your own copy: Git leaves this folder out.
+system-packs/
+# The conversation between you and your agent in the previewer.
+.skald/

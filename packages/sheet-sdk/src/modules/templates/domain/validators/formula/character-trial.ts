@@ -1,4 +1,4 @@
-import { evaluateFormulaLifecycle, type CompiledFormula, type FormulaDependencyGraph, type FormulaLifecycleResult, type FormulaLookupTables, type FormulaValue } from "@skald/formula";
+import { characterEvaluationInputs, evaluateFormulaLifecycle, type CompiledFormula, type FormulaDependencyGraph, type FormulaLifecycleResult, type FormulaLookupTables, type FormulaValue } from "@skald/formula";
 import { buildCharacterFormulaValues, buildListRowDerivedOverrideKey, withInputDefaults, type TemplateArtifactCharacterState, type TemplateValidationIssue } from "@skald/sheet-sdk/modules/sheet-schema";
 import { CONDITION_FORMULA_ID_PREFIX } from "@skald/sheet-sdk/modules/character/conditions";
 import { formulaIssue, isObject } from "./issues";
@@ -17,10 +17,13 @@ export function evaluateValidatedCharacterFormulas(
   character: TemplateArtifactCharacterState,
   lookups?: FormulaLookupTables,
   inputDefaults?: Readonly<Record<string, unknown>>,
+  rowDefaults?: ReadonlyMap<string, Readonly<Record<string, unknown>>>,
 ): FormulaLifecycleResult {
   const values = buildCharacterFormulaValues(withInputDefaults(character.data, inputDefaults), programs);
-  const characterPrograms = programs.filter(
-    (program) => program.location.scope === "character",
+  const { programs: characterPrograms, lists } = characterEvaluationInputs(
+    programs,
+    character.data,
+    (listFieldId) => rowDefaults?.get(listFieldId),
   );
   const characterFormulaIds = new Set(
     characterPrograms.map((program) => program.formulaId),
@@ -31,7 +34,7 @@ export function evaluateValidatedCharacterFormulas(
       order: graph.order.filter((formulaId) => characterFormulaIds.has(formulaId)),
       dependencies: graph.dependencies,
     },
-    { character: values, lookups },
+    { character: values, lookups, ...(lists && { lists }) },
     character.derivedOverrides,
     "validate"
   );
@@ -55,6 +58,7 @@ export function validateCharacterFormulas(
     character,
     lookups,
     defaults.character,
+    defaults.rows,
   );
   const issues = evaluated.issues.map((issue) => {
     const mapped = formulaIssue(issue.category, issue.message, [

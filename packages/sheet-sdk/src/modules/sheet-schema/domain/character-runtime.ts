@@ -1,4 +1,5 @@
 import {
+  characterEvaluationInputs,
   evaluateFormula,
   evaluateFormulaLifecycle,
   readCompiledFormulaArtifact,
@@ -26,15 +27,11 @@ export interface CharacterFormulaRuntime {
    * data reads its default, so a character saved before the field existed still computes.
    */
   inputDefaults?: Record<string, unknown>;
+  /** The same for each List's rows, by List field id: a total reads what the row shows. */
+  rowInputDefaults?: Record<string, Record<string, unknown>>;
 }
 
-export function buildListRowDerivedOverrideKey(
-  listFieldId: string,
-  entryId: string,
-  fieldId: string,
-): string {
-  return `list:${listFieldId}:${entryId}:${fieldId}`;
-}
+export { buildListRowDerivedOverrideKey } from "@skald/formula";
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -146,20 +143,23 @@ export function evaluateCharacterFormulaRuntime(
   data: Record<string, unknown>,
   phase: FormulaLifecyclePhase = "runtime",
 ): CharacterFormulaRuntimeResult {
-  const characterPrograms = runtime.artifact.programs.filter(
-    (program) => program.location.scope === "character",
+  const { programs, lists } = characterEvaluationInputs(
+    runtime.artifact.programs,
+    data,
+    (listFieldId) => runtime.rowInputDefaults?.[listFieldId],
   );
   const { lookups, issues } = resolveLookups(runtime.artifact, data);
   return {
     ...evaluateFormulaLifecycle(
-      characterPrograms,
+      programs,
       runtime.artifact.graph,
       {
         character: buildCharacterFormulaValues(
           withInputDefaults(data, runtime.inputDefaults),
-          characterPrograms,
+          programs,
         ),
         lookups,
+        ...(lists && { lists }),
       },
       runtime.derivedOverrides,
       phase,

@@ -5,6 +5,8 @@ interface InputFieldLike {
   id: string;
   type: string;
   defaultValue?: unknown;
+  /** A List's row fields. */
+  rowTemplate?: unknown;
 }
 
 /**
@@ -45,14 +47,27 @@ export function withInputDefaults<T>(
   return filled ?? values;
 }
 
+/** Each List's row input defaults, by the List's field id. */
+export function rowInputDefaultsOf(fields: Iterable<InputFieldLike>): Record<string, Record<string, unknown>> {
+  const rows: Record<string, Record<string, unknown>> = {};
+  for (const { id, type, rowTemplate } of fields) {
+    const children = type === "list" ? (rowTemplate as { children?: unknown } | undefined)?.children : undefined;
+    if (Array.isArray(children)) rows[id] = inputDefaultsOf(children as InputFieldLike[]);
+  }
+  return rows;
+}
+
 /**
- * The runtime with its schema's character input defaults, which the character formula values
- * and the roll context read. Fields a derived or default formula targets are left out. Idempotent per schema.
+ * The runtime with its schema's input defaults, which the character formula values, the List
+ * totals and the roll context read. Fields a derived or default formula targets are left out. Idempotent per schema.
  */
 export function withSchemaInputDefaults<T extends { artifact: Pick<CompiledFormulaArtifact, "programs"> }>(
   runtime: T,
   schema: { fields: Readonly<Record<string, InputFieldLike>> },
-): Omit<T, "inputDefaults"> & { inputDefaults: Record<string, unknown> } {
+): Omit<T, "inputDefaults" | "rowInputDefaults"> & {
+  inputDefaults: Record<string, unknown>;
+  rowInputDefaults: Record<string, Record<string, unknown>>;
+} {
   const targets = new Set(
     (runtime.artifact?.programs ?? [])
       // A validation rule's target is only the first field it reads: it writes nothing (T4G-R-F005).
@@ -62,5 +77,6 @@ export function withSchemaInputDefaults<T extends { artifact: Pick<CompiledFormu
   return {
     ...runtime,
     inputDefaults: inputDefaultsOf(Object.values(schema.fields), targets),
+    rowInputDefaults: rowInputDefaultsOf(Object.values(schema.fields)),
   };
 }

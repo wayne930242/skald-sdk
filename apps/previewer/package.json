@@ -4,9 +4,9 @@
   "private": true,
   "license": "Apache-2.0",
   "scripts": {
-    "dev": "next dev --port 3100",
+    "dev": "next dev --hostname localhost --port 3100",
     "build": "next build",
-    "start": "next start --port 3100"
+    "start": "next start --hostname localhost --port 3100"
   },
   "dependencies": {
     "@skald/dice": "workspace:*",
@@ -16,11 +16,13 @@
     "@skald/system-dnd5e": "workspace:*",
     "@skald/system-fate": "workspace:*",
     "@skald/types": "workspace:*",
+    "lucide-react": "0.562.0",
     "next": "16.5.3",
     "next-intl": "4.8.1",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "sonner": "2.0.7"
+    "sonner": "2.0.7",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.1.18",

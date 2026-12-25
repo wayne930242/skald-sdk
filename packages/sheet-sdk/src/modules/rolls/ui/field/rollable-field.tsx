@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
+import { ControlSlotProvider } from "@skald/sheet-sdk/components/ui/control-slot";
 import { useTranslations } from "next-intl";
 import type { RollConfig } from "@skald/dice/roll-expression";
 import {
@@ -35,6 +37,7 @@ export interface RollableFieldProps {
   className?: string;
   /** B-023: why the dice button does nothing in edit mode when the field has no input (a computed value). */
   editHint?: string;
+  beforeRoll?: RollActionOptions["beforeRoll"];
 }
 
 const EDITABLE_INPUT = "input:not([type='hidden']):not([readonly]):not([disabled]), textarea:not([readonly]):not([disabled]), select:not([disabled])";
@@ -80,6 +83,11 @@ export interface RollActionOptions extends Pick<ExecuteRollOptions, "rollKey" | 
    * 在擲骰時而不是渲染時建立，勾的寫入才不會拿到過期的資料。
    */
   improveTarget?: () => RollImproveTarget | undefined;
+  /**
+   * Runs as the roll is made, before the dice fall: what the roll changes on the sheet. `false` stops
+   * the roll; else the answer takes the changes back when no roll came of it.
+   */
+  beforeRoll?: () => false | (() => void);
 }
 
 /** 欄位存的值是數字，或 `{ value: 數字 }`（屬性）時取出那個數字：選項視窗標題用 */
@@ -198,6 +206,17 @@ export function useRollAction(
     return expression === config.expression ? config : { ...config, expression };
   };
 
+  const makeRoll = async (...roll: Parameters<NonNullable<typeof rollContext>["executeRoll"]>) => {
+    const undo = actionOptions?.beforeRoll?.();
+    if (undo === false || !rollContext) return;
+    let rolled = false;
+    try {
+      rolled = (await rollContext.executeRoll(...roll)) !== null;
+    } finally {
+      if (!rolled) undo?.();
+    }
+  };
+
   // 共用的擲骰邏輯
   const trigger = async (
     picked: number,
@@ -231,7 +250,7 @@ export function useRollAction(
     const rollToExecute = transformExpression
       ? { ...withData, expression: transformExpression(withData.expression) }
       : withData;
-    await rollContext.executeRoll(rollToExecute, context, fieldLabel, argOverrides, {
+    await makeRoll(rollToExecute, context, fieldLabel, argOverrides, {
       ...(difficulty !== "regular" && { difficulty }),
       ...(visibility && { visibility }),
       ...(actionOptions?.skillKey && { skillKey: actionOptions.skillKey }),
@@ -268,7 +287,7 @@ export function useRollAction(
       }
     }
 
-    await rollContext.executeRoll(rollWithData(resolvedRoll), context, fieldLabel, argOverrides, {
+    await makeRoll(rollWithData(resolvedRoll), context, fieldLabel, argOverrides, {
       ...(difficulty !== "regular" && { difficulty }),
       ...(pendingVisibility && { visibility: pendingVisibility }),
       ...(actionOptions?.skillKey && { skillKey: actionOptions.skillKey }),
@@ -324,27 +343,25 @@ export function RollableField({
   rollKey,
   className,
   editHint,
+  beforeRoll,
 }: RollableFieldProps & { data: Record<string, unknown> }) {
   const t = useTranslations("renderer");
   // B-023: in edit mode the dice button edits the field's own input; inert when it has none
   const editing = useRollInteractionMode() === "edit";
   const wrapperRef = React.useRef<HTMLDivElement>(null);
+  const [slot, setSlot] = React.useState<HTMLElement | null>(null);
   const onEdit = useFieldInputTarget(wrapperRef, editing);
   const { canRoll, rollRule, optionsRule, showBonusDice, showDifficulty, minDice, maxDice, targetValue, trigger, expression, openForm, dialog } =
-    useRollAction(data, roll, fieldLabel, { rollKey });
+    useRollAction(data, roll, fieldLabel, { rollKey, beforeRoll });
 
   // 如果沒有 roll config 或 roll context，直接渲染 children
   if (!canRoll) {
     return <>{children}</>;
   }
 
-  return (
-    <div
-      ref={wrapperRef}
-      className={cn("rollable-field group relative", className)}
-      data-field-type={fieldType}
-    >
-      {children}
+  // A labelled field keeps a slot on its control's line; any other gets the box beside it
+  const dice = (
+    <div className={cn("relative size-8 shrink-0 touch:size-11", !slot && "ml-auto print:hidden [.view-mode-print_&]:hidden")}>
       <SheetRollControl
         rule={rollRule}
         optionsRule={optionsRule}
@@ -352,6 +369,7 @@ export function RollableField({
         ariaLabel={fieldLabel ? t("rollField", { name: fieldLabel }) : t("rollDice")}
         rollName={fieldLabel}
         targetValue={targetValue}
+        className="flex items-center justify-center"
         onRoll={trigger}
         expression={expression}
         showBonusDice={showBonusDice}
@@ -360,9 +378,22 @@ export function RollableField({
         maxDice={maxDice}
         onEdit={onEdit}
         editHint={editHint}
-        // A number's label starts its row: the button stands at the other end, clear of the name.
-        className={fieldType === "number" ? "flex items-end justify-end pb-1 pe-1" : undefined}
       />
+    </div>
+  );
+
+  return (
+    <div
+      ref={wrapperRef}
+      className={cn("rollable-field group relative flex flex-wrap items-start gap-x-1", className)}
+      data-field-type={fieldType}
+    >
+      {/* The button never lies over the label or input; a column too narrow for both drops it
+          below. On touch its box is the 44px hit area. */}
+      <div className="relative min-w-0 grow basis-[min-content]">
+        <ControlSlotProvider value={setSlot}>{children}</ControlSlotProvider>
+      </div>
+      {slot ? createPortal(dice, slot) : dice}
       {dialog}
     </div>
   );

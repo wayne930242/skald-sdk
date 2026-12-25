@@ -16,13 +16,30 @@ bun run dev
 
 若檔案無法載入，頁面會列出問題代碼、JSON 指標與原因。例如 `/manifest/version` 指的是 `manifest` 裡的 `version`。修改來源檔後重新打包，不要直接改產生的 `lantern.json`，否則內容會與雜湊不符。
 
-離線預覽不執行創角精靈。請在網站匯入後查看匯入報告，再用擁有者帳號試跑創角。要編寫自己的系統，見下方的[來源檔與格式](#來源檔與格式)。
+離線預覽不執行創角精靈。請在網站匯入後查看匯入報告，再用擁有者帳號試跑創角。
+
+## 寫自己的系統
+
+從範例複製一份開始，再啟動預覽器：
+
+```sh
+bun run new system my-game "我的遊戲"
+bun run dev
+```
+
+第一行會用你的 ID 和名稱建立 `system-packs/my-game/`。把 `system.json` 裡的 `description` 和 `notice` 換成你自己的介紹和聲明，再開啟 <http://localhost:3100/zh-TW/pack>，頁面會打開你最近改過的擴充包。
+每次存檔，頁面都會重新打包，顯示編譯成功或失敗，並換上新的角色卡。你填過的角色資料會留著。
+打包失敗時，頁面列出的錯誤和 `bun run system-pack build` 相同，並保留上一張能用的角色卡。
+新增資料夾後，請重新整理頁面。Git 會略過 `system-packs/`，請在別處另存一份。
+
+想和 AI agent 一起寫，就在 SDK 資料夾啟動你的 agent，請它和你一起做系統。[writing-systems](../.agents/skills/writing-systems/SKILL.md) 技能說明了合作方式：agent 改檔案，你試用角色卡。
+想改哪裡，就選取那段文字，按**和 agent 討論**，寫下要怎麼改。agent 會在同一個地方回覆。對話只存在你電腦的 `.skald/` 裡。
 
 ## 來源檔與格式
 
 `skald/system-pack/v1` 描述一套完整的遊戲系統。若只要替內建系統增加條目，請改用[內容包](content-packs.zh-TW.md)；兩種檔案不能混用。
 
-從[提燈人的來源目錄](../packages/sheet-sdk/src/scripts/system-pack/example/)複製一份，再逐項修改：
+擴充包的資料夾裡有這些檔案，可以一次改一個：
 
 | 來源 | 用途 |
 | --- | --- |

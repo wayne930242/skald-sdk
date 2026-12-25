@@ -4,4 +4,4 @@
  * reach it without the rest of the templates index.
  */
 export { compileBuiltinFixtureArtifact, findSheetIssues } from "./domain/artifact-dual-read";
-export { findUnknownPageFields } from "./domain/validators/artifact-validators";
+export { findAuthorWarnings } from "./domain/validators/artifact-validators";

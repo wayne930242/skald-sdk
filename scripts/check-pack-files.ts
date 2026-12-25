@@ -15,7 +15,7 @@ import path from "node:path";
 /** The one pack file this repository keeps: the example the documentation walks through. */
 export const ALLOWED_PACK_FILES = ["systems/dnd5e/content-pack/open/example/lantern-table.pack.json"];
 
-const SKIPPED_DIRECTORIES = new Set([".git", "node_modules", ".next", ".turbo", "coverage"]);
+const SKIPPED_DIRECTORIES = new Set([".git", "node_modules", ".next", ".turbo", "coverage", ".skald"]);
 const PACK_SCHEMA = /"\$schema"\s*:\s*"skald\/(?:content-)?pack\/v\d+"|"\$?schema"\s*:\s*"skald\/system-pack\/v\d+"/;
 
 export function containsPackSchema(json: string): boolean {

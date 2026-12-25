@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { ScenarioPreviewer } from "../../../lib/scenario/previewer";
 import type { Example } from "../../../lib/scenario/trial";
+import { scenarioFolders } from "../../../lib/scenario-folders";
 
 // Static inputs only. Neither route parameters nor browser file names select a filesystem path.
 const files = [
@@ -38,7 +39,7 @@ function sample(key: "dnd-aid-the-elderly" | "coc-in-a-different-light"): Exampl
 
 export default function ScenarioPage() {
   const plain = example("low-tide", ["promotion/letter.css"], ["images/low-tide-cover.webp"]);
-  return <ScenarioPreviewer examples={{
+  return <ScenarioPreviewer folders={scenarioFolders()} examples={{
     dnd: sample("dnd-aid-the-elderly"), coc: sample("coc-in-a-different-light"), plain, cited: example("low-tide-cited"),
   }} />;
 }

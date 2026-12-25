@@ -52,12 +52,14 @@ export function SheetBody({
   slug,
   mode,
   initialData,
+  onChange,
   onClosePrint,
 }: {
   preview: PreviewSystem;
   slug: string;
   mode: PreviewMode;
   initialData: CharacterData;
+  onChange?: (data: CharacterData) => void;
   onClosePrint: () => void;
 }) {
   const { system, formulaRuntime } = preview;
@@ -65,7 +67,7 @@ export function SheetBody({
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] [&>.skald-template]:min-w-0" data-preview-sheet={slug} data-preview-mode={mode}>
       <MemorySheetHost system={system} formulaRuntime={formulaRuntime} initialData={initialData} mode={mode}
-        onChange={system.runtime?.builtinTemplate ? store : undefined} loadSystemPrint={loadSystemPrint}
+        onChange={system.runtime?.builtinTemplate ? store : onChange} loadSystemPrint={loadSystemPrint}
         onClosePrint={onClosePrint} footer={(sheet) => <RollLog system={system} sheet={sheet} />} />
     </div>
   );

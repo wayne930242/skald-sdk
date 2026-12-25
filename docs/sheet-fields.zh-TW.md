@@ -8,9 +8,8 @@
 
 ## 角色卡做不到的事
 
-- 按鈕和擲骰不能改動欄位。像是按「休息」補滿資源，或擲骰時自動扣資源，都做不到，要由玩家自己改數字。
+- 按鈕和擲骰不能改動清單裡的某一列，例如某把武器的彈藥。角色本身的欄位則[可以改動](#會改動欄位的按鈕與擲骰)。
 - 選了某個選項，不會自動填好其他欄位。不過公式可以讀取玩家選了什麼。
-- 公式不能加總清單的各列。
 - 擲骰不能自動查表。請把表格放進 `rules/`，讓玩家自己對照。
 - 預覽器不能上傳頭像，只有網站可以。
 
@@ -21,7 +20,7 @@
 | 類型 | 用途 | 常用設定 |
 | --- | --- | --- |
 | `text` | 名字或筆記 | `multiline`、`rows`、`placeholder` |
-| `number` | 玩家填的數字 | `min`、`max`、`defaultValue` |
+| `number` | 玩家填的整數，小數會被捨去 | `min`、`max`、`defaultValue` |
 | `computed` | 自動算出的值 | `formula`、公式算出文字時，`format` 設為 `"text"` |
 | `select` | 從清單選一項 | `options`：`[{ "value": "diver", "label": "潛水員" }]` |
 | `toggle` | 開或關 | `defaultValue`、`icon`（圖示，例如 `game:lantern-flame`） |
@@ -29,6 +28,7 @@
 | `checkbox-track` | 一排格子 | `boxes` |
 | `list` | 玩家自己新增的列 | `rowTemplate`、`maxItems` |
 | `image` | 頭像 | `aspectRatio`、`allowUpload` |
+| `action-button` | 會改動其他欄位的按鈕，例如「休息」 | `changes`、`icon`、`tooltip` |
 
 欄位加上 `roll` 就能擲骰。
 
@@ -77,10 +77,13 @@
 | 用在 | 寫法 | 範例 |
 | --- | --- | --- |
 | `formula` | `[欄位]` | `=[grit]+1` |
+| 清單列裡的 `formula` | 同一列用 `[@欄位]`，角色用 `[欄位]` | `=[@count]*[@weight]` |
+| 加總清單的 `formula` | `[List.清單.欄位]` | `=SUM([List.gear.weight])` |
 | `roll` | `{{@欄位}}` | `2d6+{{@grit}}` |
 | `visibleWhen` | `{{欄位}}` | `{{hasBoat}}`、`{{age >= 18}}`、`{{class == 'diver'}}` |
 
 `visibleWhen` 讀不到自動算出的欄位。
+擲骰讀了不存在的欄位時，`bun run system-pack check` 和預覽頁都會提醒你。
 
 ## 公式
 
@@ -105,6 +108,29 @@
 
 - **函式：** `ABS`、`AND`、`AVERAGE`、`CEILING`、`COUNT`、`FLOOR`、`IF`、`LOOKUP`、`MAX`、`MIN`、`NOT`、`OR`、`ROUND`、`ROUNDDOWN`、`ROUNDUP`、`SUM`。`ROUND`、`ROUNDDOWN` 和 `ROUNDUP` 要寫小數位數，例如 `ROUNDDOWN([str]/2,0)`。結果不會自動取整數。
 - **運算子：** `+ - * / = <> < <= > >=`。文字要用雙引號包住。
+
+### 清單加總
+
+把清單的一整欄交給 `SUM`，寫成 `[List.<清單>.<欄位>]`：
+
+```json
+"carried": { "id": "carried", "type": "computed", "label": "總負重", "formula": "=SUM([List.gear.weight])" }
+```
+
+新增、修改或刪除一列，總和都會跟著變。只想加某幾列，或要先乘上數量，就在列裡放一個 `computed` 欄位，再加總它：
+
+```json
+{ "id": "load", "type": "computed", "label": "負重", "formula": "=IF([@stored],0,[@count]*[@weight])" }
+```
+
+```json
+"carried": { "id": "carried", "type": "computed", "label": "總負重", "formula": "=SUM([List.gear.load])" }
+```
+
+- `AVERAGE`、`COUNT`、`MAX`、`MIN` 也可以讀一整欄。`COUNT` 算的是填了數字的列數。
+- 一整欄只能放進這幾個函式，而且欄位要是數字。
+- 沒填的列會略過。清單裡沒有任何數字時，結果是 0。
+- 總和要放在角色本身的欄位。列裡的公式可以用 `[carried]` 讀它。
 
 ## 擲骰
 
@@ -136,6 +162,49 @@
   }
 }
 ```
+
+## 會改動欄位的按鈕與擲骰
+
+要改動哪些欄位，寫在 `changes`。`action-button` 是按鈕，按下就改：
+
+```json
+"rest": {
+  "id": "rest",
+  "type": "action-button",
+  "label": "休息",
+  "changes": [
+    { "field": "breath", "set": { "from": "breathMax" } },
+    { "field": "supplies", "spend": 1 },
+    { "field": "soaked", "set": false }
+  ]
+}
+```
+
+擲骰也能帶同樣的清單，擲的時候一起改：
+
+```json
+"roll": {
+  "expression": "2d6+{{@gritRoll}}",
+  "changes": [{ "field": "breath", "spend": 1 }]
+}
+```
+
+每一項寫一個 `field`，再從下面選一種改法：
+
+| 寫法 | 作用 |
+| --- | --- |
+| `"set": 3` | 把欄位改成這個值，可以是數字、`true`、`false` 或文字 |
+| `"add": 2` | 加上這個數字，寫 `-2` 就是減。碰到欄位的上下限就停住 |
+| `"spend": 1` | 夠扣才扣。不夠的話什麼都不改，骰子也不擲，並告訴玩家原因 |
+
+- 想用另一個欄位的數字，就把數字換成 `{ "from": "breathMax" }`。讀到的是改動前的值。
+- `field` 可以是 `number`、`resource`、`checkbox-track`、`toggle`、`text`，或單選的 `select`。
+- 擲骰公式讀到的也是改動前的值。
+- 按下按鈕後會列出改了什麼，玩家可以按「復原」。
+- 只能看卡的人按不了按鈕，擲骰也不會改到這張卡。
+- 用 Discord 機器人擲骰時，不會改動欄位。
+
+如果有做不到的改動，`bun run system-pack check` 和預覽器都會提醒你。
 
 ## 替結果取名字
 

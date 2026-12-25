@@ -90,6 +90,22 @@ inventory:
       zh-TW: { title: 紙條, body: Meet me at the pier., back: 到碼頭找我。 }
 ```
 
+To put a picture above the text on the front, add `image` with a file from `images/`.
+Every language shows the same picture, so avoid words in it.
+`caption` is optional: one line of up to 200 characters, in every language or in none.
+A handout takes one picture, and the back takes text only.
+
+```yaml
+inventory:
+  - kind: handout
+    key: pier-photo
+    style: clipping
+    image: images/pier.webp
+    locales:
+      en: { title: Clipping, caption: The pier last spring., body: Ferry fails to return }
+      zh-TW: { title: 剪報, caption: 去年春天的碼頭。, body: 渡輪未歸 }
+```
+
 A scenario pack can include encounters, decks and roll tables.
 When a table owner imports an official scenario, they reach the table with its other material, and only the GMs see them.
 A private pack that includes any of them still can’t be imported, not even in part.
@@ -286,6 +302,22 @@ inventory:
     locales:
       en: { title: Note, body: Meet me at the pier. }
       zh-TW: { title: 紙條, body: Meet me at the pier., back: 到碼頭找我。 }
+```
+
+要在正面的文字上方放一張圖，請加上 `image`，填 `images/` 裡的檔案。
+各語言共用同一張圖，圖上最好不要有字。
+`caption`（圖說）可以省略；要寫就每種語言都寫，限一行、200 個字元。
+一份講義只能放一張圖，背面只能放文字。
+
+```yaml
+inventory:
+  - kind: handout
+    key: pier-photo
+    style: clipping
+    image: images/pier.webp
+    locales:
+      en: { title: Clipping, caption: The pier last spring., body: Ferry fails to return }
+      zh-TW: { title: 剪報, caption: 去年春天的碼頭。, body: 渡輪未歸 }
 ```
 
 劇本包可以附上遭遇、牌組和擲骰表。

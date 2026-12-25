@@ -28,6 +28,25 @@ export function listRowInputDefaults(list: ListField): Record<string, unknown> {
   return inputDefaultsOf(list.rowTemplate.children);
 }
 
+/** What List rows read of the character: its values with the derived ones, and its lookup tables. */
+export type ListRowCharacter = Pick<FormulaLifecycleResult["context"], "character" | "lookups">;
+
+/**
+ * Work it out once for all rows drawn from the same data: a total walks every row, so doing it again
+ * for each one would take time with the square of the List's length.
+ */
+export function listRowCharacter(runtime: CharacterFormulaRuntime, data: Record<string, unknown>): ListRowCharacter {
+  const result = evaluateCharacterFormulaRuntime(runtime, data);
+  return {
+    character: {
+      ...buildCharacterFormulaValues(withInputDefaults(data, runtime.inputDefaults), runtime.artifact.programs),
+      ...result.derivedValues,
+    },
+    // The character's tables, with the card's valid lookup copies in place (`resolveLookups`)
+    lookups: result.context.lookups,
+  };
+}
+
 /**
  * The formulas of one List entry (`list-row` programs of `list`), read with the character's values
  * and derived values and the entry's own values; a row field's derived override wins as on the sheet.
@@ -36,7 +55,7 @@ export function evaluateListRowFormulaRuntime(
   runtime: CharacterFormulaRuntime,
   list: ListField,
   entry: ListEntry,
-  characterData: Record<string, unknown>,
+  character: ListRowCharacter,
   phase: FormulaLifecyclePhase = "runtime",
 ): FormulaLifecycleResult {
   const programs = runtime.artifact.programs.filter(
@@ -48,7 +67,6 @@ export function evaluateListRowFormulaRuntime(
     const value = runtime.derivedOverrides[buildListRowDerivedOverrideKey(list.id, entry.id, field.id)];
     if (value !== undefined) overrides[field.id] = value;
   }
-  const characterResult = evaluateCharacterFormulaRuntime(runtime, characterData);
   return evaluateFormulaLifecycle(
     programs,
     {
@@ -56,14 +74,9 @@ export function evaluateListRowFormulaRuntime(
       dependencies: runtime.artifact.graph.dependencies,
     },
     {
-      character: {
-        ...buildCharacterFormulaValues(withInputDefaults(characterData, runtime.inputDefaults), runtime.artifact.programs),
-        ...characterResult.derivedValues,
-      },
+      ...character,
       // A row saved before a row field existed reads that field's row template default
       row: primitiveValues(withInputDefaults(entry, listRowInputDefaults(list))),
-      // The character's tables, with the card's valid lookup copies in place (`resolveLookups`)
-      lookups: characterResult.context.lookups,
     },
     overrides,
     phase,
@@ -101,6 +114,7 @@ export function evaluateCharacterDerivedValues(
       program.location.scope === "list-row" && program.location.listFieldId ? [program.location.listFieldId] : []),
   );
   const rows: Record<string, Record<string, Record<string, FormulaValue>>> = {};
+  const character = rowLists.size > 0 ? listRowCharacter(runtime, data) : { character: {} };
   for (const listId of rowLists) {
     const list = schema.fields[listId];
     const entries = data[listId];
@@ -108,7 +122,7 @@ export function evaluateCharacterDerivedValues(
     const byEntry: Record<string, Record<string, FormulaValue>> = {};
     for (const entry of entries) {
       if (!isObject(entry) || typeof entry.id !== "string") continue;
-      byEntry[entry.id] = evaluateListRowFormulaRuntime(runtime, list, entry as ListEntry, data).derivedValues;
+      byEntry[entry.id] = evaluateListRowFormulaRuntime(runtime, list, entry as ListEntry, character).derivedValues;
     }
     rows[listId] = byEntry;
   }

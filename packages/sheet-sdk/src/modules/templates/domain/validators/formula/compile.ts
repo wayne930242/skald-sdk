@@ -3,7 +3,7 @@ import { fieldsRecordSchema, FORMULA_VALUE_TYPES as valueTypes, inputDefaultsOf,
 import type { Json } from "@skald/types";
 import { isObject, formulaIssue } from "./issues";
 import { isFormulaValue, validateCharacterFormulas } from "./character-trial";
-import { conditionStructuralIssues, buildFormulaReferenceCatalog } from "./reference";
+import { conditionStructuralIssues, buildTemplateFormulaCatalog } from "./reference";
 import { withSchemaFormulas } from "../../formula-source";
 
 const formulaKinds = new Set<FormulaKind>([
@@ -196,7 +196,7 @@ export class FormulaArtifactValidator implements TemplateArtifactValidator {
     const parsedLookups = readLookupTables(source);
     if (!parsedLookups.success) return { issues: parsedLookups.issues };
 
-    const compiled = compileFormulaSet(parsed.definitions, buildFormulaReferenceCatalog(source));
+    const compiled = compileFormulaSet(parsed.definitions, buildTemplateFormulaCatalog(source));
     if (!compiled.success) {
       return {
         issues: compiled.issues.map((issue) =>

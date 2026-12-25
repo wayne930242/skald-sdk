@@ -169,7 +169,7 @@ clues:
 
 `icon` 可填 `ticket`、`letter`、`key`、`clock`、`photo`、`document`、`object` 或 `place`。
 `detail`、`icon` 和 `image` 都可以省略。
-要給玩家看圖，請用線索；講義目前只能放文字。
+要給玩家看圖，可以用線索，也可以用[附圖的講義](../CONTRIBUTING.md#劇本試稿與投稿)。
 
 ## 地圖
 
@@ -182,7 +182,23 @@ inventory:
       zh-TW: { title: 霧尾港 }
 ```
 
-地圖就是一張圖加上標題，劇本包不能在圖上標地點。
+要在圖上標地點，請用[試讀頁](#檢查與試讀)打開劇本，在**匯入清單**找到地圖，按**標地點**。在地圖上按一下就能新增地點，接著可以拖曳、命名，並決定誰看得到。按**存回 scenario.yaml**，只會寫入這張地圖的 `markers`：
+
+```yaml
+    markers:
+      - key: lighthouse
+        at: [42.5, 31]
+        icon: flag
+        visibility: public
+        locales:
+          zh-TW: { label: 燈塔, note: 已經九天沒亮。 }
+```
+
+- `at` 是地點在圖上的百分比位置，先寫離左邊多少，再寫離上面多少，最多三位小數。
+- 沒寫 `visibility: public` 的地點，只有 GM 看得到。
+- `icon` 可填 `pin`（預設）、`skull`、`coins`、`eye`、`flag`、`home`、`users`、`star`、`unknown` 或 `rumor`。
+- `note`（說明）可以省略；要寫就每種語言都寫。
+
 圖上若有秘密，請另外準備一張完整的地圖，讓 GM 到時候換上。
 
 ## 遭遇
@@ -252,14 +268,37 @@ newTable:
 
 ## 檢查與試讀
 
+先建立自己的劇本，再啟動本機伺服器：
+
 ```sh
-bun run check:scenario path/to/my-scenario
+bun run new scenario my-scenario --locale zh-TW --system coc7e
 bun run dev
 ```
 
-開啟[試讀劇本](http://localhost:3100/zh-TW/scenario)，按**開啟本機 ZIP**。
-壓縮整個劇本資料夾，或只壓縮裡面的檔案，都可以。
-改過內容後，要重新壓縮再開一次。
+第一行會建立 `scenarios/drafts/my-scenario/`，裡面的 `scenario.yaml` 和一個章節已經可以編譯。劇本不限系統時，請省略 `--system`。Git 會略過 `scenarios/drafts/`，請在別處另存一份。
+支援 YAML schema 的編輯器（例如裝了 YAML 擴充功能的 VS Code）會讀 `scenario.yaml` 的第一行：打字時列出可用的欄位、說明用途，並標出寫錯的地方。
+
+開啟[試讀劇本](http://localhost:3100/zh-TW/scenario)，畫面會打開你最近改過的劇本。
+每次存檔，頁面都會重新檢查整個資料夾，顯示編譯成功或失敗，並更新劇本。
+編譯失敗時，頁面會列出問題在哪個檔案、哪一行，並保留上一次成功的版本。按**複製問題清單**，可以拿去發問或交給 AI 助理修改。
+新增劇本資料夾後，請重新整理頁面。
+
+### 用表單新增內容
+
+在**匯入清單**按**新增內容**，可以加講義、NPC、重要遭遇、自訂牌組或擲骰表。填好劇本的每一種語言，按**加進劇本**：內容會寫到 `scenario.yaml` 的 `inventory` 最後面，NPC 則存成自己的檔案，畫面隨即更新。檔案的其他部分不會變動。之後要修改，請直接改檔案。
+
+### 和 AI agent 一起寫
+
+在 SDK 資料夾啟動你的 agent，請它和你一起寫劇本。[writing-scenarios](../.agents/skills/writing-scenarios/SKILL.md) 技能說明了合作方式：agent 改檔案，你在試讀頁看結果。
+想改哪裡，就在頁面上選取那段文字，按**和 agent 討論**，寫下要怎麼改。agent 會收到你的留言和選取的文字，並在同一個地方回覆。
+agent 用 `bun run feedback wait` 收留言，用 `bun run feedback reply "…"` 回覆，所以只要能執行指令的 agent 都能用。留言也會出現在執行 `bun run dev` 的終端機。
+對話只存在你電腦的 `.skald/` 裡，Git 會略過。
+
+### 其他檢查方式
+
+劇本放在別處時，可以按**開啟本機 ZIP**。壓縮整個劇本資料夾，或只壓縮裡面的檔案，都可以。
+
+要在終端機檢查，執行 `bun run check:scenario scenarios/drafts/my-scenario`，檢查項目相同。
 
 試讀頁會顯示內文、卡片、地圖、角色卡、講義和公開宣傳。
 **匯入清單**會列出每個遭遇、牌組和擲骰表的內容，**分頁**會列出新桌的設定；這裡不能實際操作。

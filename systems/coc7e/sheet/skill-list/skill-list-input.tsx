@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@skald/sheet-sdk/lib/utils";
 import { X } from "lucide-react";
 import { useSchemaI18n } from "@skald/sheet-sdk/lib/i18n/use-schema-i18n";
@@ -53,6 +54,7 @@ function SkillItemRow({
   const textClass = isWeb ? "text-sm" : "text-3xs";
   const smallTextClass = isWeb ? "text-xs" : "text-3xs";
   const { t } = useSchemaI18n();
+  const tRenderer = useTranslations("renderer");
   const difficultySupported = useDifficultySupported();
 
   // 使用 local state 來允許輸入框顯示空白
@@ -194,12 +196,40 @@ function SkillItemRow({
           ? "bg-red-500/10"
           : "";
 
+  const rollButton = onRoll && (
+    <CocRollButton
+      ariaLabel={t("skillList.rollSkill", { skill: getSkillDisplayName(skill) })}
+      rollName={getSkillDisplayName(skill)}
+      targetValue={effectiveValue}
+      variant="inline"
+      showOnHover
+      showDifficulty={difficultySupported}
+      className={cn("print:hidden", isWeb ? "ml-1" : "ml-0.5")}
+      buttonClassName={cn(
+        isWeb ? "h-6 w-6" : "h-5 w-5 pointer-coarse:h-5 pointer-coarse:w-5",
+      )}
+      onRoll={onRoll}
+    />
+  );
+  const removeButton = allowRemove && (
+    <button
+      type="button"
+      aria-label={tRenderer("removeItem")}
+      onClick={onRemove}
+      className="reveal-control absolute right-0 top-0 bottom-0 flex items-center justify-center w-4 text-muted-foreground hover:text-destructive hover:bg-destructive/10 group-hover:opacity-100 transition-opacity no-hover:static no-hover:ml-auto print:hidden"
+    >
+      <X className="w-3 h-3" />
+    </button>
+  );
+
   return (
     <div
       className={cn(
         "relative flex items-center gap-0.5 py-[1px] px-1 border-b border-r border-border group min-w-0 overflow-visible",
         textClass,
         isWeb && "py-1 px-2 break-inside-avoid touch:min-h-11",
+        // A removable row takes a second line on a narrow phone rather than squeeze its name
+        allowRemove && "no-hover:flex-wrap",
         skillBgClass,
       )}
     >
@@ -216,7 +246,7 @@ function SkillItemRow({
 
       {/* 技能名稱 */}
       {skill.isSpecialization ? (
-        <div className="flex-1 flex items-center min-w-0 gap-0">
+        <div className={cn("flex-1 flex items-center min-w-0 gap-0", allowRemove && "no-hover:min-w-20")}>
           {/* 父技能名稱：灰色 */}
           {parentSkillName && (
             <span
@@ -242,7 +272,7 @@ function SkillItemRow({
         </div>
       ) : (
         <span
-          className={cn("flex-1 min-w-0 truncate", onRoll && "cursor-pointer")}
+          className={cn("flex-1 min-w-0 truncate", onRoll && "cursor-pointer", allowRemove && "no-hover:min-w-20")}
           onClick={
             onRoll
               ? () =>
@@ -351,32 +381,17 @@ function SkillItemRow({
         </span>
       )}
 
-      {/* 擲骰按鈕 */}
-      {onRoll && (
-        <CocRollButton
-          ariaLabel={t("skillList.rollSkill", { skill: getSkillDisplayName(skill) })}
-          rollName={getSkillDisplayName(skill)}
-          targetValue={effectiveValue}
-          variant="inline"
-          showOnHover
-          showDifficulty={difficultySupported}
-          className={cn("print:hidden", isWeb ? "ml-1" : "ml-0.5")}
-          buttonClassName={cn(
-            isWeb ? "h-6 w-6" : "h-5 w-5 pointer-coarse:h-5 pointer-coarse:w-5",
-          )}
-          onRoll={onRoll}
-        />
-      )}
-
-      {/* 刪除按鈕 */}
-      {allowRemove && (
-        <button
-          type="button"
-          onClick={onRemove}
-          className="absolute right-0 top-0 bottom-0 flex items-center justify-center w-4 text-muted-foreground hover:text-destructive hover:bg-destructive/10 opacity-0 group-hover:opacity-100 transition-opacity print:hidden"
-        >
-          <X className="w-3 h-3" />
-        </button>
+      {/* 擲骰按鈕與刪除按鈕：窄手機換行時一起靠右 */}
+      {onRoll && allowRemove ? (
+        <div className="ml-auto flex shrink-0 items-center gap-0.5 print:hidden">
+          {rollButton}
+          {removeButton}
+        </div>
+      ) : (
+        <>
+          {rollButton}
+          {removeButton}
+        </>
       )}
     </div>
   );

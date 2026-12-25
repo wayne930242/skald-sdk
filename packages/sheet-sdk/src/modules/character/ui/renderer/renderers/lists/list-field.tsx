@@ -11,6 +11,7 @@ import type {
   Schema,
 } from "@skald/types/schema";
 import { Button } from "@skald/sheet-sdk/components/ui/button";
+import { ControlSlotProvider } from "@skald/sheet-sdk/components/ui/control-slot";
 import { DerivedValueField } from "../../derived-value-field";
 import { FieldRenderer } from "../../field-renderer";
 import { ListRowBadgeContext } from "../../list-row-badge-context";
@@ -31,7 +32,9 @@ import {
 import {
   buildListRowDerivedOverrideKey,
   evaluateListRowFormulaRuntime,
+  listRowCharacter,
   listRowInputDefaults,
+  type ListRowCharacter,
   withInputDefaults,
 } from "@skald/sheet-sdk/modules/sheet-schema";
 import { cn } from "@skald/sheet-sdk/lib/utils";
@@ -54,12 +57,12 @@ function toEntries(value: unknown): ListEntry[] {
 function evaluateRow(
   list: ListField,
   entry: ListEntry,
-  characterData: Record<string, unknown>,
+  character: ListRowCharacter | null,
   runtime: ReturnType<typeof useSchemaStatic>["formulaRuntime"],
   phase: FormulaLifecyclePhase = "runtime",
 ) {
-  if (!runtime) return null;
-  return evaluateListRowFormulaRuntime(runtime, list, entry, characterData, phase);
+  if (!runtime || !character) return null;
+  return evaluateListRowFormulaRuntime(runtime, list, entry, character, phase);
 }
 
 function createEntry(
@@ -77,7 +80,7 @@ function createEntry(
       entry[field.id] = structuredClone(field.defaultValue);
     }
   }
-  const initialized = evaluateRow(list, entry, characterData, runtime, "initialize");
+  const initialized = evaluateRow(list, entry, runtime ? listRowCharacter(runtime, characterData) : null, runtime, "initialize");
   if (initialized) {
     const rowFieldIds = new Set(list.rowTemplate.children.map((field) => field.id));
     for (const [fieldId, value] of Object.entries(initialized.defaultValues)) {
@@ -91,7 +94,7 @@ function ListRowDerivedField({
   list,
   entry,
   field,
-  characterData,
+  rowCharacter,
   editable,
   formulaRuntime,
   onSetDerivedOverride,
@@ -100,7 +103,7 @@ function ListRowDerivedField({
   list: ListField;
   entry: ListEntry;
   field: ListRowField;
-  characterData: Record<string, unknown>;
+  rowCharacter: ListRowCharacter | null;
   editable: boolean;
   formulaRuntime: ReturnType<typeof useSchemaStatic>["formulaRuntime"];
   onSetDerivedOverride: ReturnType<typeof useSchemaStatic>["onSetDerivedOverride"];
@@ -114,7 +117,7 @@ function ListRowDerivedField({
       program.targetFieldId === field.id,
   );
   if (!formulaRuntime || !formula) return <FieldRenderer field={field} />;
-  const result = evaluateRow(list, entry, characterData, formulaRuntime);
+  const result = evaluateRow(list, entry, rowCharacter, formulaRuntime);
   const overrideKey = buildListRowDerivedOverrideKey(
     list.id,
     entry.id,
@@ -183,6 +186,7 @@ function ListRow({
   entry,
   position,
   characterData,
+  rowCharacter,
   character,
   onChange,
   onRemove,
@@ -192,6 +196,8 @@ function ListRow({
   /** 1-based place of the row in the list. */
   position: number;
   characterData: Record<string, unknown>;
+  /** What row formulas read of `characterData`; the List works it out once for all its rows. */
+  rowCharacter: ListRowCharacter | null;
   /** The whole character (the outermost data, also in a nested list), for row handlers. */
   character: Record<string, unknown>;
   onChange: (updater: (prevEntry: ListEntry) => ListEntry) => void;
@@ -244,13 +250,13 @@ function ListRow({
   // 列內擲骰讀得到：角色資料與角色公式值、這一列的值、這一列的公式值
   const characterRollData = useRollData(characterData);
   const rowRollData = React.useMemo(() => {
-    const rowDerived = evaluateRow(list, entry, characterData, outerStatic.formulaRuntime);
+    const rowDerived = evaluateRow(list, entry, rowCharacter, outerStatic.formulaRuntime);
     return {
       ...characterRollData,
       ...withInputDefaults(entry, listRowInputDefaults(list)),
       ...(rowDerived?.derivedValues ?? {}),
     };
-  }, [characterData, characterRollData, entry, list, outerStatic.formulaRuntime]);
+  }, [characterRollData, entry, list, outerStatic.formulaRuntime, rowCharacter]);
 
   const form = outerStatic.presentation === "form";
   const canRemove = outerStatic.editable && list.allowRemove !== false;
@@ -259,7 +265,7 @@ function ListRow({
     <SchemaStaticContext.Provider value={rowStatic}>
       <SchemaDataContext.Provider value={{ data: entry, character }}>
         <RollDataProvider source={entry} value={rowRollData}>
-        {badge && <span className="inline-flex items-center self-start rounded-full border px-2 py-0.5 text-xs">{badge}</span>}
+        {badge && <span className="inline-flex items-center self-start justify-self-start rounded-full border px-2 py-0.5 text-xs">{badge}</span>}
         <LayoutRenderer
           layout={list.rowTemplate.layout}
           // A form row stretches its fields: `items-start` in the narrow column
@@ -275,7 +281,7 @@ function ListRow({
                   list={list}
                   entry={entry}
                   field={field}
-                  characterData={characterData}
+                  rowCharacter={rowCharacter}
                   editable={outerStatic.editable}
                   formulaRuntime={outerStatic.formulaRuntime}
                   onSetDerivedOverride={outerStatic.onSetDerivedOverride}
@@ -342,14 +348,18 @@ function ListRow({
   }
 
   return (
-    <div className="group relative" data-list-entry-id={entry.id}>
+    <div
+      // Touch gives the remove button a column of its own; hover lays it over the row's corner
+      className={cn("group relative", canRemove && "no-hover:grid no-hover:grid-cols-[minmax(0,1fr)_auto] no-hover:items-start no-hover:gap-x-1 no-hover:[&>:not(button)]:col-start-1")}
+      data-list-entry-id={entry.id}
+    >
       {row}
       {canRemove && (
         <button
           type="button"
           aria-label={tRenderer("removeItem")}
           onClick={onRemove}
-          className="absolute right-0 top-0 opacity-0 group-hover:opacity-100 print:hidden"
+          className="reveal-control absolute right-0 top-0 group-hover:opacity-100 no-hover:static no-hover:col-start-2 no-hover:row-start-1 no-hover:row-span-2 print:hidden"
         >
           <X className="h-4 w-4" />
         </button>
@@ -364,6 +374,11 @@ export function ListFieldRenderer({ field }: FieldRendererProps<ListField>) {
   const character = React.useContext(SchemaDataContext)?.character ?? characterData;
   const setValue = useFieldSetter();
   const { editable, formulaRuntime, presentation } = useSchemaStatic();
+  const hasRows = entries.length > 0;
+  const rowCharacter = React.useMemo(
+    () => (formulaRuntime && hasRows ? listRowCharacter(formulaRuntime, characterData) : null),
+    [characterData, formulaRuntime, hasRows],
+  );
   const t = useTranslations();
   const given = React.useContext(ListRowSlotContext);
   const slots = given?.fieldId === field.id ? given : null;
@@ -387,7 +402,7 @@ export function ListFieldRenderer({ field }: FieldRendererProps<ListField>) {
       createEntry(field, characterData, formulaRuntime),
     ]);
 
-  return (
+  const rows = (
     <div className={slots ? "space-y-4 sm:space-y-3" : "space-y-2"} data-list-field={field.id}>
       {entries.map((entry, index) => slots?.replace(entry) ?? (
         <ListRow
@@ -396,6 +411,7 @@ export function ListFieldRenderer({ field }: FieldRendererProps<ListField>) {
           entry={entry}
           position={index + 1}
           characterData={characterData}
+          rowCharacter={rowCharacter}
           character={character}
           onChange={(updater) => updateEntry(entry.id, updater)}
           onRemove={() =>
@@ -430,6 +446,8 @@ export function ListFieldRenderer({ field }: FieldRendererProps<ListField>) {
         ))}
     </div>
   );
+  // A rollable list keeps its dice beside itself: no row's input takes it
+  return <ControlSlotProvider value={null}>{rows}</ControlSlotProvider>;
 }
 
 registerFieldRenderer("list", ListFieldRenderer);

@@ -301,6 +301,7 @@ export function FateSkillPyramidFieldRenderer({
       <span
         className={cn(
           "text-sm text-left flex-1",
+          editable && "no-hover:min-w-16",
           level === 0 && "text-muted-foreground",
           isLinked && "border-b border-dashed border-primary/50"
         )}
@@ -310,11 +311,11 @@ export function FateSkillPyramidFieldRenderer({
     );
 
     return (
-      <div className="flex items-center gap-1 py-0.5 group">
+      <div className={cn("flex items-center gap-1 py-0.5 group", editable && "no-hover:flex-wrap")}>
         {editable && (
           <DragHandle
             {...dragHandleProps}
-            className="opacity-0 group-hover:opacity-100 [&>svg]:h-3 [&>svg]:w-3"
+            className="reveal-control group-hover:opacity-100 [&>svg]:h-3 [&>svg]:w-3"
           />
         )}
 
@@ -374,7 +375,7 @@ export function FateSkillPyramidFieldRenderer({
               <Button
                 size="icon"
                 variant="ghost"
-                className="h-4 w-4 opacity-0 group-hover:opacity-100 print:hidden"
+                className="reveal-control h-4 w-4 group-hover:opacity-100 print:hidden"
                 onClick={() => handleStartEditName(skillId, name)}
               >
                 <Pencil className="h-3 w-3" />
@@ -384,20 +385,25 @@ export function FateSkillPyramidFieldRenderer({
               <Button
                 size="icon"
                 variant="ghost"
-                className="h-4 w-4 opacity-0 group-hover:opacity-100 text-destructive print:hidden"
+                className="reveal-control h-4 w-4 group-hover:opacity-100 text-destructive print:hidden"
+                aria-label={tRenderer("removeItem")}
                 onClick={() => handleRemoveCustomSkill(skillId)}
               >
                 <X className="h-3 w-3" />
               </Button>
             )}
             {!setupMode && rollHandler && level !== 0 && (
-              <SheetRollControl
-                ariaLabel={tRenderer("rollField", { name })}
-                className="opacity-0 group-hover:opacity-100 print:hidden"
-                onRoll={() =>
-                  setRollDialogSkill({ id: skillId, name, level })
-                }
-              />
+              // The overlay control needs a box of its own where it is always in sight
+              <span className="contents no-hover:relative no-hover:ml-auto no-hover:block no-hover:size-11 no-hover:shrink-0">
+                <SheetRollControl
+                  ariaLabel={tRenderer("rollField", { name })}
+                  className="reveal-control group-hover:opacity-100 print:hidden"
+                  buttonClassName="no-hover:size-11 no-hover:after:hidden"
+                  onRoll={() =>
+                    setRollDialogSkill({ id: skillId, name, level })
+                  }
+                />
+              </span>
             )}
           </>
         )}
@@ -411,7 +417,7 @@ export function FateSkillPyramidFieldRenderer({
         items={skillItems}
         onReorder={handleReorder}
         disabled={!editable}
-        className="grid grid-cols-2 gap-x-4 gap-y-0.5"
+        className={cn("grid grid-cols-2 gap-x-4 gap-y-0.5", (editable || rollHandler) && "no-hover:grid-cols-1")}
         renderItem={renderSkillRow}
       />
 

@@ -87,7 +87,8 @@ export function PreviewerProviders({ locale, children }: { locale: Locale; child
           </RollFollowUpsProvider>
         </SystemPluginProvider>
       </HostPortsProvider>
-      <Toaster />
+      {/* The previewer's own page is light, whatever the computer's setting. */}
+      <Toaster theme="light" />
     </NextIntlClientProvider>
   );
 }

@@ -254,8 +254,7 @@ describe("FateSkillPyramidFieldRenderer", () => {
       />,
     );
 
-    const buttons = screen.getAllByRole("button");
-    fireEvent.click(buttons[2]);
+    fireEvent.click(screen.getByRole("button", { name: "Remove item" }));
 
     expect(state.setValueMock).toHaveBeenCalledWith("fateSkills", {
       skills: [],
