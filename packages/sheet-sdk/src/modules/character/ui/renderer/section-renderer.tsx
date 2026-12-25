@@ -10,7 +10,7 @@ import { evaluateCondition } from "@skald/sheet-sdk/lib/condition-utils";
 import { cn } from "@skald/sheet-sdk/lib/utils";
 import { useSchemaI18n } from "@skald/sheet-sdk/lib/i18n/use-schema-i18n";
 import { usePrintHygiene } from "./print-hygiene";
-import { useSystemOptional } from "@skald/sheet-sdk/components/providers/system-provider";
+import { useRendererSystemId } from "./renderer-system-scope";
 import { useSystemPluginUi } from "@skald/sheet-sdk/modules/systems/ui/system-plugin-provider";
 import { fieldRendererKey } from "@skald/sheet-sdk/modules/systems/ui/system-plugin-ui";
 
@@ -26,7 +26,7 @@ export function SectionRenderer({ section }: SectionRendererProps) {
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   const printHygiene = usePrintHygiene();
   const { fieldRenderers } = useSystemPluginUi();
-  const systemId = useSystemOptional()?.systemId;
+  const systemId = useRendererSystemId();
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;

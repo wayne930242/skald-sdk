@@ -24,11 +24,14 @@ export function usePrintLabels(): PrintLabels {
     const print = (key: string, values?: Record<string, string | number>) => t(key as never, values as never);
     const sheet = (key: string, values?: Record<string, string | number>) =>
       tSheet.has(key as never) ? tSheet(key as never, values as never) : "";
+    const list = (items: readonly string[]) => items.join(print("separator"));
     return {
       print,
       sheet,
-      list: (items) => items.join(print("separator")),
+      list,
       stats: {
+        list,
+        material: (material) => print("spellbook.materialComponent", { material }),
         school: (code) => (t.has(`school.${code}` as never) ? print(`school.${code}`) : null),
         duration: (key, values) => print(`duration.${key}`, values),
       },

@@ -1,3 +1,4 @@
+import { chooseFieldValue } from "@skald/sheet-sdk/testing/field-select";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
@@ -18,7 +19,7 @@ import defaultData from "@skald/system-fate/data/fate-condensed/default-data.jso
 import { SchemaDataContext, SchemaStaticContext } from "@skald/sheet-sdk/modules/character/ui/renderer/schema-context";
 import { SheetModeProvider } from "@skald/sheet-sdk/modules/character/ui/renderer/sheet-mode";
 import { RollProvider } from "@skald/sheet-sdk/modules/rolls/ui/context/roll-context";
-import { LONG_PRESS_MS } from "@skald/sheet-sdk/modules/rolls/ui/dice/use-long-press";
+import { LONG_PRESS_MS } from "@skald/sheet-sdk/components/ui/use-long-press";
 import { readFateResources } from "../../domain/normalize";
 import { FatePresetsEntry } from "../presets/presets-entry";
 import { rollTray, SkillTrigger } from "../rolls";
@@ -276,7 +277,7 @@ describe("recipe roster names", () => {
     await mount({ data, locale, slots: rosterSlots });
     const dialog = await openRoster(messages);
     expect(dialog.getByRole("button", { name: messages.restoreLabel.replace("{skill}", names.academics) })).toHaveTextContent(names.academics);
-    fireEvent.change(dialog.getByRole("combobox", { name: messages.axis.skills }), { target: { value: "short-approaches" } });
+    chooseFieldValue(dialog.getByRole("combobox", { name: messages.axis.skills }), "short-approaches");
     expect(dialog.getByRole("region", { name: messages.preview })).toHaveTextContent(names.fight);
   });
 

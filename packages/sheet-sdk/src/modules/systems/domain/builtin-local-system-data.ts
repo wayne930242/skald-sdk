@@ -6,6 +6,8 @@ export interface BuiltinLocalSystemData {
   template: Template;
   defaultData: Record<string, unknown>;
   mappings?: SystemMappings;
+  /** Numeric inputs projected from nested data or a keyed list row at read time. */
+  numericFormulaInputs?: readonly string[];
   gameData?: SystemGameData;
   dsl?: DSLConfig;
   /**
@@ -21,6 +23,13 @@ export interface BuiltinLocalSystemData {
    * unchanged.
    */
   wizard?: unknown;
+  systemRules?: import("../index").TemplateSystemRules;
+  /**
+   * The option slots the built-in template declares (`data/<slug>/options.json`,
+   * `skald/sheet-options/v1`, ADR 0031). Omitted when there are none, which keeps the template
+   * source and its hash unchanged.
+   */
+  options?: unknown;
   /**
    * The built-in template's own macros (`skald/template-macros/v1`), such as the dice of a System's
    * own creation method. Omitted when there are none, which keeps the template source and its hash

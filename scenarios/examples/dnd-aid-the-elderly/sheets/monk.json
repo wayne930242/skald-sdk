@@ -1,0 +1,9 @@
+{
+  "system": "dnd5e-2024",
+  "data": {
+    "className": "平民 / Commoner", "hpMaxMisc": -4, "religionProf": "proficient",
+    "languages": [{ "id": "lang_common", "name": "通用語 / Common" }],
+    "weapons": [{ "id": "weapon_club", "name": "棍棒 / Club", "ref": "baseItem:club", "origin": "srd", "ability": "str", "proficient": true, "magic": 0, "ranged": false, "damageDice": "1d4", "damageType": "鈍擊 / Bludgeoning" }],
+    "notes": "宗教檢定有優勢。Advantage on Religion checks."
+  }
+}

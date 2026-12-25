@@ -10,7 +10,7 @@ const exported = {
   notes: "mine",
 };
 
-describe("stripPackText (D9, migration 165's strip_pack_text)", () => {
+describe("stripPackText (D9, the database's strip_pack_text)", () => {
   it("drops only the text of pack rows, keeping ref, name and origin", () => {
     expect(stripPackText(exported)).toEqual({
       name: "A",

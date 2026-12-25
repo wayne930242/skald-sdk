@@ -11,12 +11,14 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
-    "test": "bun run --filter=@skald/dice test && bun run --filter=@skald/formula test && bun run --filter=@skald/sheet-sdk test && bun run --filter=@skald/system-fate test && bun run --filter=@skald/system-dnd5e test",
+    "test": "bun run --filter=@skald/dice test && bun run --filter=@skald/formula test && bun run --filter=@skald/sheet-sdk test && bun run --filter=@skald/system-fate test && bun run --filter=@skald/system-dnd5e test && bun run --filter=@skald/system-coc7e test",
     "ci": "bun run typecheck && bun run lint && bun run check:packs && bun run test && bun run build",
     "dev": "bun run --filter=@skald/previewer dev",
     "build": "bun run --filter=@skald/previewer build",
     "pack": "bun systems/dnd5e/content-pack/open/cli.ts",
     "system-pack": "bun packages/sheet-sdk/src/scripts/system-pack/cli.ts",
+    "check:scenario": "bun --no-env-file --no-install scripts/check-scenario.ts",
+    "check:submissions": "bun --no-env-file --no-install scripts/check-submissions.ts",
     "check:packs": "bun scripts/check-pack-files.ts"
   },
   "overrides": {

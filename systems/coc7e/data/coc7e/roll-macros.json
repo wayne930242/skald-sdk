@@ -1,0 +1,26 @@
+{
+  "$schema": "../schemas/roll-macros.schema.json",
+  "defaultSystem": "coc7",
+  "defaultTarget": "session",
+  "macros": {
+    "coc": {
+      "params": [
+        {
+          "name": "attr"
+        },
+        {
+          "name": "bonusPenalty",
+          "default": "0"
+        }
+      ],
+      "body": "return roll(\"coc7:1d100{{@bonusPenalty}}<={{@attr}}\");",
+      "label": "{{i18n:macros.coc}}",
+      "bonusDice": {
+        "enabled": true,
+        "min": -2,
+        "max": 2,
+        "param": "bonusPenalty"
+      }
+    }
+  }
+}

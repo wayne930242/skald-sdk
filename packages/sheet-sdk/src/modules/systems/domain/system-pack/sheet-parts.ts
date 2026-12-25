@@ -10,7 +10,7 @@ interface AjvError {
   dataPath?: string;
   instancePath?: string;
   message?: string;
-  params?: { additionalProperty?: string };
+  params?: { additionalProperty?: string; allowedValues?: unknown[] };
 }
 
 type CompiledCheck = ((value: unknown) => boolean | PromiseLike<unknown>) & { errors?: AjvError[] | null };
@@ -71,6 +71,9 @@ function checks(): Promise<SheetPartChecks> {
       first: compileAll(Ajv, schemas, false),
       every: compileAll(Ajv, schemas, true),
     };
+  }).catch((error: unknown) => {
+    loaded = undefined;
+    throw error;
   });
   return loaded;
 }
@@ -97,10 +100,11 @@ export async function checkSheetPart(
   return (check.errors ?? []).slice(0, MAX_ISSUES_PER_PART).map((error) => {
     const at = pointerSegments(error.instancePath ?? error.dataPath ?? "");
     const extra = error.params?.additionalProperty;
+    const allowed = error.params?.allowedValues;
     return {
       code: "sheet_part_invalid" as const,
       path: [...path, ...at, ...(extra ? [extra] : [])],
-      message: `${name}: ${error.message ?? "does not match its JSON Schema"}${extra ? ` (${extra})` : ""}`,
+      message: `${name}: ${error.message ?? "does not match its JSON Schema"}${extra ? ` (${extra})` : ""}${allowed ? `: ${allowed.join(", ")}` : ""}`,
     };
   });
 }

@@ -127,25 +127,93 @@ export interface DiceRollBase {
    * The table owner rolled from a teammate's card (`characterId` is that teammate's
    * character) and the message is sent in the owner's own name. Cosmetic: the chat
    * shows "owner (character)" instead of the character alone. Only the table owner can
-   * speak as someone else's character (migration 130), so a forged flag changes nothing.
+   * speak as someone else's character, so a forged flag changes nothing.
    */
   onBehalf?: true;
+  /**
+   * `DiceRoll.id` of the roll this one is a consequence of (a SAN loss, damage, an invoke). When both
+   * are secret and that roll is in this table's chat, this one is not announced again.
+   * Unlike `followsRollId`, a roll may have any number of them.
+   */
+  followUpOf?: string;
+  /**
+   * A GM's secret roll the table is not told about: initiative for someone the players do not see.
+   * The database honours it from a GM runner only; a player's is announced anyway.
+   */
+  unannounced?: true;
   visibility: DiceVisibility;
   visibleToMemberIds?: string[];
 }
 
+/** What a plain roll counts as: its total and the tier the system's rules give it, if any. */
+export interface RollStanding {
+  readonly total: number;
+  readonly successLevel?: SuccessLevel;
+  /**
+   * A change treated the roll as `successLevel` ("treat it as a 10+"): the roll counts as that
+   * result whatever its total, so a later amount moves the total only. The latest treatment wins.
+   */
+  readonly tierFixed?: true;
+}
+
+/** Someone at the table, by the host's own kind and id (a character, a supporting character). */
+export interface RollChangeGiver {
+  readonly kind: string;
+  readonly id: string;
+}
+
+/**
+ * A change the roller made to their own finished plain roll (a +2, "treat it as a 10+"): a NEW
+ * message with the same faces and the new total or tier. The roll it changes is never edited.
+ * `before` is what the roll counted as until this change, an earlier change included.
+ *
+ * It does not use `followsRollId`: the database allows one follow-up per roll and kind, and a
+ * roll may take several changes.
+ */
+export type RollAdjustment = {
+  /** `DiceRoll.id` of the original roll, also for a second change. */
+  readonly rollId: string;
+  readonly before: RollStanding;
+  /**
+   * Who gave the change, when that was someone other than the roller: a reference the table
+   * resolves for each viewer, never a name.
+   */
+  readonly giver?: RollChangeGiver;
+} & (
+  | { readonly by: number; readonly treatAs?: never }
+  | { readonly treatAs: SuccessLevel; readonly by?: never }
+);
+
 /** Simple dice roll for network context (e.g., 1d6, 2d10) */
 export interface SimpleDiceRoll extends DiceRollBase {
+  /** This message changes an earlier roll of the same sender (`readAdjustment` validates a stored one). */
+  adjustment?: RollAdjustment;
   pool?: import("./pool-highest").PoolOutcome;
   /** Reader-only marker: the stored row claimed a pool but its inputs and faces disagree. */
   invalidPool?: true;
+  /** A roll on a versioned table triggered by an earlier check (never a pushed reroll). */
+  tableDraw?: { kind: "panic"; followsRollId: string; triggerId: string; tableId: string; version: number; rowId: string; roll: number; modifier: number };
+  /**
+   * A success-pool roll's die evidence: `rolls` are its faces in order and
+   * `total` its successes. Readers tally the successes from the faces (`successPoolTally`).
+   */
+  successPool?: import("./success-pool").SuccessPoolRow;
+  /** Reader-only marker: the stored row claimed a success pool that does not match its faces. */
+  invalidSuccessPool?: true;
+  /** This message is a pushed re-roll of the roll `followsRollId` (a success-pool push). */
+  pushed?: true;
+  /** `DiceRoll.id` of the roll this message follows. */
+  followsRollId?: string;
   type: "simple";
   notation: string; // e.g., "1d100", "2d6+3"
   rolls: number[];
   total: number;
   modifier?: number;
-  /** Title of the roll: the sheet field it came from (e.g. a PbtA move's stat) */
+  /** Sheet field name, or the text drawn from a table when labelIsResult is set. */
   label?: string;
+  /** Present only for a sheet skill rolled as a total. Never infer a skill from the label. */
+  skillKey?: string;
+  labelIsResult?: true;
   /**
    * The level the system's roll rules gave a plain roll from its total alone
    * (PbtA `strong` / `weak` / `miss`), or `success` / `failure` for a comparison roll.

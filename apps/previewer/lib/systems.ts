@@ -1,5 +1,5 @@
 /**
- * The previewer's plugin registry: the two public systems, wired the way the Skald app wires its
+ * The previewer's plugin registry: the public systems, wired the way the Skald app wires its
  * built-in systems, from their public manifests only. Each system's UI, data and messages load
  * on demand, when its sheet opens.
  */
@@ -12,10 +12,12 @@ import {
   type SystemPluginRenderUi,
   type SystemPluginRuntimeUi,
 } from "@skald/sheet-sdk/modules/systems/ui/system-plugin-ui";
+import type { LoadRollFollowUps } from "@skald/sheet-sdk/modules/rolls/ui/roll-panel/roll-follow-ups";
 import type { SystemPrint } from "@skald/sheet-sdk/modules/systems/ui/system-print";
 import { normalizeSchema, normalizeTemplate } from "@skald/sheet-sdk/modules/sheet-schema";
 import { fatePlugin } from "@skald/system-fate/plugin";
 import { dnd5ePlugin } from "@skald/system-dnd5e/plugin";
+import { coc7eFamilyPlugin } from "@skald/system-coc7e/plugin";
 
 export const LOCALES = ["en", "zh-TW"] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -25,7 +27,7 @@ export const MODES = ["play", "edit", "print"] as const;
 export type PreviewMode = (typeof MODES)[number];
 export const isMode = (value: string | null): value is PreviewMode => !!value && (MODES as readonly string[]).includes(value);
 
-const PLUGINS: readonly SystemPlugin[] = [fatePlugin, dnd5ePlugin];
+const PLUGINS: readonly SystemPlugin[] = [fatePlugin, dnd5ePlugin, coc7eFamilyPlugin];
 
 const registrations = new Map<string, BuiltinSystemRegistration>(
   PLUGINS.flatMap((plugin) => Object.entries(plugin.systems)),
@@ -113,6 +115,12 @@ const LAZY_RENDER_UI: readonly LazySystemPluginUi<SystemPluginRenderUi>[] = [
     rollRules: ["dnd5e"],
     load: () => import("@skald/system-dnd5e/plugin.render.ui").then((module) => module.dnd5ePluginRenderUi),
   },
+  {
+    systems: ["coc7e"],
+    sheetComponents: ["coc7e"],
+    rollRules: ["coc7"],
+    load: () => import("@skald/system-coc7e/plugin.render.ui").then((module) => module.coc7eFamilyPluginRenderUi),
+  },
 ];
 
 const LAZY_RUNTIME_UI: readonly LazySystemPluginUi<SystemPluginRuntimeUi>[] = [
@@ -126,6 +134,10 @@ const LAZY_RUNTIME_UI: readonly LazySystemPluginUi<SystemPluginRuntimeUi>[] = [
     sheetComponents: ["dnd5e"],
     load: () => import("@skald/system-dnd5e/plugin.runtime.ui").then((module) => module.dnd5ePluginRuntimeUi),
   },
+  {
+    sheetComponents: ["coc7e"],
+    load: () => import("@skald/system-coc7e/plugin.runtime.ui").then((module) => module.coc7eFamilyPluginRuntimeUi),
+  },
 ];
 
 /** The catalog the previewer's SystemPluginProvider holds; module-level, so it stays stable. */
@@ -133,6 +145,12 @@ export const PLUGIN_UI_CATALOG = {
   ...buildSystemPluginRenderUiCatalog([], LAZY_RENDER_UI),
   ...buildSystemPluginRuntimeUiCatalog([], LAZY_RUNTIME_UI),
 };
+
+/** What a system offers under a roll's result, by sheet component; null for a system without any. */
+export const loadRollFollowUps: LoadRollFollowUps = (key) =>
+  key === "coc7e"
+    ? import("@skald/system-coc7e/roll-follow-ups/entry").then((module) => module.coc7eFamilyRollFollowUps)
+    : null;
 
 /** A system's own print document, or null for the generic print of its template pages. */
 export function loadSystemPrint(system: Pick<LoadedSystem, "config">): Promise<SystemPrint | null> {

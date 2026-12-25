@@ -18,5 +18,7 @@ export function ItemsTab() {
 
 /** The tab once the item catalog it reads has loaded (lazy-tabs). */
 export function loadItemsTab(): Promise<typeof ItemsTab> {
+  // The tab's preload has no retry button: a catalog that failed before loads again here.
+  loadCatalog.retry();
   return loadCatalog().then(() => ItemsTab);
 }

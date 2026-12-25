@@ -1,3 +1,4 @@
+import { STANDARD_SESSION_TABS } from "@skald/sheet-sdk/modules/systems";
 import type { SystemConfig } from "@skald/types/system";
 import type { SystemMessages, SystemPlugin } from "@skald/sheet-sdk/modules/systems";
 import config from "@skald/system-dnd5e/data/dnd5e-2024/system.json";
@@ -19,6 +20,8 @@ export const dnd5ePlugin: SystemPlugin = {
   systems: {
     "dnd5e-2024": {
       config: config as SystemConfig,
+      recommendedSessionTabs: [...STANDARD_SESSION_TABS, "map", "turns", "calendar"],
+      commonQuickDice: ["1d20", "2d20kh1", "2d20kl1"],
       presentation: { icon: "dices", hue: 20, coverUrl: "/assets/system-covers/dnd5e-2024.webp" },
       loadBuiltinData: loadDnd5e2024Data,
       loadMessages: loadDnd5e2024Messages,

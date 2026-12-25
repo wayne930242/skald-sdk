@@ -1,0 +1,50 @@
+schema: skald/scenario-src/v1
+key: low-tide
+system: fate-condensed
+licence: cc0-1.0
+defaultLocale: en
+locales: [en, zh-TW]
+title: { en: Low Tide, zh-TW: 退潮 }
+summary:
+  en: A stranded boat rings for help under the pier.
+  zh-TW: 一艘擱淺的小船在碼頭下敲鐘求救。
+credits:
+  en: [Skald SDK contributors]
+  zh-TW: [Skald SDK 貢獻者]
+chapters: [crossing]
+inventory:
+  - kind: npc
+    key: pilot
+    sheet: pilot
+  - kind: handout
+    key: note
+    locales:
+      en: { title: A wet ticket, body: Two adults. No return trip. }
+      zh-TW: { title: 泡水的船票, body: 成人兩名，單程。 }
+newTable:
+  brightness: personal
+  hiddenTabs: [map]
+# Public: everyone with the link can read this. Leave out anything players should discover.
+promotion:
+  images: [images/low-tide-cover.webp]
+  locales:
+    en:
+      title: Low Tide
+      kicker: A one-evening adventure
+      teaser: The last ferry is waiting, and a bell is ringing where no boat should be.
+      players: 2–4 players
+      duration: 2–3 hours
+      credit: Skald SDK contributors · CC0 1.0
+      theme: letter
+      cover: { asset: images/low-tide-cover.webp, alt: A brass bell on an empty pier at sunset }
+      css: promotion/letter.css
+    zh-TW:
+      title: 退潮
+      kicker: 一個晚上的冒險
+      teaser: 末班渡船還在等人，不該有船的地方卻傳來鐘聲。
+      players: 2 到 4 位玩家
+      duration: 2 到 3 小時
+      credit: Skald SDK 貢獻者 · CC0 1.0
+      theme: letter
+      cover: { asset: images/low-tide-cover.webp, alt: 夕陽下空無一人的碼頭，掛著一口銅鐘 }
+      css: promotion/letter.css

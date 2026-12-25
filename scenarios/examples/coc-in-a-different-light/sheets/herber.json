@@ -1,0 +1,38 @@
+{
+  "system": "coc7e",
+  "data": {
+    "age": 63,
+    "customOccupationName": "舊書商 / Bookseller",
+    "str": { "value": 55, "half": 27, "fifth": 11 },
+    "con": { "value": 70, "half": 35, "fifth": 14 },
+    "siz": { "value": 65, "half": 32, "fifth": 13 },
+    "int": { "value": 85, "half": 42, "fifth": 17 },
+    "pow": { "value": 55, "half": 27, "fifth": 11 },
+    "dex": { "value": 70, "half": 35, "fifth": 14 },
+    "app": { "value": 75, "half": 37, "fifth": 15 },
+    "edu": { "value": 60, "half": 30, "fifth": 12 },
+    "hp": { "current": 13, "max": 13 },
+    "mp": { "current": 11, "max": 11 },
+    "san": { "current": 65, "start": 55, "max": 99 },
+    "mov": 5,
+    "build": 0,
+    "damageBonus": "0",
+    "luck": { "value": 55, "half": 27, "fifth": 11, "current": 55 },
+    "skills": [
+      { "id": "dodge", "name": "dodge", "category": "combat", "baseValue": 35, "value": 35 },
+      { "id": "fighting:brawl", "name": "fighting:brawl", "category": "combat", "baseValue": 25, "value": 45, "isSpecialization": true },
+      { "id": "spot_hidden", "name": "spot_hidden", "category": "investigation", "baseValue": 25, "value": 25 },
+      { "id": "listen", "name": "listen", "category": "investigation", "baseValue": 20, "value": 20 },
+      { "id": "persuade", "name": "persuade", "category": "interpersonal", "baseValue": 10, "value": 75 },
+      { "id": "fast_talk", "name": "fast_talk", "category": "interpersonal", "baseValue": 5, "value": 60 },
+      { "id": "natural_world", "name": "natural_world", "category": "knowledge", "baseValue": 10, "value": 20 },
+      { "id": "firearms:handgun", "name": "firearms:handgun", "category": "combat", "baseValue": 20, "value": 25, "isSpecialization": true }
+    ],
+    "weapons": [
+      { "id": "weapon_0", "name": "徒手 / Unarmed", "skill": "fighting:brawl", "damage": "1D3+@DB", "range": "接觸 / Touch", "attacks": "1", "ammo": "-", "malfunction": "-" },
+      { "id": "weapon_1", "name": "球棒 / Bat", "skill": "fighting:brawl", "damage": "1D8+@DB", "range": "接觸 / Touch", "attacks": "1", "ammo": "-", "malfunction": "-" },
+      { "id": "weapon_2", "name": ".45 左輪手槍 / Revolver", "skill": "firearms:handgun", "damage": "1D10+2", "range": "15 yd", "attacks": "1 (3)", "ammo": "6", "malfunction": "100" }
+    ],
+    "gear": "球棒、左輪手槍 / Bat, revolver"
+  }
+}

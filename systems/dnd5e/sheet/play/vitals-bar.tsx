@@ -401,10 +401,11 @@ export function VitalsBar() {
 
 /**
  * Phones and narrow panels: the compact card of frame 07. `condensed` (the page is scrolled past the
- * card's place, UAT m24) keeps the first row only, hit points, AC and initiative, so the content
+ * card's place) keeps the first row only, hit points, AC and initiative, so the content
  * below keeps more of the screen; the second row returns at the top of the page.
  */
 export function CompactVitals({ condensed = false }: { condensed?: boolean }) {
+  const locale = useLocale();
   const t = useTranslations("play");
   const { values } = usePlay();
   const speed = speedShown(values, useIsOverridden("currentSpeed"));
@@ -421,7 +422,7 @@ export function CompactVitals({ condensed = false }: { condensed?: boolean }) {
         <StatTile label={t("speed")} value={t("feet", { value: speed })} testId="speed" note={armorSlows(values) ? t("armorStr") : undefined} target="speed" derived="currentSpeed" />
         <StatTile label={t("profShort")} value={signed(num(values.profBonus))} testId="prof" />
         {hd.length === 1 ? (
-          <StatTile label={t("hitDice.short")} value={hitDiceSummary(hd)} testId="hit-dice" target="hitDice" derived="hitDiceMax" />
+          <StatTile label={t("hitDice.short")} value={hitDiceSummary(hd, locale)} testId="hit-dice" target="hitDice" derived="hitDiceMax" />
         ) : (
           <CompactHitDiceTile pools={hd} />
         )}

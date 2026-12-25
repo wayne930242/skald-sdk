@@ -123,8 +123,8 @@ describe("D&D play view", () => {
     expect(view().querySelector("[data-play-stat='ac']")).toHaveTextContent("12");
     expect(view().querySelector("[data-play-stat='passive']")).toHaveTextContent("13");
     expect(screen.getByRole("button", { name: "力量檢定 −1" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "智力豁免 +5 · 熟練" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "歷史 +5 · 專精" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "智力豁免 +5，熟練" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "歷史 +5，專精" })).toBeInTheDocument();
   });
 
   it.skipIf(zhWithheld("messages/play/zh-TW.json"))("HP − and + record damage and healing; a read-only host cannot", async () => {
@@ -234,9 +234,9 @@ describe("D&D play view: the 角色 tab (T4e)", () => {
     const tab = view().querySelector("[data-play-character-tab]") as HTMLElement;
     expect(tab.querySelectorAll("input, textarea, select")).toHaveLength(0);
     expect(within(tab).getByRole("heading", { name: "艾琳" })).toBeInTheDocument();
-    // UAT m15: the class line and level are in the sheet's header strip, on every tab.
-    expect(view().querySelector("[data-play-class-line]")).toHaveTextContent("法師 · 塑能師 · 1 級");
-    expect(tab).toHaveTextContent("精靈 · 高等精靈血系");
+    // The class line and level are in the sheet's header strip, on every tab.
+    expect(view().querySelector("[data-play-class-line]")).toHaveTextContent("法師、塑能師（1 級）");
+    expect(tab).toHaveTextContent("精靈、高等精靈血系");
     expect(tab).toHaveTextContent("智者");
     expect(tab).toHaveTextContent("中立善良");
     expect(within(tab).getByRole("region", { name: "外貌" })).toHaveTextContent("銀髮，左手有一道燒傷的疤。");
@@ -291,20 +291,20 @@ describe("D&D play view: the 角色 tab (T4e)", () => {
   it.skipIf(zhWithheld("messages/play/zh-TW.json"))("lets anyone view the portrait large; a read-only viewer cannot change it", async () => {
     auth.signedIn = true;
     await mount({ ...story, portrait: "https://example.test/elin.webp" }, false);
-    fireEvent.click(screen.getByRole("button", { name: "查看艾琳的肖像" }));
+    fireEvent.click(screen.getByRole("button", { name: "查看艾琳的頭像" }));
     const dialog = await screen.findByRole("dialog", { name: "艾琳" });
     expect(dialog.querySelector("img")).toHaveAttribute("src", "https://example.test/elin.webp");
-    expect(within(dialog).queryByRole("button", { name: "更換肖像" })).toBeNull();
+    expect(within(dialog).queryByRole("button", { name: "更換頭像" })).toBeNull();
   });
 
   it.skipIf(zhWithheld("messages/play/zh-TW.json"))("gives an editor an upload CTA that writes the uploaded portrait", async () => {
     auth.signedIn = true;
     await mount(story);
     const empty = view().querySelector("[data-play-portrait-empty]") as HTMLElement;
-    expect(empty).toHaveTextContent("尚無肖像");
+    expect(empty).toHaveTextContent("尚無頭像");
     const input = view().querySelector("[data-portrait-input]") as HTMLInputElement;
     const click = vi.spyOn(input, "click");
-    fireEvent.click(within(empty).getByRole("button", { name: "上傳肖像" }));
+    fireEvent.click(within(empty).getByRole("button", { name: "上傳頭像" }));
     expect(click).toHaveBeenCalled();
     const file = new File(["x"], "elin.png", { type: "image/png" });
     await act(async () => {
@@ -326,8 +326,8 @@ describe("D&D play view: the 角色 tab (T4e)", () => {
   it.skipIf(zhWithheld("messages/play/zh-TW.json"))("offers no upload to a read-only viewer when there is no portrait", async () => {
     auth.signedIn = true;
     await mount(story, false);
-    expect(view().querySelector("[data-play-portrait-empty]")).toHaveTextContent("尚無肖像");
-    expect(screen.queryByRole("button", { name: "上傳肖像" })).toBeNull();
+    expect(view().querySelector("[data-play-portrait-empty]")).toHaveTextContent("尚無頭像");
+    expect(screen.queryByRole("button", { name: "上傳頭像" })).toBeNull();
   });
 });
 

@@ -3,7 +3,7 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@skald/sheet-sdk/components/ui/select";
 
 /**
- * The compendium's class filter order (UAT m11): the built-in classes by their name in the viewer's
+ * The compendium's class filter order: the built-in classes by their name in the viewer's
  * locale (zh-TW collation in Chinese, so they no longer follow the English ids), then pack and
  * homebrew classes the same way, after a divider (`packStart`).
  */
@@ -22,7 +22,7 @@ export function sortClassFilter(
 const START = "__start__";
 
 /**
- * A spell row's class chip (UAT M5): the spell is on several of the sheet's class lists, so the
+ * A spell row's class chip: the spell is on several of the sheet's class lists, so the
  * player picks which class casts it before 加入.
  */
 export function SpellCasterSelect({

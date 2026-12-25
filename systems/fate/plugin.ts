@@ -1,3 +1,4 @@
+import { STANDARD_SESSION_TABS } from "@skald/sheet-sdk/modules/systems";
 import type { Schema, Template } from "@skald/types/schema";
 import type { DSLConfig, SystemConfig, SystemGameData } from "@skald/types/system";
 import type { BuiltinLocalSystemData, SystemPlugin } from "@skald/sheet-sdk/modules/systems";
@@ -9,7 +10,7 @@ export function loadFateMessages(locale: string) {
 }
 
 async function loadFateCondensedData(): Promise<BuiltinLocalSystemData> {
-  const [schema, template, defaultData, dslRollRules, dslAliases, skills] = await Promise.all([
+  const [schema, template, defaultData, dslRollRules, dslAliases, skills, options] = await Promise.all([
     import("@skald/system-fate/data/fate-condensed/schema.json").then((m) => m.default as Schema),
     import("@skald/system-fate/data/fate-condensed/template.json").then((m) => m.default as Template),
     import("@skald/system-fate/data/fate-condensed/default-data.json").then(
@@ -24,6 +25,8 @@ async function loadFateCondensedData(): Promise<BuiltinLocalSystemData> {
     import("@skald/system-fate/data/fate-condensed/skills-master.json").then(
       (m) => m.default as unknown,
     ),
+    // The recipe's axes and point numbers as the template's option slots (ADR 0031).
+    import("@skald/system-fate/data/fate-condensed/options.json").then((m) => m.default as unknown),
   ]);
 
   return {
@@ -37,6 +40,7 @@ async function loadFateCondensedData(): Promise<BuiltinLocalSystemData> {
       rollRules: dslRollRules as DSLConfig["rollRules"],
       aliases: dslAliases as DSLConfig["aliases"],
     },
+    options,
   };
 }
 
@@ -44,6 +48,8 @@ export const fatePlugin: SystemPlugin = {
   systems: {
     "fate-condensed": {
       config: config as SystemConfig,
+      recommendedSessionTabs: STANDARD_SESSION_TABS,
+      commonQuickDice: ["4dF"],
       presentation: { icon: "dices", hue: 165, coverUrl: "/assets/system-covers/fate-condensed.webp" },
       loadBuiltinData: loadFateCondensedData,
       loadMessages: loadFateMessages,

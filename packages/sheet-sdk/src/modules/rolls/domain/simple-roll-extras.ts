@@ -6,6 +6,7 @@
 // Discord bot writes the same keys (apps/bot/src/commands/roll.ts).
 import { resolveRollRuleId } from "@skald/dice";
 import type { RollExpressionResult, RollRule, RollRulesDefinition, SuccessLevel } from "@skald/dice";
+import { singleGroupRoll } from "./single-group-roll";
 import { evaluateWithDSLRules } from "./roll-result-format";
 
 export interface SimpleRollExtras {
@@ -16,7 +17,7 @@ export interface SimpleRollExtras {
 }
 
 const DICE_PART = /^\s*(\d*d(?:\d+|F))/i;
-const SINGLE_DICE_GROUP = /^(\d+d(?:\d+|f)(?:k[hl]\d+)?)(?:[+-]\d+)*$/;
+
 
 function isTargetlessRollOver(rule: RollRule | undefined): rule is Extract<RollRule, { type: "roll-over" }> {
   return rule?.type === "roll-over" && !rule.successLevels.some((level) => level.condition.includes("@target"));
@@ -45,9 +46,7 @@ export function gradesFromTotal(
   const rule = ruleId ? rules.rules[ruleId] : undefined;
   if (!ruleId || !isTargetlessRollOver(rule)) return null;
   if (rule.totalRollDice) {
-    const dice = SINGLE_DICE_GROUP.exec(
-      expression.replace(/\s/g, "").toLowerCase().replace(/^[a-z0-9]+:/, ""),
-    )?.[1];
+    const dice = singleGroupRoll(expression)?.dice;
     return dice && rule.totalRollDice.some((allowed) => allowed.toLowerCase() === dice)
       ? { ruleId, allSurfaces: true }
       : null;

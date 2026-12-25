@@ -1,12 +1,13 @@
 "use client";
 
-import { Suspense, use, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Skeleton } from "@skald/sheet-sdk/components/ui/skeleton";
+import { use, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { NextIntlClientProvider, useLocale, useMessages, useTranslations } from "next-intl";
 import type { LoadedSystem } from "@skald/types/system";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@skald/sheet-sdk/components/ui/tabs";
+import { loadSheetPlayMessages } from "@skald/sheet-sdk/modules/character/ui/play/messages";
+import { PlayShell, type PlayShellSpacing, type PlayShellTab } from "@skald/sheet-sdk/modules/character/ui/play/shell/play-shell";
 import { useSchemaData, useSchemaStatic } from "@skald/sheet-sdk/modules/character/ui/renderer/schema-context";
 import { useRollData } from "@skald/sheet-sdk/modules/character/ui/renderer/roll-data-context";
-import { cn } from "@skald/sheet-sdk/lib/utils";
 import type { ReferenceContextValue } from "../use-reference-context";
 import type { CharacterUpdater } from "../compendium-dialog";
 import type { CompendiumStart } from "../compendium-rows";
@@ -14,19 +15,18 @@ import { DndEditorHost, EditSlot, PlayContext, usePlay, type LevelUpRequest, typ
 import type { CharacterPatch } from "./play-model";
 import { CompactVitals, VitalsBar } from "./vitals-bar";
 import { AbilityGrid, SkillList } from "./abilities-panel";
+import { PlayRollShortcuts } from "./roll-shortcuts";
 import { CharacterTab } from "./character-tab";
 import { ClassHeader } from "./class-header";
 import { CombatTab, FeaturesTab, ItemsTab, SpellsTab } from "./lazy-tabs";
 import { loadPlayMessages } from "./play-messages";
 import { ZhFallbackNotice } from "../zh-fallback-notice";
+import { PlayLoadBoundary } from "@skald/sheet-sdk/modules/systems/ui/play-load-boundary";
 
 /** The few hundred milliseconds a tab takes the first time it opens. */
 function TabLoading() {
-  return <div className="h-40 animate-pulse rounded-xl bg-muted/40" aria-hidden="true" />;
+  return <Skeleton className="h-40 rounded-xl bg-muted/40" aria-hidden="true" />;
 }
-
-/** Container width from which the abilities and skills stay in a left column (frame 05). */
-const WIDE_PX = 880;
 
 /** 角色 comes first and opens by default: play is roleplay first, with combat equal to it. */
 type Tab = "character" | "combat" | "skills" | "spells" | "features" | "items";
@@ -45,149 +45,74 @@ export interface DndPlayViewProps {
   openLevelUp?: ((request: LevelUpRequest) => void) | null;
 }
 
-function useContainerWide(): [React.RefObject<HTMLDivElement | null>, boolean | null] {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const [wide, setWide] = useState<boolean | null>(null);
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    const apply = (width: number) => width > 0 && setWide(width >= WIDE_PX);
-    apply(element.getBoundingClientRect().width);
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver((entries) => {
-      const entry = entries[entries.length - 1];
-      if (entry) apply(entry.contentRect.width);
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-  return [ref, wide];
-}
+/** Frame 05's measures: a wider left column, closer rows. */
+const SPACING: PlayShellSpacing = {
+  rows: "space-y-2",
+  wideStickyBottom: "pb-3",
+  columns: "grid-cols-[minmax(19rem,23rem)_minmax(0,1fr)]",
+  columnGap: "gap-4",
+};
 
-/**
- * Whether the page has scrolled past `ref` (a marker just above the sticky bar): the bar is then
- * stuck at the top. Off without IntersectionObserver (tests, old browsers) or when not `enabled`.
- */
-function useScrolledPast(ref: React.RefObject<HTMLElement | null>, enabled: boolean): boolean {
-  const [past, setPast] = useState(false);
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!enabled || !element || typeof IntersectionObserver === "undefined") return;
-    // The host's own sticky header covers the top of the viewport: the bar sticks below it.
-    const top = Number.parseFloat(getComputedStyle(element).getPropertyValue("--sheet-sticky-top")) || 0;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[entries.length - 1];
-        if (entry) setPast(!entry.isIntersecting && entry.boundingClientRect.top < (entry.rootBounds?.top ?? top));
-      },
-      { rootMargin: `${-top}px 0px 0px 0px` },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [ref, enabled]);
-  return enabled && past;
+/** The left column of a wide view; a phone's 技能 tab. */
+function AbilitiesAndSkills() {
+  return (
+    <>
+      <EditSlot part="abilities"><AbilityGrid /></EditSlot>
+      <EditSlot part="skills"><SkillList /></EditSlot>
+    </>
+  );
 }
-
-const TAB_LIST = "h-auto w-full justify-start gap-1 rounded-none border-b border-border bg-transparent p-0";
-const TAB_TRIGGER =
-  "relative h-11 flex-none rounded-none border-0 bg-transparent px-4 text-base text-muted-foreground shadow-none data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:bg-transparent dark:data-[state=active]:border-0 after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full data-[state=active]:after:bg-accent";
 
 function PlayLayout() {
   const t = useTranslations("play");
-  const [ref, wide] = useContainerWide();
   const { values, editable } = usePlay();
   // The starting shop (plan-uat2 §3.5): a new character opens on 物品, whose tab opens the shop.
-  const [tab, setTab] = useState<Tab>(() => (editable && values.startingShop === true ? "items" : "character"));
-  const stickyRef = useRef<HTMLDivElement | null>(null);
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
-  const scrolled = useScrolledPast(sentinelRef, wide === false);
-  const panelsRef = useRef<HTMLDivElement | null>(null);
-  const tabsRef = useRef<HTMLDivElement | null>(null);
-  // A new tab starts at its top: when the page was scrolled past it, bring it back under the bar.
-  const changeTab = (value: string) => {
-    setTab(value as Tab);
-    requestAnimationFrame(() => {
-      const panels = wide ? tabsRef.current : panelsRef.current;
-      const sticky = stickyRef.current;
-      if (!panels || !sticky) return;
-      const gap = panels.getBoundingClientRect().top - sticky.getBoundingClientRect().bottom;
-      if (gap < 0) window.scrollBy({ top: gap - 8 });
-    });
-  };
-  const shown: Tab = wide && tab === "skills" ? "combat" : tab;
-  const tabs: Tab[] = wide
-    ? ["character", "combat", "spells", "features", "items"]
-    : ["character", "combat", "skills", "spells", "features", "items"];
-  // A phone has six tabs: they share the width, and scroll sideways when a locale's labels are longer.
-  const list = (
-    <TabsList className={cn(TAB_LIST, !wide && "flex overflow-x-auto overscroll-x-contain [scrollbar-width:none]")} aria-label={t("tabs.label")}>
-      {tabs.map((id) => (
-        <TabsTrigger key={id} value={id} className={cn(TAB_TRIGGER, !wide && "min-w-11 flex-[1_0_auto] px-2.5 text-sm")}>
-          {t(`tabs.${id}`)}
-        </TabsTrigger>
-      ))}
-    </TabsList>
-  );
-  const panels = (
-    <div ref={panelsRef}>
-      <TabsContent value="character">
-        <CharacterTab />
-      </TabsContent>
-      <TabsContent value="combat">
-        <Suspense fallback={<TabLoading />}><CombatTab compact={!wide} /></Suspense>
-      </TabsContent>
-      {!wide && (
-        <TabsContent value="skills" className="space-y-3">
-          <EditSlot part="abilities"><AbilityGrid /></EditSlot>
-          <EditSlot part="skills"><SkillList /></EditSlot>
-        </TabsContent>
-      )}
-      <TabsContent value="spells">
-        <Suspense fallback={<TabLoading />}><SpellsTab /></Suspense>
-      </TabsContent>
-      <TabsContent value="features">
-        <Suspense fallback={<TabLoading />}><FeaturesTab /></Suspense>
-      </TabsContent>
-      <TabsContent value="items" className="space-y-3">
-        <EditSlot part="items" />
-        <Suspense fallback={<TabLoading />}><ItemsTab /></Suspense>
-      </TabsContent>
-    </div>
-  );
-  return (
-    <div ref={ref} className="@container shell-wrap space-y-2 pb-8 pt-2" data-dnd-play-view data-layout={wide === null ? "pending" : wide ? "wide" : "compact"}>
-      <EditSlot part="banner" />
-      <ZhFallbackNotice />
-      <ClassHeader />
-      {wide === null ? null : wide ? (
+  const [initialTab] = useState<Tab>(() => (editable && values.startingShop === true ? "items" : "character"));
+  // A phone has six tabs: 技能 holds the left column, and a wide view shows 戰鬥 in its place.
+  const tabs = useMemo<PlayShellTab[]>(() => [
+    { id: "character", label: t("tabs.character"), content: <CharacterTab /> },
+    {
+      id: "combat",
+      label: t("tabs.combat"),
+      content: (layout) => <PlayLoadBoundary marker="dnd" fallback={<TabLoading />}><CombatTab compact={layout === "compact"} /></PlayLoadBoundary>,
+    },
+    { id: "skills", label: t("tabs.skills"), content: <AbilitiesAndSkills />, layout: "compact", standIn: "combat", className: "space-y-3" },
+    { id: "spells", label: t("tabs.spells"), content: <PlayLoadBoundary marker="dnd" fallback={<TabLoading />}><SpellsTab /></PlayLoadBoundary> },
+    { id: "features", label: t("tabs.features"), content: <PlayLoadBoundary marker="dnd" fallback={<TabLoading />}><FeaturesTab /></PlayLoadBoundary> },
+    {
+      id: "items",
+      label: t("tabs.items"),
+      content: (
         <>
-          <div ref={stickyRef} className="sticky top-[var(--sheet-sticky-top,0px)] z-20 -mx-1 bg-background/95 px-1 pb-3 pt-1 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-            <VitalsBar />
-          </div>
-          <div className="grid grid-cols-[minmax(19rem,23rem)_minmax(0,1fr)] items-start gap-4">
-            <aside className="space-y-3">
-              <EditSlot part="abilities"><AbilityGrid /></EditSlot>
-              <EditSlot part="skills"><SkillList /></EditSlot>
-            </aside>
-            <Tabs ref={tabsRef} value={shown} onValueChange={changeTab} className="gap-3">
-              {list}
-              {panels}
-            </Tabs>
-          </div>
+          <EditSlot part="items" />
+          <PlayLoadBoundary marker="dnd" fallback={<TabLoading />}><ItemsTab /></PlayLoadBoundary>
         </>
-      ) : (
-        <Tabs value={shown} onValueChange={changeTab} className="gap-3">
-          {/* Out of flow at the bar's place (no gap): scrolling past it means the bar is stuck. */}
-          <div ref={sentinelRef} aria-hidden className="pointer-events-none absolute size-px" />
-          {/* UAT m24: an opaque bar (no content shows through the tabs), its vitals condensed once the page scrolls. */}
-          <div ref={stickyRef} className="sticky top-[var(--sheet-sticky-top,0px)] z-20 -mx-2 space-y-1 bg-background px-2 pt-1">
-            <CompactVitals condensed={scrolled} />
-            {list}
-          </div>
-          {panels}
-        </Tabs>
-      )}
-    </div>
+      ),
+      className: "space-y-3",
+    },
+  ] satisfies Array<PlayShellTab & { id: Tab }>, [t]);
+  return (
+    <PlayShell
+      marker="dnd"
+      tabs={tabs}
+      initialTab={initialTab}
+      tabsLabel={t("tabs.label")}
+      tabStyle="content"
+      spacing={SPACING}
+      wideScrollTarget="tabs"
+      banner={
+        <>
+          <EditSlot part="banner" />
+          <ZhFallbackNotice />
+          <ClassHeader />
+          <PlayRollShortcuts />
+        </>
+      }
+      vitals={() => <VitalsBar />}
+      // An opaque bar (no content shows through the tabs), its vitals condensed once the page scrolls.
+      phoneStrip={(condensed) => <CompactVitals condensed={condensed} />}
+      aside={<AbilitiesAndSkills />}
+    />
   );
 }
 
@@ -200,15 +125,19 @@ function PlayLayout() {
  */
 export function DndPlayView(props: DndPlayViewProps) {
   return (
-    <Suspense fallback={null}>
+    <PlayLoadBoundary marker="dnd" fallback={null}>
       <PlayViewBody {...props} />
-    </Suspense>
+    </PlayLoadBoundary>
   );
 }
 
 function PlayViewBody({ system, reference, openReference, openCompendium, openLevelUp = null }: DndPlayViewProps) {
   const locale = useLocale();
-  const play = use(loadPlayMessages(locale));
+  // Both catalogs load at once: the view's own labels and the shared play shell's.
+  const ownMessages = loadPlayMessages(locale);
+  const shellMessages = loadSheetPlayMessages(locale);
+  const play = use(ownMessages);
+  const sheetPlay = use(shellMessages);
   const messages = useMessages();
   const data = useSchemaData();
   const { schema, editable, setData, onBlur } = useSchemaStatic();
@@ -271,8 +200,8 @@ function PlayViewBody({ system, reference, openReference, openCompendium, openLe
   );
 
   const merged = useMemo(
-    () => ({ ...messages, play }),
-    [messages, play],
+    () => ({ ...messages, ...sheetPlay, play }),
+    [messages, sheetPlay, play],
   );
 
   return (

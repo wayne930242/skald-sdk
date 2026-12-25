@@ -3,7 +3,7 @@
 import { createContext, use, useContext, useMemo, type ReactNode } from "react";
 import { createTranslator, NextIntlClientProvider, useLocale, useMessages } from "next-intl";
 import type { LaterText } from "./later-text";
-import { cachedUntilRejected } from "./play-messages";
+import { retryableLocaleLoad } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
 import { loadSnapshotLabels, type SnapshotLabels } from "./snapshot-labels";
 import { loadPlayTabsMessages } from "./play-tabs-messages";
 
@@ -26,26 +26,29 @@ export interface LazyPlayMessages {
   play: Messages;
 }
 
-const loaded = new Map<string, Promise<LazyPlayMessages>>();
-
 const editPart = (locale: "en" | "zh-TW") =>
   (locale === "zh-TW" ? import("@skald/system-dnd5e/data/dnd5e-2024/messages/edit/zh-TW.json") : import("@skald/system-dnd5e/data/dnd5e-2024/messages/edit/en.json")).then(
     (module) => module.default as Messages,
   );
 
 /** One load per locale. A resolved load is marked the way React's `use` reads it, so a later mount renders at once. */
-export function loadEditMessages(locale: string): Promise<LazyPlayMessages> {
-  const key = locale === "zh-TW" ? "zh-TW" : "en";
-  return cachedUntilRejected(loaded, key, () => {
-    const pending = Promise.all([editPart(key), loadPlayTabsMessages(key), loadSnapshotLabels(key)]).then(([edit, play, snapshotLabels]) => ({ edit, play, snapshotLabels }));
-    void pending.then((value) => Object.assign(pending, { status: "fulfilled", value }), () => {});
-    return pending;
-  });
+export const loadEditMessages = retryableLocaleLoad<LazyPlayMessages>((key) => {
+  const pending = Promise.all([editPart(key), loadPlayTabsMessages(key), loadSnapshotLabels(key)]).then(([edit, play, snapshotLabels]) => ({ edit, play, snapshotLabels }));
+  void pending.then((value) => Object.assign(pending, { status: "fulfilled", value }), () => {});
+  return pending;
+});
+
+/** For a caller outside render: drops the failed loads of these labels and of their parts. */
+export function retryEditMessages(locale: string): void {
+  loadEditMessages.retry(locale);
+  loadPlayTabsMessages.retry(locale);
+  loadSnapshotLabels.retry(locale);
 }
 
 /** The lazy `play.*` labels as a translator, for what the sheet shows only after an action (`later-text.ts`). */
 export function loadPlayTabsText(locale: string): Promise<LaterText> {
   const key = locale === "zh-TW" ? "zh-TW" : "en";
+  retryEditMessages(key);
   return loadEditMessages(key).then(({ play }) => {
     const translate = createTranslator({ locale: key, messages: { play }, namespace: "play" });
     return (path, values) => translate(path as never, values as never);

@@ -16,7 +16,7 @@ function flatten(tree: Tree, prefix = ""): Record<string, string> {
 
 const VALUES = {
   ability: "", amount: 1, base: 1, capacity: 1, carried: 1, coins: 1, count: 1, d20: 2, date: "", dc: 1, faces: 6, feet: 5,
-  level: 1, lineage: "", max: 1, name: "", page: 1, pages: 2, species: "", time: "", title: "", total: 1, value: 1,
+  level: 1, lineage: "", material: "", max: 1, name: "", page: 1, pages: 2, species: "", time: "", title: "", total: 1, value: 1,
 };
 
 /** The D&D print's lazy catalog (loaded with the print chunk, not the sheet). */

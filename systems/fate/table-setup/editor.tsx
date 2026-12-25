@@ -1,10 +1,16 @@
 "use client";
 
+import { Button } from "@skald/sheet-sdk/components/ui/button";
+import { Input } from "@skald/sheet-sdk/components/ui/input";
+import { InlinePending } from "@skald/sheet-sdk/components/ui/inline-pending";
+import { PanelSkeleton } from "@skald/sheet-sdk/components/skeletons/panel-skeleton";
+import { FieldSelect, FieldSelectItem, FieldSelectTrigger } from "@skald/sheet-sdk/components/ui/field-select";
+import { SelectValue, SelectContent, SelectGroup, SelectLabel } from "@skald/sheet-sdk/components/ui/select";
 import { useEffect, useId, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Lock } from "lucide-react";
-import { Switch } from "@skald/sheet-sdk/components/ui/switch";
-import type { TableSetupCharacterRecipe, TableSetupEditorProps, TableSetupPolicy } from "@skald/sheet-sdk/modules/systems";
+import { PolicyRow, PolicySummaryRow } from "@skald/sheet-sdk/components/ui/policy-row";
+import type { PolicyValue } from "@skald/sheet-sdk/components/ui/segmented-policy";
+import type { TableSetupCharacterRecipe, TableSetupEditorProps } from "@skald/sheet-sdk/modules/systems";
 import {
   applyFateRecipe,
   FATE_PRESET_AXES,
@@ -14,29 +20,35 @@ import {
   type FatePresetCatalog,
   type FatePresetSelection,
 } from "../domain/presets";
+import { applyFateRecipeToOptions, importFateCardOptions } from "../options/setup";
 import { importFateCharacterRecipe } from "./character-recipe";
 import {
   FATE_NEW_ITEM_POLICY,
   FATE_POINT_OVERRIDES,
+  hasFateItems,
   type FatePointOverride,
   type FateTableSetupConfig,
 } from "./config";
 
-const CONTROL = "min-h-11 min-w-0 w-full rounded-md border border-border bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
-const BUTTON = "inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-3 text-sm hover:bg-muted disabled:opacity-60";
 /** The select's value for an axis the table leaves to the player. */
 const PLAYER_CHOICE = "__player__";
 
 /**
- * The GM's Fate recipe for a table (ADR 0016 S2): the recipe dialog's shortcuts and axis choices,
- * each set item with its policy (locked or a default players may change), and the point-buy
- * numbers. What it stores is the result, never the shortcut pressed.
+ * Fate's part of the 建卡規則 drawer. When the template declares the recipe's option slots (ADR
+ * 0031, W3), the axes are edited there and this offers the shortcuts over them; otherwise (a
+ * template without them) it is the older recipe editor on `config.system["fate-condensed"]`.
  */
-export function FateTableSetupEditor({ config, onChange, disabled, listCharacterRecipes }: TableSetupEditorProps<FateTableSetupConfig>) {
-  const t = useTranslations("fateTableSetup");
+export function FateTableSetupEditor(props: TableSetupEditorProps<FateTableSetupConfig>) {
+  // An older part the template's slots could not take stays in the draft (withLegacyOptions):
+  // the GM keeps editing it in the older form rather than having it hidden.
+  return props.templateOptions && !hasFateItems(props.config)
+    ? <FateRecipeShortcuts options={props.templateOptions} disabled={props.disabled} listCharacterRecipes={props.listCharacterRecipes} />
+    : <FateLegacyTableSetupEditor {...props} />;
+}
+
+/** The preset catalog, loaded once the editor mounts. */
+function useFateCatalog(): FatePresetCatalog | null | "failed" {
   const [catalog, setCatalog] = useState<FatePresetCatalog | null | "failed">(null);
-  const [cards, setCards] = useState<readonly TableSetupCharacterRecipe[] | "loading" | "failed" | null>(null);
-  const pickerId = useId();
   useEffect(() => {
     let live = true;
     loadFatePresetCatalog().then(
@@ -45,8 +57,133 @@ export function FateTableSetupEditor({ config, onChange, disabled, listCharacter
     );
     return () => { live = false; };
   }, []);
+  return catalog;
+}
+
+/**
+ * The recipe shortcuts and 「從角色卡帶入配方」 over the template's option slots (ADR 0031): a
+ * shortcut sets the axes it moves; a card's recipe sets every axis as the card plays it, custom
+ * definitions included. Each item keeps its policy; a new one starts locked (D1).
+ */
+function FateRecipeShortcuts({ options, disabled, listCharacterRecipes }: {
+  options: NonNullable<TableSetupEditorProps<FateTableSetupConfig>["templateOptions"]>;
+  disabled?: boolean;
+  listCharacterRecipes?: TableSetupEditorProps<FateTableSetupConfig>["listCharacterRecipes"];
+}) {
+  const t = useTranslations("fateTableSetup");
+  const catalog = useFateCatalog();
   if (catalog === "failed") return <p className="text-sm text-destructive">{t("editor.failed")}</p>;
-  if (!catalog) return <p className="text-sm text-muted-foreground" role="status">{t("editor.loading")}</p>;
+  if (!catalog) return <PanelSkeleton label={t("editor.loading")} />;
+  return (
+    <fieldset className="space-y-2" data-fate-table-setup-editor="">
+      <legend className="text-sm font-medium">{t("editor.shortcuts")}</legend>
+      <p className="text-xs text-muted-foreground">{t("editor.shortcutsHint")}</p>
+      <div className="flex flex-wrap gap-2">
+        {catalog.recipes.filter((recipe) => recipe.set).map((recipe) => (
+          <Button key={recipe.id} type="button" variant="outline" disabled={disabled} onClick={() => {
+            const next = applyFateRecipeToOptions(options.config, recipe.id, catalog);
+            if (next) options.onChange(next);
+          }}>
+            {t(`recipes.${recipe.id}`)}
+          </Button>
+        ))}
+      </div>
+      {listCharacterRecipes && (
+        <FateCardImport listCharacterRecipes={listCharacterRecipes} disabled={disabled}
+          onPick={(recipe) => options.onChange(importFateCardOptions(options.config, recipe, catalog))} />
+      )}
+    </fieldset>
+  );
+}
+
+/** 「從角色卡帶入配方」: lists the viewer's Fate cards on demand and hands over the one picked. */
+function FateCardImport({ listCharacterRecipes, disabled, onPick }: {
+  listCharacterRecipes: NonNullable<TableSetupEditorProps<FateTableSetupConfig>["listCharacterRecipes"]>;
+  disabled?: boolean;
+  onPick: (recipe: unknown) => void;
+}) {
+  const t = useTranslations("fateTableSetup");
+  const [cards, setCards] = useState<readonly TableSetupCharacterRecipe[] | "loading" | "failed" | null>(null);
+  const pickerId = useId();
+  const loadCards = async () => {
+    setCards("loading");
+    try {
+      setCards(await listCharacterRecipes(["fateV2", "preset"]));
+    } catch {
+      setCards("failed");
+    }
+  };
+  return (
+    <div className="space-y-2">
+      <Button type="button" variant="outline" disabled={disabled || cards === "loading"} onClick={() => void loadCards()}>
+        {t("editor.importRecipe")}
+      </Button>
+      {cards === "loading" && <InlinePending showLabel className="text-sm text-muted-foreground" label={t("editor.importLoading")} />}
+      {cards === "failed" && <p className="text-sm text-destructive" role="alert">{t("editor.importFailed")}</p>}
+      {cards && typeof cards !== "string" && (cards.length === 0 ? (
+        <p className="text-sm text-muted-foreground" role="status">{t("editor.importEmpty")}</p>
+      ) : (
+        <div className="space-y-1 sm:max-w-sm">
+          <label htmlFor={pickerId} className="text-sm">{t("editor.importChoose")}</label>
+          <FieldSelect
+            value=""
+            disabled={disabled}
+            onValueChange={(selectedValue) => {
+              const card = cards.find(({ id }) => id === selectedValue);
+              if (card) onPick(card.recipe);
+            }}
+          >
+            <FieldSelectTrigger id={pickerId} className="w-full min-w-0">
+              <SelectValue />
+            </FieldSelectTrigger>
+            <SelectContent>
+              <FieldSelectItem value="" disabled>
+                {t("editor.importPlaceholder")}
+              </FieldSelectItem>
+              {(["vault", "table"] as const).map((location) => {
+                const group = cards.filter((card) => card.location === location);
+                return (
+                  group.length > 0 && (
+                    <SelectGroup key={location}>
+                      <SelectLabel>{t(`editor.importLocation.${location}`)}</SelectLabel>
+                      {group.map((card) => (
+                        <FieldSelectItem value={card.id} key={card.id}>
+                          {card.name}
+                        </FieldSelectItem>
+                      ))}
+                    </SelectGroup>
+                  )
+                );
+              })}
+            </SelectContent>
+          </FieldSelect>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * The GM's Fate recipe for a table on a template without the recipe's option slots (ADR 0016 S2):
+ * the recipe dialog's shortcuts and axis choices, each set item with its policy (locked or a
+ * default players may change), and the point-buy numbers. What it stores is the result, never
+ * the shortcut pressed.
+ */
+function FateLegacyTableSetupEditor({ config, baseline, onChange, disabled, listCharacterRecipes }: TableSetupEditorProps<FateTableSetupConfig>) {
+  const t = useTranslations("fateTableSetup");
+  const catalog = useFateCatalog();
+  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
+  const openRow = (key: string) => ({
+    open: open.has(key),
+    onOpenChange: (next: boolean) => setOpen((current) => {
+      const copy = new Set(current);
+      if (next) copy.add(key);
+      else copy.delete(key);
+      return copy;
+    }),
+  });
+  if (catalog === "failed") return <p className="text-sm text-destructive">{t("editor.failed")}</p>;
+  if (!catalog) return <PanelSkeleton label={t("editor.loading")} />;
 
   const preset = catalog.presets.find((entry) => entry.id === config.presetId)
     ?? catalog.presets.find((entry) => entry.id === catalog.defaultPreset)
@@ -65,9 +202,15 @@ export function FateTableSetupEditor({ config, onChange, disabled, listCharacter
     else selection[axis] = { value, policy: config.selection[axis]?.policy ?? FATE_NEW_ITEM_POLICY };
     onChange({ ...config, presetId: preset.id, selection });
   };
-  const setAxisPolicy = (axis: FatePresetAxis, policy: TableSetupPolicy) => {
+  /** 自選 clears the item; 預設 or 鎖定 on a free item starts from the value a new card would get. */
+  const setAxisPolicy = (axis: FatePresetAxis, policy: PolicyValue) => {
     const item = config.selection[axis];
-    if (item) onChange({ ...config, selection: { ...config.selection, [axis]: { ...item, policy } } });
+    if (policy === "free") return setAxis(axis, null);
+    if (!item) {
+      onChange({ ...config, presetId: preset.id, selection: { ...config.selection, [axis]: { value: effective[axis], policy } } });
+      return;
+    }
+    onChange({ ...config, selection: { ...config.selection, [axis]: { ...item, policy } } });
   };
   const setOverride = (key: FatePointOverride, value: number | null) => {
     const overrides = { ...config.overrides };
@@ -75,9 +218,10 @@ export function FateTableSetupEditor({ config, onChange, disabled, listCharacter
     else overrides[key] = { value, policy: config.overrides[key]?.policy ?? FATE_NEW_ITEM_POLICY };
     onChange({ ...config, overrides });
   };
-  const setOverridePolicy = (key: FatePointOverride, policy: TableSetupPolicy) => {
+  const setOverridePolicy = (key: FatePointOverride, policy: PolicyValue, book: number) => {
     const item = config.overrides[key];
-    if (item) onChange({ ...config, overrides: { ...config.overrides, [key]: { ...item, policy } } });
+    if (policy === "free") return setOverride(key, null);
+    onChange({ ...config, overrides: { ...config.overrides, [key]: { value: item?.value ?? book, policy } } });
   };
   const applyRecipe = (recipeId: string) => {
     const result = applyFateRecipe(effective, recipeId, catalog);
@@ -90,15 +234,6 @@ export function FateTableSetupEditor({ config, onChange, disabled, listCharacter
     }
     onChange({ ...config, presetId: preset.id, selection });
   };
-  const loadCards = async () => {
-    if (!listCharacterRecipes) return;
-    setCards("loading");
-    try {
-      setCards(await listCharacterRecipes(["fateV2", "preset"]));
-    } catch {
-      setCards("failed");
-    }
-  };
 
   return (
     <div className="space-y-4" data-fate-table-setup-editor="">
@@ -107,41 +242,17 @@ export function FateTableSetupEditor({ config, onChange, disabled, listCharacter
         <p className="text-xs text-muted-foreground">{t("editor.shortcutsHint")}</p>
         <div className="flex flex-wrap gap-2">
           {catalog.recipes.filter((recipe) => recipe.set).map((recipe) => (
-            <button key={recipe.id} type="button" className={BUTTON} disabled={disabled} onClick={() => applyRecipe(recipe.id)}>
+            <Button key={recipe.id} type="button" variant="outline" disabled={disabled} onClick={() => applyRecipe(recipe.id)}>
               {t(`recipes.${recipe.id}`)}
-            </button>
+            </Button>
           ))}
-          {listCharacterRecipes && (
-            <button type="button" className={BUTTON} disabled={disabled || cards === "loading"} onClick={() => void loadCards()}>
-              {t("editor.importRecipe")}
-            </button>
-          )}
         </div>
-        {cards === "loading" && <p className="text-sm text-muted-foreground" role="status">{t("editor.importLoading")}</p>}
-        {cards === "failed" && <p className="text-sm text-destructive" role="alert">{t("editor.importFailed")}</p>}
-        {cards && typeof cards !== "string" && (cards.length === 0 ? (
-          <p className="text-sm text-muted-foreground" role="status">{t("editor.importEmpty")}</p>
-        ) : (
-          <div className="space-y-1 sm:max-w-sm">
-            <label htmlFor={pickerId} className="text-sm">{t("editor.importChoose")}</label>
-            <select id={pickerId} className={CONTROL} value="" disabled={disabled} onChange={(event) => {
-              const card = cards.find(({ id }) => id === event.target.value);
-              if (card) onChange(importFateCharacterRecipe(config, card.recipe, catalog));
-            }}>
-              <option value="" disabled>{t("editor.importPlaceholder")}</option>
-              {(["vault", "table"] as const).map((location) => {
-                const group = cards.filter((card) => card.location === location);
-                return group.length > 0 && (
-                  <optgroup key={location} label={t(`editor.importLocation.${location}`)}>
-                    {group.map((card) => <option value={card.id} key={card.id}>{card.name}</option>)}
-                  </optgroup>
-                );
-              })}
-            </select>
-          </div>
-        ))}
+        {listCharacterRecipes && (
+          <FateCardImport listCharacterRecipes={listCharacterRecipes} disabled={disabled}
+            onPick={(recipe) => onChange(importFateCharacterRecipe(config, recipe, catalog))} />
+        )}
       </fieldset>
-      <fieldset className="space-y-3">
+      <fieldset>
         <legend className="text-sm font-medium">{t("editor.choices")}</legend>
         {FATE_PRESET_AXES.map((axis) => {
           const item = config.selection[axis];
@@ -151,30 +262,38 @@ export function FateTableSetupEditor({ config, onChange, disabled, listCharacter
               key={axis}
               id={`fate-setup-${axis}`}
               label={t(`items.${axis}`)}
-              policy={item?.policy}
+              policy={item?.policy ?? "free"}
+              value={!item ? t("editor.playerChoice") : known ? t(`options.${axis}.${item.value}`) : item.value}
+              dirty={baseline !== undefined && !sameItem(item, baseline.selection[axis])}
+              {...openRow(axis)}
               disabled={disabled}
               onPolicy={(policy) => setAxisPolicy(axis, policy)}
               warning={known ? undefined : t("editor.unknownOption")}
             >
-              <select
-                id={`fate-setup-${axis}`}
-                className={CONTROL}
+              <FieldSelect
                 value={item?.value ?? PLAYER_CHOICE}
                 disabled={disabled}
-                onChange={(event) => setAxis(axis, event.target.value === PLAYER_CHOICE ? null : event.target.value)}
+                onValueChange={(selectedValue) => setAxis(axis, selectedValue === PLAYER_CHOICE ? null : selectedValue)}
               >
-                <option value={PLAYER_CHOICE}>{t("editor.playerChoice")}</option>
-                {!known && item && <option value={item.value}>{item.value}</option>}
-                {fateAxisOptions(catalog, axis).map((option) => (
-                  <option key={option.id} value={option.id}>{t(`options.${axis}.${option.id}`)}</option>
-                ))}
-              </select>
+                <FieldSelectTrigger id={`fate-setup-${axis}`} className="w-full min-w-0">
+                  <SelectValue />
+                </FieldSelectTrigger>
+                <SelectContent>
+                  <FieldSelectItem value={PLAYER_CHOICE}>{t("editor.playerChoice")}</FieldSelectItem>
+                  {!known && item && <FieldSelectItem value={item.value}>{item.value}</FieldSelectItem>}
+                  {fateAxisOptions(catalog, axis).map((option) => (
+                    <FieldSelectItem key={option.id} value={option.id}>
+                      {t(`options.${axis}.${option.id}`)}
+                    </FieldSelectItem>
+                  ))}
+                </SelectContent>
+              </FieldSelect>
             </ItemRow>
           );
         })}
       </fieldset>
       {allocation?.kind === "pointBuy" && (
-        <fieldset className="space-y-3">
+        <fieldset>
           <legend className="text-sm font-medium">{t("editor.points")}</legend>
           <p className="text-xs text-muted-foreground">{t("editor.pointsHint")}</p>
           {FATE_POINT_OVERRIDES.map((key) => {
@@ -185,16 +304,19 @@ export function FateTableSetupEditor({ config, onChange, disabled, listCharacter
                 key={key}
                 id={`fate-setup-${key}`}
                 label={t(`items.${key}`)}
-                policy={item?.policy}
+                policy={item?.policy ?? "free"}
+                value={item ? String(item.value) : t("editor.playerChoice")}
+                dirty={baseline !== undefined && !sameItem(item, baseline.overrides[key])}
+                {...openRow(key)}
                 disabled={disabled}
-                onPolicy={(policy) => setOverridePolicy(key, policy)}
+                onPolicy={(policy) => setOverridePolicy(key, policy, book)}
               >
-                <input
+                <Input
+                  className="max-sm:min-h-11"
                   id={`fate-setup-${key}`}
                   type="number"
                   min={1}
                   inputMode="numeric"
-                  className={CONTROL}
                   placeholder={String(book)}
                   value={item?.value ?? ""}
                   disabled={disabled}
@@ -212,37 +334,30 @@ export function FateTableSetupEditor({ config, onChange, disabled, listCharacter
   );
 }
 
-/** One item: its control, and its policy once the table sets it (D1). */
-function ItemRow({ id, label, policy, disabled, onPolicy, warning, children }: {
+/** Two stored items say the same: value and policy. */
+function sameItem<V>(a: { value: V; policy: string } | undefined, b: { value: V; policy: string } | undefined): boolean {
+  return a?.value === b?.value && a?.policy === b?.policy;
+}
+
+/** One item: a compact row (SPEC 29) with its value and policy tag, opening its control and policy (D1). */
+function ItemRow({ id, label, policy, value, dirty, open, onOpenChange, disabled, onPolicy, warning, children }: {
   id: string;
   label: string;
-  policy: TableSetupPolicy | undefined;
+  policy: PolicyValue;
+  value: string;
+  dirty: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   disabled?: boolean;
-  onPolicy: (policy: TableSetupPolicy) => void;
+  onPolicy: (policy: PolicyValue) => void;
   warning?: string;
   children: React.ReactNode;
 }) {
-  const t = useTranslations("fateTableSetup.editor");
   return (
-    <div className="grid gap-1 sm:grid-cols-[8rem_minmax(0,1fr)_11rem] sm:items-center sm:gap-3" data-fate-setup-item={id}>
-      <label htmlFor={id} className="text-sm">{label}</label>
-      {children}
-      {policy ? (
-        <label className="flex min-h-11 items-center gap-2 text-sm">
-          <Switch
-            checked={policy === "locked"}
-            disabled={disabled}
-            aria-label={t("policy", { item: label })}
-            onCheckedChange={(checked) => onPolicy(checked ? "locked" : "default")}
-          />
-          {policy === "locked" ? (
-            <span className="inline-flex items-center gap-1"><Lock className="size-3" aria-hidden="true" />{t("locked")}</span>
-          ) : (
-            <span className="text-muted-foreground">{t("default")}</span>
-          )}
-        </label>
-      ) : <span aria-hidden="true" />}
-      {warning && <p className="text-xs text-destructive sm:col-start-2">{warning}</p>}
-    </div>
+    <PolicySummaryRow label={label} policy={policy} value={value} dirty={dirty} open={open} onOpenChange={onOpenChange} warning={warning}>
+      <PolicyRow label={label} labelHidden controlId={id} policy={policy} onPolicyChange={onPolicy} disabled={disabled} warning={warning}>
+        {children}
+      </PolicyRow>
+    </PolicySummaryRow>
   );
 }

@@ -41,8 +41,7 @@ export function preparePack(pack: SystemPack) {
   const { config, data, documents } = toSystemData(pack, slug);
   const templateVersionId = `preview:${pack.hash}`;
   const system: LoadedSystem = {
-    // The renderer's category union describes only the built-ins. Preserve the pack category.
-    config: { ...config, category: config.category as LoadedSystem['config']['category'] },
+    config,
     runtime: { systemId: slug, templateVersionId, builtinTemplate: false },
     schema: normalizeSchema(data.schema), template: normalizeTemplate(data.template), defaultData: data.defaultData,
     gameData: data.gameData ?? {}, mappings: data.mappings ?? { eraMappings: {}, categoryMappings: {} }, dsl: data.dsl,

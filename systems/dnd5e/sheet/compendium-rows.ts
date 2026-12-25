@@ -34,10 +34,10 @@ export interface CompendiumStart {
   /**
    * 法術 on a multiclass sheet: every class, in sheet order, with the spell list it casts from and
    * its name. A spell on one class's list is added as that class's (`castingClass`); on several,
-   * the row asks which (UAT M5).
+   * the row asks which.
    */
   spellClasses?: Array<{ castingClass: string; list: string; name: string }>;
-  /** The presence keys on each list (`presentRefs`; a spell's names its caster, F003): such a row shows 已加入 and is not added again (UAT M6). */
+  /** The presence keys on each list (`presentRefs`; a spell's names its caster): such a row shows 已加入 and is not added again. */
   present?: PresentRefs;
   intent?: "attack";
 }

@@ -1,0 +1,23 @@
+{
+  "system": "dnd5e-2024",
+  "data": {
+    "className": "大法師 / Archmage", "level": 12, "species": "人類 / Human",
+    "str": 10, "dex": 14, "con": 12, "int": 20, "wis": 15, "cha": 16,
+    "intSaveProf": true, "wisSaveProf": true, "arcanaProf": "expertise", "historyProf": "proficient", "perceptionProf": "proficient",
+    "acMisc": 5, "hpMaxMisc": 95, "initiativeMisc": 5, "spellAbility": "int",
+    "languages": [
+      { "id": "lang_common", "name": "通用語 / Common" },
+      { "id": "lang_elvish", "name": "精靈語 / Elvish" },
+      { "id": "lang_draconic", "name": "龍語 / Draconic" },
+      { "id": "lang_primordial", "name": "原初語 / Primordial" },
+      { "id": "lang_abyssal", "name": "深淵語 / Abyssal" },
+      { "id": "lang_infernal", "name": "煉獄語 / Infernal" }
+    ],
+    "features": [
+      { "id": "feature_resist", "name": "魔法抗性 / Magic Resistance", "origin": "srd", "ref": "creature:archmage", "text": "對抗魔法的豁免有優勢。Advantage on saves against magic." },
+      { "id": "feature_robe", "name": "法袍 / Robes", "origin": "custom", "text": "擋下第一擊，先問緣由。Turn aside the first attack and ask why." },
+      { "id": "feature_burst", "name": "奧術爆發 / Arcane Burst", "origin": "srd", "ref": "creature:archmage", "text": "四次攻擊 / Four attacks · +9 · 5/150 ft. · 4d10 + 5 力場 / Force" }
+    ],
+    "notes": "護甲等級 AC 17 · 生命值 HP 170 · 豁免 Save DC 17 · 按大法師每日次數施法，不用法術位。Use daily limits, not slots.\n隨意 At will: 偵測魔法 Detect Magic, 偵測思想 Detect Thoughts, 易容術 Disguise Self, 隱形術 Invisibility, 光亮術 Light, 法師護甲 Mage Armor, 法師之手 Mage Hand, 魔法伎倆 Prestidigitation.\n每日各兩次 Each twice/day: 飛行術 Fly, 閃電束 Lightning Bolt (7).\n每日各一次 Each once/day: 寒冰錐 Cone of Cold (9), 心靈屏障 Mind Blank (已用 / spent), 探知術 Scrying, 傳送術 Teleport.\n附贈動作 Bonus Action 3/day: 迷蹤步 Misty Step. 反應 Reaction 3/day: 護盾術 Shield 或法術反制 or Counterspell."
+  }
+}

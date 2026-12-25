@@ -2,22 +2,39 @@
 
 import * as React from "react";
 import { toast } from "sonner";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { RollConfig, RollExpressionResult } from "@skald/dice/roll-expression";
 import { useRollSessionStore } from "../stores/roll-session-store";
 import { useRollPanelStore } from "@skald/sheet-sdk/modules/rolls/ui/stores/roll-panel-store";
+import { registerRollAdjuster } from "@skald/sheet-sdk/modules/rolls/ui/stores/roll-adjusters";
 import { buildLuckSpendRoll, entryPostRollState } from "@skald/sheet-sdk/modules/rolls/domain/post-roll";
+import {
+  ADJUSTMENTS_KEY,
+  buildRollAdjustment,
+  effectiveStanding,
+  mayAdjustRoll,
+  rollAdjustments,
+  rollStanding,
+  sameAdjustment,
+  withStoredAdjustment,
+  withUnsentAdjustment,
+  type RollAdjustmentChange,
+  type RollAdjustmentOutcome,
+  type RollAdjustments,
+} from "@skald/sheet-sdk/modules/rolls/domain/adjust-roll";
+import type { RollPanelEntry } from "@skald/sheet-sdk/modules/rolls/domain/roll-panel";
 import { isFollowUpAlreadyPosted } from "@skald/sheet-sdk/modules/rolls/domain/roll-follow-ups";
 import { useDiceRollerStore, selectIsRollerReady } from "@skald/sheet-sdk/modules/rolls/ui/stores/dice-roller-store";
 import { useSystemOptional } from "@skald/sheet-sdk/components/providers/system-provider";
 import { evaluatePostRollActions, findPostRollActions, type SpendOption } from "@skald/dice";
 import { nanoid } from "nanoid";
 import { diceDispatchManager } from "@skald/sheet-sdk/modules/rolls/ui/roll-sink";
-import { useExecuteRoll } from "./use-execute-roll";
+import { toRollDeliveryOutcome, useExecuteRoll } from "./use-execute-roll";
 import type {
   DiceRollerCallback,
   ExecuteRollOptions,
   RollContextValue,
+  RollDeliveryOutcome,
   RollFollowUpRequest,
   RollFollowUpOutcome,
   RollResultListener,
@@ -33,6 +50,7 @@ export type {
   RollContextValue,
   RollDelivered,
   RollDelivery,
+  RollDeliveryOutcome,
   RollFollowUpRequest,
   RollFollowUpRolled,
   RollImproveTarget,
@@ -63,6 +81,7 @@ export function RollProvider({
   const { sendDiceRoll, currentUserId, currentUserName, currentTableId } =
     useRollSessionStore();
   const t = useTranslations("roll");
+  const locale = useLocale();
   // We're in session if the session has user info and table ID set
   // Note: We don't require isConnected because that's for realtime subscription,
   // but we can still send messages to DB without the channel being ready
@@ -71,6 +90,7 @@ export function RollProvider({
   // Global dice roller store
   const globalRoll = useDiceRollerStore((state) => state.roll);
   const isRollerReady = useDiceRollerStore(selectIsRollerReady);
+  const warmUpDice = useDiceRollerStore((state) => state.warmUp);
 
   // Get system DSL rules if available
   const system = useSystemOptional();
@@ -85,12 +105,15 @@ export function RollProvider({
   }, []);
 
   const executeRollInternal = useExecuteRoll({
+    locale,
     globalRoll,
     isRollerReady,
+    warmUpDice,
     onDiceRoll,
     isInSession,
     currentUserId,
     currentUserName,
+    currentTableId,
     characterId,
     characterName,
     onBehalf,
@@ -116,7 +139,22 @@ export function RollProvider({
         argOverrides,
         options,
       );
+      if (outcome?.entry) options?.onRecorded?.(outcome.entry.id);
       return outcome?.result ?? null;
+    },
+    [executeRollInternal],
+  );
+
+  // The same roll with what happened to it on its way (desk entry, unsent, follow-up already posted)
+  const executeRollWithDelivery = React.useCallback(
+    async (
+      config: RollConfig,
+      context: Record<string, number>,
+      fieldLabel?: string,
+      argOverrides?: Record<string, number>,
+      options?: ExecuteRollOptions,
+    ): Promise<RollDeliveryOutcome> => {
+      return toRollDeliveryOutcome(await executeRollInternal(config, context, fieldLabel, argOverrides, options));
     },
     [executeRollInternal],
   );
@@ -152,7 +190,7 @@ export function RollProvider({
           visibility: entry.visibility,
           rollKey: entry.rollKey,
           pushOf: entry.id,
-          // 孤注一擲重擲同一個檢定：同樣的難度
+          // 強推重擲同一個檢定：同樣的難度
           difficulty: entry.difficulty,
         });
       } finally {
@@ -219,6 +257,73 @@ export function RollProvider({
     ],
   );
 
+  const adjustmentMessage = React.useCallback(
+    (entry: RollPanelEntry, change: RollAdjustmentChange, messageId?: string) => {
+      const record = rollAdjustments(useRollPanelStore.getState().followUps[entry.id]);
+      return buildRollAdjustment({
+        // A UUID: the chat keeps the message under it, also for a page that was loaded again. One whose
+        // message was taken back is not used a second time.
+        id: messageId && !record?.dropped?.includes(messageId) ? messageId : crypto.randomUUID(),
+        timestamp: new Date(),
+        original: entry,
+        change,
+        rules: rollRules,
+        ...(record && { before: effectiveStanding(record) }),
+        who: {
+          rollerId: currentUserId ?? "local",
+          rollerName: currentUserName ?? "Local",
+          characterId,
+          characterName,
+          ...(onBehalf && characterId ? { onBehalf: true as const } : {}),
+        },
+      });
+    },
+    [rollRules, currentUserId, currentUserName, characterId, characterName, onBehalf],
+  );
+
+  const announceAdjustment = React.useCallback(
+    async (entryId: string, change: RollAdjustmentChange, messageId?: string): Promise<RollAdjustmentOutcome> => {
+      const panel = useRollPanelStore.getState();
+      const entry = panel.results.find((item) => item.id === entryId);
+      if (!entry || !mayAdjustRoll(entry, currentUserId, isInSession)) return "unavailable";
+      const record: RollAdjustments = rollAdjustments(panel.followUps[entryId]) ?? {
+        original: rollStanding(entry, rollRules),
+        applied: [],
+      };
+      let { pending } = record;
+      if (pending && (pending.sending || !sameAdjustment(pending.change, change))) return "busy";
+      if (!pending) {
+        pending = { change, roll: adjustmentMessage(entry, change, messageId), sending: true };
+      }
+      const { roll } = pending;
+      // Claimed before the first await: a second press meanwhile finds it `sending`
+      const claimed: RollAdjustments = { ...record, pending: { ...pending, sending: true } };
+      panel.updateFollowUp(entryId, (state) => ({ ...state, [ADJUSTMENTS_KEY]: claimed }));
+      let posted = false;
+      try {
+        // A roll nobody saw in chat (away from a table) changes on the desk alone
+        posted =
+          !entry.sentToChat ||
+          (await diceDispatchManager.dispatch(roll)).success ||
+          (useRollSessionStore.getState().currentTableId === currentTableId && (await sendDiceRoll(roll)));
+      } finally {
+        // From the latest record: the chat's echo may have settled this change already
+        useRollPanelStore
+          .getState()
+          .updateAdjustments(entryId, (latest) => (posted ? withStoredAdjustment(latest, roll) : withUnsentAdjustment(latest, roll.id)));
+      }
+      const settled = rollAdjustments(useRollPanelStore.getState().followUps[entryId]);
+      return posted || settled?.applied.some((step) => step.id === roll.id) ? "applied" : "unsent";
+    },
+    [rollRules, isInSession, currentUserId, currentTableId, sendDiceRoll, adjustmentMessage],
+  );
+
+  // The chat is no descendant of the sheet: what it changes on the desk goes through this sheet's sender
+  React.useEffect(
+    () => registerRollAdjuster({ characterId, adjust: announceAdjustment, message: adjustmentMessage }),
+    [characterId, announceAdjustment, adjustmentMessage],
+  );
+
   const rollFollowUp = React.useCallback(
     async (entryId: string, request: RollFollowUpRequest): Promise<RollFollowUpOutcome | null> => {
       const root = useRollPanelStore.getState().results.find((item) => item.id === entryId);
@@ -232,6 +337,8 @@ export function RollProvider({
         {
           visibility: root.visibility,
           followUpOf: root.id,
+          faceResult: request.faceResult,
+          chatNote: request.chatNote,
           fixedDice: request.fixedDice,
           gradeCheck: request.gradeCheck,
           followUpLabel: request.followUpLabel,
@@ -270,6 +377,7 @@ export function RollProvider({
         characterId,
         characterName,
         ...(onBehalf && characterId ? { onBehalf: true as const } : {}),
+        followUpOf: root.id,
         visibility: root.visibility,
         type: "simple" as const,
         notation: "",
@@ -286,9 +394,11 @@ export function RollProvider({
   const value = React.useMemo<RollContextValue>(
     () => ({
       executeRoll,
+      executeRollWithDelivery,
       executeMacroTrigger,
       pushRoll,
       announceLuckSpend,
+      announceAdjustment,
       rollFollowUp,
       postFollowUpNote,
       onRollResult,
@@ -299,9 +409,11 @@ export function RollProvider({
     }),
     [
       executeRoll,
+      executeRollWithDelivery,
       executeMacroTrigger,
       pushRoll,
       announceLuckSpend,
+      announceAdjustment,
       rollFollowUp,
       postFollowUpNote,
       onRollResult,

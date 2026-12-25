@@ -52,6 +52,8 @@ export type PdfRenderer = (request: PrintPdfRequest) => Promise<PdfRenderResult>
  * UI, messages, rolls) are the ones around the sheet.
  */
 export interface PrintDocumentProps {
+  /** The card on screen, for fields that show what it holds at its table. */
+  characterId?: string;
   data: Record<string, unknown>;
   schema: Schema;
   template: Template;

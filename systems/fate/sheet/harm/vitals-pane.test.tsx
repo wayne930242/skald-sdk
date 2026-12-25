@@ -1,3 +1,4 @@
+import { chooseFieldValue } from "@skald/sheet-sdk/testing/field-select";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { expect, it, vi } from "vitest";
@@ -7,6 +8,9 @@ import schemaJson from "@skald/system-fate/data/fate-condensed/schema.json";
 import { FatePlayContext, type FatePlayContextValue } from "../play/play-context";
 import { FatePresetsEntry } from "../presets/presets-entry";
 import { FateVitalsPane } from "./vitals-pane";
+
+// Radix checkbox and radio measure themselves inside a form; jsdom has no ResizeObserver.
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 
 const data = {
   mildConsequence: "Cut shoulder", physicalStress: [1], skills: { skills: [{ id: "physique", level: 1 }] },
@@ -70,7 +74,7 @@ it("means editable play for stress, and editable setup for recipe UI", async () 
   refresh({ editable: true, structural: true });
   fireEvent.click(await screen.findByRole("button", { name: "Rules recipe" }));
   const recipe = within(await screen.findByRole("dialog", { name: "Rules recipe" }));
-  fireEvent.change(recipe.getByRole("combobox", { name: "Stress" }), { target: { value: "unified" } });
+  chooseFieldValue(recipe.getByRole("combobox", { name: "Stress" }), "unified");
   expect(recipe.getByRole("alert")).toHaveTextContent("Clear the stored stress");
   expect(recipe.getByRole("button", { name: "Apply recipe" })).toBeDisabled();
   expect(update).toHaveBeenCalledTimes(1);

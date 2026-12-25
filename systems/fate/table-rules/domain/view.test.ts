@@ -58,6 +58,11 @@ describe("fate_table_view projection", () => {
     expect(view.activation).toEqual({ status: "active", revision: 1, protocolVersion: 1 });
   });
 
+  it("reads an offer whose player deleted their account", () => {
+    const [offer] = playerView.offers;
+    expect(parseFateTableView({ ...playerView, offers: [{ ...offer, targetUserId: null }] }).offers[0]).toMatchObject({ id: "o-1", targetUserId: null });
+  });
+
   it("maps wallets to TableResources", () => {
     expect(parseFateTableView(playerView).wallets).toEqual([{
       id: "c-a", unit: "fatePoint", canView: true, canOperate: true, revision: 4, value: 3,

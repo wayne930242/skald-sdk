@@ -1,5 +1,5 @@
 {
-  "kind": { "action": "行動骰", "fortune": "運氣骰", "resistance": "抵抗骰", "engagement": "參案骰", "indulgeVice": "沉溺於惡習", "threat": "威脅骰" },
+  "kind": { "action": "行動骰", "fortune": "運氣骰", "resistance": "抵抗骰", "engagement": "參案骰", "indulgeVice": "沉溺於惡習", "threat": "威脅骰", "push": "強推自己" },
   "tier": {
     "action_critical": "關鍵成功", "action_full": "完全成功", "action_partial": "部分成功", "action_bad": "壞結果",
     "fortune_critical": "非凡結果", "fortune_full": "好結果", "fortune_partial": "好壞參半", "fortune_bad": "差結果",

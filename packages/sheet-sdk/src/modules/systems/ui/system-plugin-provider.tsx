@@ -2,12 +2,13 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { SystemConfig } from "@skald/types/system";
-import type { SystemMessages, SystemPresentation } from "../domain/system-plugin";
+import type { CommonQuickDie, SystemExportNotices, SystemMessages, SystemPresentation } from "../domain/system-plugin";
 import type { SystemPluginUiCatalog } from "./system-plugin-ui";
 
 export interface SystemPluginUiContext extends SystemPluginUiCatalog {
   readonly presentations: ReadonlyMap<string, SystemPresentation>;
   getBuiltinSystemConfig(slug: string): SystemConfig | null;
+  getSystemExportNotices(slug: string): SystemExportNotices | undefined;
   getClientSystemMessages(slug: string, locale: string): SystemMessages;
   /**
    * The one load of a System's messages that load on demand (started on first call; it settles
@@ -15,14 +16,17 @@ export interface SystemPluginUiContext extends SystemPluginUiCatalog {
    * replaces a load that failed.
    */
   preloadClientSystemMessages(slug: string, locale: string, options?: { retry?: boolean }): Promise<unknown> | null;
+  getCommonQuickDice(slug: string): readonly CommonQuickDie[] | undefined;
   getSystemSkillLabel(slug: string | undefined, locale: string, label: string): string;
 }
 
 const SystemPluginsContext = createContext<SystemPluginUiContext>({
   presentations: new Map(),
   getBuiltinSystemConfig: () => null,
+  getSystemExportNotices: () => undefined,
   getClientSystemMessages: () => ({}),
   preloadClientSystemMessages: () => null,
+  getCommonQuickDice: () => undefined,
   getSystemSkillLabel: (_slug, _locale, label) => label,
   sheetAdapters: new Map(),
   fieldRenderers: new Map(),

@@ -2,7 +2,7 @@
   "fateRolls": {
     "chat": {
       "root": "{skill} #{tag}",
-      "followUp": "{skill}・{effect}・#{tag}",
+      "followUp": "{skill}，{effect}，#{tag}",
       "effect": {
         "plus2": "援引 +2",
         "reroll": "援引重擲"
@@ -105,7 +105,7 @@
       "paidCost": "每次 −1 命運點",
       "noAspects": "還沒有形象可以援引。",
       "hidden": "祕密形象",
-      "boostNote": "推助・用後消失",
+      "boostNote": "推助，用後消失",
       "freeCount": "免費援引 {count} 次",
       "refusal": {
         "readOnly": "唯讀的角色卡不能援引。",
@@ -124,7 +124,7 @@
         "editMode": "切換到遊玩模式才能援引。"
       },
       "original": "原擲骰",
-      "originalLine": "原擲骰・{skill} {rating}",
+      "originalLine": "原擲骰：{skill} {rating}",
       "total": "總值 {total}",
       "opposition": "對抗 {opposition}",
       "effect": "援引方式",
@@ -156,7 +156,7 @@
     "tray": {
       "title": "擲骰盤",
       "rules": "擲骰結果規則",
-      "last": "最近一次・{skill} {rating}",
+      "last": "最近一次：{skill} {rating}",
       "empty": "還沒有擲骰。",
       "noRoller": "這裡無法擲骰。",
       "gestures": "長按技能可開啟選項。",
@@ -255,7 +255,7 @@
       },
       "hostile": "敵對援引：對方在場景結束時得到一點命運點",
       "remaining": "還剩 {count} 次",
-      "boost": "推助・用一次就消失",
+      "boost": "推助，用一次就消失",
       "paidRepeat": "這一擲已經為這個形象付過點。",
       "noPoints": "命運點不夠。",
       "gmAudience": "這是只給 GM 看的擲骰：會讓其他人看出來的付點與公開的免費援引都不能用。",
@@ -263,7 +263,7 @@
       "unknownAspect": "看不到內容的形象",
       "delivery": "這一擲在遊戲桌上：援引會與付點一起由遊戲桌結算。",
       "revisionPosted": "遊戲桌已結算這次援引並送出訊息。",
-      "noClaim": "在遊戲桌上，推助與免費援引由 GM 在場景板發放。",
+      "noClaim": "在遊戲桌上，推助與免費援引由 GM 在形象頁發放。",
       "scaleSkipped": "遊戲桌以擲骰當下的加值計算，擲骰後才套用的規模效果不計入。",
       "confirmAgain": "再確認一次（用同一筆操作重送，不會重複扣點）",
       "failure": {

@@ -1,0 +1,296 @@
+/*
+ * The papers of the story: a kind (paper.tsx) and what each block is on it (dress.ts). Nothing here comes from the page.
+ * The name of the attribute is ours alone: a printed character sheet says its paper size in data-paper.
+ * A paper owns its colours and faces whatever the theme of the table; on a dark site the sheet is only dimmed.
+ * The classes of what stands on a sheet (a chip, a GM's frame) win over the components layer, and find the colours of the
+ * paper in the tokens of the site, which the sheet sets anew.
+ */
+
+/* Noto Serif TC draws these four as wide as a Han character; Latin text takes them from here. */
+@font-face {
+  font-family: "Paper Quotes";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+2018-2019, U+201C-201D;
+}
+
+@layer components {
+  [data-desk] { container: desk / inline-size; }
+  /* What is said of a back that is still to come stands under the front. */
+  :has(> [data-desk]) + :has(> [data-desk]) { margin-top: 1rem; }
+
+  [data-page-paper] {
+    --fs: calc(1.0625rem * var(--zoom, 1));
+    --row: calc(var(--fs) * 1.6);
+    --px: clamp(1.125rem, 6cqi, 2.75rem);
+    --py: clamp(1.25rem, 6cqi, 2.5rem);
+    --serif: "Noto Serif TC Variable", "Noto Serif TC", "Songti TC", Georgia, serif;
+    --hand: "Iansui", "Klee One", "Kaiti TC", cursive;
+    --type: "Courier Prime", "Courier New", "Noto Serif TC Variable", "Noto Serif TC", monospace;
+    --face: var(--serif);
+    --paper: var(--paper-light);
+    --line: var(--line-light);
+    max-width: var(--measure, 42rem);
+    margin-inline: auto;
+    color: var(--ink);
+    color-scheme: light;
+    font: 400 var(--fs) / var(--row) var(--face);
+    font-synthesis: none;
+    overflow-wrap: anywhere;
+  }
+  [data-page-paper][data-script="latin"] { --serif: "Paper Quotes", "Noto Serif TC Variable", "Noto Serif TC", Georgia, serif; }
+  [data-page-paper][data-script="han"] { --row: calc(var(--fs) * 1.85); }
+
+  /* Contrast of ink and of the softer ink on the sheet: at least 9 and 5.7 to 1, light and dark. */
+  [data-page-paper="clipping"] { --paper-light: #ebe6d9; --line-light: #8d8575; --ink: #1f1c18; --soft: #544e45; --edge: #cfc7b4; --measure: 46rem; }
+  [data-page-paper="journal"] { --paper-light: #fbf7ea; --line-light: #c5d0da; --ink: #232f4b; --soft: #4d5872; --edge: #ddd5bf; --face: var(--hand); }
+  [data-page-paper="letter"] { --paper-light: #fbf6ea; --line-light: #b9ab94; --ink: #2b2622; --soft: #5d5349; --edge: #ded3bd; --face: var(--hand); }
+  [data-page-paper="note"] { --paper-light: #f3e8cc; --line-light: #bba983; --ink: #2f2820; --soft: #5f523f; --edge: #d8c79f; --face: var(--hand); --measure: 27rem; }
+  [data-page-paper="typed"] { --paper-light: #f7f5ef; --line-light: #a19d92; --ink: #20201f; --soft: #55534e; --edge: #d5d1c5; --stamp: #8f2a22; --face: var(--type); }
+  [data-page-paper="book"] { --paper-light: #f8f1e1; --line-light: #ad9d83; --ink: #2a2420; --soft: #61564a; --edge: #dccfb5; --measure: 37rem; }
+  .dark [data-page-paper] {
+    --paper: color-mix(in srgb, var(--paper-light), #3b2a10 15%);
+    --line: color-mix(in srgb, var(--line-light), #2a2115 18%);
+    --edge: transparent;
+  }
+  .dark [data-page-paper="clipping"] { --soft: #484239; }
+  .dark [data-page-paper="journal"] { --soft: #3f4a64; }
+  .dark [data-page-paper="letter"] { --soft: #50473e; }
+  .dark [data-page-paper="note"] { --soft: #524634; }
+  .dark [data-page-paper="typed"] { --soft: #4a4843; --stamp: #7f2019; }
+  .dark [data-page-paper="book"] { --soft: #544a3f; }
+
+  [data-page-paper] [data-sheet] {
+    --foreground: var(--ink);
+    --primary: var(--ink);
+    --muted: color-mix(in srgb, var(--ink) 8%, transparent);
+    --muted-foreground: var(--soft);
+    --card: var(--paper);
+    --card-foreground: var(--ink);
+    --border: var(--line);
+    --ring: var(--ink);
+    padding: var(--py) var(--px);
+    border: 1px solid var(--edge);
+    border-radius: 2px;
+    background: var(--paper);
+    box-shadow: 0 1px 2px #0000001f, 0 10px 24px -16px #00000066;
+  }
+  [data-page-paper] [data-sheet] + [data-sheet] { margin-top: 1rem; }
+
+  /* ---------- ordinary blocks, on any paper ---------- */
+  [data-page-paper] :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6, pre) { margin: 0 0 calc(var(--row) * 0.5); }
+  [data-page-paper] :is(h1, h2, h3, h4, h5, h6) { font-size: 1.15em; line-height: 1.4; font-weight: 700; text-wrap: balance; }
+  [data-page-paper] [data-gap] { margin-top: calc(var(--row) * 0.5); }
+  [data-page-paper] :is(ul, ol) { padding-inline-start: 1.6em; }
+  [data-page-paper] ul { list-style: disc; }
+  [data-page-paper] ol { list-style: decimal; }
+  [data-page-paper] li::marker { color: var(--soft); }
+  [data-page-paper] :is(li, th, td) > p { margin: 0; }
+  [data-page-paper] a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+  [data-page-paper] strong { font-weight: 700; }
+  /* Slanted Han characters are hard to read. */
+  [data-page-paper][data-script="han"] em { font-style: normal; text-decoration: underline dotted; text-underline-offset: 0.28em; }
+  [data-page-paper] s { text-decoration-thickness: 0.09em; }
+  [data-page-paper] mark { background: #f6df8d; color: inherit; }
+  [data-page-paper] blockquote { padding: 0 1.2em; }
+  [data-page-paper] hr { width: 5rem; height: 1px; margin: var(--row) auto; border: 0; background: var(--line); }
+  [data-page-paper] hr[hidden] { display: none; }
+  [data-page-paper] :is(code, pre) { font-family: var(--type); font-size: 0.94em; white-space: pre-wrap; }
+  [data-page-paper] [data-scroll] { overflow-x: auto; margin-bottom: calc(var(--row) * 0.5); }
+  [data-page-paper] [data-scroll]:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  [data-page-paper] table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
+  [data-page-paper] :is(th, td) { padding: 0.3em 0.6em; border: 1px solid var(--line); text-align: start; vertical-align: top; }
+  [data-page-paper] img { max-width: 100%; height: auto; }
+  [data-page-paper] [data-part="picture"] { margin: 0 0 calc(var(--row) * 0.35); text-indent: 0; }
+  [data-page-paper] [data-part="picture"] img { margin-inline: auto; border: 1px solid var(--line); }
+  [data-page-paper] [data-part="caption"] { color: var(--soft); font-size: 0.9em; line-height: 1.55; text-align: center; text-indent: 0; text-wrap: balance; }
+  /* The site's own words among those of the page. */
+  [data-page-paper] :is([data-reveal-placeholder], [data-hidden-block], [data-frame-label]) {
+    font-family: var(--font-instrument-sans), var(--font-noto-sans-tc), system-ui, sans-serif;
+  }
+
+  /* ---------- 剪報 ---------- */
+  [data-page-paper="clipping"] { filter: drop-shadow(0 1px 1px #00000038) drop-shadow(0 8px 10px #00000024); }
+  [data-page-paper="clipping"][data-script="latin"] { --row: calc(var(--fs) * 1.5); }
+  [data-page-paper="clipping"] [data-sheet] {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    clip-path: polygon(0 3px, 22% 0, 61% 4px, 100% 1px, calc(100% - 2px) 46%, 100% calc(100% - 3px), 57% 100%, 19% calc(100% - 4px), 2px 100%, 3px 58%);
+  }
+  [data-page-paper] [data-part="masthead"] {
+    margin-bottom: 0.25em;
+    padding-top: 0.35em;
+    border-top: 3px double var(--ink);
+    font: 900 clamp(1.35em, 8cqi, 2.4em) / 1.2 var(--serif);
+    text-align: center;
+  }
+  [data-page-paper] [data-part="strip"] {
+    margin-bottom: 1em;
+    padding: 0.25em 0;
+    border-block: 1px solid var(--line);
+    color: var(--soft);
+    font-size: 0.82em;
+    line-height: 1.5;
+    text-align: center;
+  }
+  [data-page-paper] [data-part="headline"] { margin-bottom: 0.45em; font: 900 clamp(1.4em, 7.2cqi, 2.2em) / 1.22 var(--serif); text-align: center; text-wrap: balance; }
+  [data-page-paper] [data-part="deck"] { margin: 0 0 0.5em; font-size: 1.08em; line-height: 1.4; font-weight: 700; text-align: center; text-wrap: balance; }
+  [data-page-paper] [data-part="deck"]::before { content: ""; display: block; width: 3.5rem; height: 1px; margin: 0 auto 0.5em; background: var(--line); }
+  [data-page-paper] [data-part="byline"] { color: var(--soft); font-size: 0.86em; line-height: 1.5; letter-spacing: 0.04em; text-align: center; }
+  [data-page-paper][data-script] :is([data-part="byline"], [data-part="date"]) em { font-style: normal; text-decoration: none; }
+  [data-page-paper="clipping"] [data-part] + [data-columns] { margin-top: calc(var(--row) * 0.5); padding-top: calc(var(--row) * 0.5); border-top: 1px solid var(--line); }
+  [data-page-paper="clipping"] [data-columns] > p { margin-bottom: 0; }
+  [data-page-paper="clipping"] [data-columns] > p + p { text-indent: 1.4em; }
+  [data-page-paper="clipping"][data-script="han"] [data-columns] > p { text-indent: 2em; text-align: justify; }
+  [data-page-paper="clipping"][data-script] [data-columns] > p:is([data-part], [data-gap]) { margin-block: 0.5em; text-indent: 0; }
+  [data-page-paper="clipping"][data-script] [data-columns] > [data-part="caption"] { text-align: center; }
+  [data-page-paper="clipping"] blockquote {
+    margin-block: 0.6em;
+    padding: 0.5em 0.4em;
+    border-block: 1px solid var(--line);
+    font-size: 1.12em;
+    font-weight: 700;
+    text-align: center;
+    break-inside: avoid;
+  }
+  [data-page-paper="clipping"] blockquote p { margin: 0; }
+  [data-page-paper="clipping"] img { filter: grayscale(1) contrast(1.05); }
+  @container desk (min-width: 38rem) {
+    [data-page-paper="clipping"] [data-columns="2"] { columns: 14em 2; column-gap: 2rem; column-rule: 1px solid var(--line); }
+    [data-page-paper="clipping"] [data-columns] > :is([data-part="picture"], [data-reveal-placeholder], [data-gm-note], [data-reveal-block], ul, ol, [data-scroll]) { break-inside: avoid; }
+  }
+
+  /* ---------- 日記: every line sits on the ruling ---------- */
+  [data-page-paper="journal"] { --fs: calc(1.1875rem * var(--zoom, 1)); }
+  [data-page-paper="journal"][data-script] { --row: calc(var(--fs) * 1.7); }
+  [data-page-paper="journal"] [data-sheet] {
+    padding-block: var(--row) calc(var(--row) * 1.5);
+    background: repeating-linear-gradient(transparent 0 calc(var(--row) - 1px), var(--line) calc(var(--row) - 1px) var(--row)) 0 calc(var(--row) * -0.14) / 100% var(--row) var(--paper);
+  }
+  [data-page-paper="journal"] :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6) { margin: 0; line-height: var(--row); }
+  [data-page-paper="journal"] [data-gap] { margin-top: var(--row); }
+  [data-page-paper="journal"] :is([data-part="date"], [data-part="time"]) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.32em; }
+  [data-page-paper="journal"] [data-part="date"] { font-size: 1.12em; font-weight: 400; word-break: keep-all; }
+  [data-page-paper="journal"] [data-part="time"] { color: var(--soft); }
+  [data-page-paper="journal"] * + :is([data-part="date"], [data-part="time"]) { margin-top: var(--row); }
+  [data-page-paper="journal"] hr { height: var(--row); margin: 0; background: none; }
+  [data-page-paper="journal"] :is([data-part="picture"], [data-scroll], blockquote, pre) { margin-block: calc(var(--row) * 0.5); background: var(--paper); }
+  [data-page-paper="journal"] blockquote { border: 1px solid var(--line); }
+
+  /* Handwriting has no bold. */
+  :is([data-page-paper="journal"], [data-page-paper="letter"], [data-page-paper="note"]) strong {
+    font-weight: 400;
+    text-decoration: underline;
+    text-decoration-thickness: 0.09em;
+    text-underline-offset: 0.22em;
+  }
+
+  /* ---------- 書信 ---------- */
+  [data-page-paper="letter"] { --fs: calc(1.1875rem * var(--zoom, 1)); }
+  [data-page-paper="letter"] [data-sheet] { padding-block: calc(var(--py) * 1.25); }
+  [data-page-paper="letter"] p { margin-bottom: calc(var(--row) * 0.45); }
+  [data-page-paper="letter"] [data-part="letterhead"] { margin: 0; font: 600 1.25em / 1.35 var(--serif); letter-spacing: 0.03em; text-align: center; }
+  [data-page-paper="letter"] [data-part="address"] { margin: 0; color: var(--soft); font: 400 0.8em / 1.6 var(--serif); text-align: center; }
+  [data-page-paper="letter"] :is([data-part="letterhead"], [data-part="address"]):has(+ :not([data-part="address"])) { margin-bottom: var(--row); }
+  [data-page-paper="letter"] [data-part="date"] { margin-bottom: calc(var(--row) * 0.75); text-align: end; }
+  [data-page-paper="letter"] [data-part="closing"] { margin: 0 0 0.1em; text-align: end; }
+  [data-page-paper="letter"] :not([data-part="closing"]) + [data-part="closing"] { margin-top: var(--row); }
+  [data-page-paper="letter"] [data-part="signature"] { font-size: 1.4em; line-height: 1.5; text-align: end; }
+  [data-page-paper="letter"] [data-part="signature"] strong { text-decoration: none; }
+  [data-page-paper="letter"] :not([data-part="postscript"]) + [data-part="postscript"] { margin-top: var(--row); }
+
+  /* ---------- 字條 ---------- */
+  [data-page-paper="note"] { --fs: calc(1.3125rem * var(--zoom, 1)); --px: clamp(1.25rem, 7cqi, 2rem); }
+  [data-page-paper="note"][data-script] { --row: calc(var(--fs) * 1.6); }
+  [data-page-paper="note"] [data-part="title"] { font: 400 1.25em / 1.4 var(--face); text-align: center; }
+  [data-page-paper="note"] ul { padding-inline-start: 1.2em; list-style: none; }
+  [data-page-paper="note"] ul > li::before { content: "–"; float: inline-start; margin-inline-start: -1.1em; color: var(--soft); }
+  [data-page-paper="note"] hr { width: 100%; background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 12px); }
+
+  /* ---------- 打字文件 ---------- */
+  [data-page-paper="typed"][data-script="latin"] { --row: calc(var(--fs) * 1.5); }
+  [data-page-paper="typed"] [data-part="office"] { margin-bottom: 0; color: var(--soft); line-height: 1.5; text-align: center; }
+  [data-page-paper="typed"] [data-part="title"] {
+    margin-block: 0.8em 1.2em;
+    padding: 0.4em 0;
+    border-block: 1px solid var(--ink);
+    font: 700 1.25em / 1.4 var(--type);
+    letter-spacing: 0.12em;
+    text-align: center;
+  }
+  [data-page-paper="typed"] [data-part="field"] {
+    display: grid;
+    grid-template-columns: minmax(5.5em, max-content) minmax(0, 1fr);
+    gap: 0.75em;
+    margin: 0;
+    padding: 0.15em 0;
+    border-bottom: 1px solid var(--line);
+  }
+  [data-page-paper="typed"] [data-part="field"] + :not([data-part="field"]) { margin-top: var(--row); }
+  [data-page-paper="typed"] [data-field-label] { color: var(--soft); }
+  [data-page-paper="typed"] [data-sheet] > [data-part="stamp"] {
+    width: fit-content;
+    margin: calc(var(--row) * 0.6) 0 calc(var(--row) * 0.6) auto;
+    padding: 0.15em 0.8em;
+    border: 3px double currentColor;
+    border-radius: 3px;
+    color: var(--stamp);
+    letter-spacing: 0.15em;
+    line-height: 1.6;
+  }
+  [data-page-paper="typed"][data-script="han"] [data-sheet] > p:not([data-part]) { text-indent: 2em; }
+  [data-page-paper="typed"] hr { width: 100%; }
+
+  /* ---------- 書頁 ---------- */
+  [data-page-paper="book"] [data-sheet] { padding: calc(var(--px) * 1.05); outline: 1px solid var(--line); outline-offset: calc(var(--px) * -0.45); }
+  [data-page-paper="book"] [data-part="running"] {
+    margin-bottom: calc(var(--row) * 0.8);
+    padding-bottom: 0.4em;
+    border-bottom: 1px solid var(--line);
+    color: var(--soft);
+    font-size: 0.84em;
+    line-height: 1.5;
+    text-align: center;
+  }
+  [data-page-paper="book"] [data-part="chapter"] { margin-bottom: 0.7em; font: 600 1.45em / 1.35 var(--serif); text-align: center; }
+  [data-page-paper="book"] p:not([data-part]) { margin-bottom: 0; }
+  [data-page-paper="book"] p:not([data-part]) + p:not([data-part]) { text-indent: 1.4em; }
+  [data-page-paper="book"][data-script="han"] [data-sheet] > p:not([data-part]) { text-indent: 2em; text-align: justify; }
+  [data-page-paper="book"] :is(ul, ol, blockquote, [data-part="picture"], [data-scroll]) { margin-block: calc(var(--row) * 0.5); }
+  [data-page-paper="book"] [data-part="caption"] { margin: 0; }
+
+  /* The margin of a sheet is the same whatever comes first and last on it. */
+  [data-page-paper][data-page-paper][data-page-paper] :is([data-sheet], [data-columns]) > :first-child { margin-top: 0; }
+  [data-page-paper][data-page-paper][data-page-paper] :is([data-sheet], [data-columns]) > :last-child { margin-bottom: 0; }
+
+  /* A leaf of the book is itself a paper that lies on the desk. */
+  [data-book-sheet] [data-page-paper] { filter: none; }
+  [data-book-sheet] [data-page-paper] [data-sheet] { box-shadow: none; }
+
+  @media (forced-colors: active) {
+    [data-page-paper][data-page-paper] [data-sheet] { border: 1px solid CanvasText; clip-path: none; }
+  }
+
+  /* Black on white, without edges and ruling. Both faces are printed (globals.css), each sheet on a page of its own. */
+  @media print {
+    [data-page-paper] {
+      --paper: #fff !important;
+      --ink: #000 !important;
+      --soft: #333 !important;
+      --stamp: #000 !important;
+      --fs: 11pt !important;
+      max-width: none;
+      filter: none !important;
+    }
+    [data-page-paper][data-page-paper] [data-sheet] { padding-inline: 0; border: 0; outline: 0; background: none; box-shadow: none; clip-path: none; }
+    [data-page-paper] [data-sheet] + [data-sheet] { break-before: page; }
+    [data-page-faces] > :has([data-page-paper]) ~ :has([data-page-paper]) { margin-top: 0; break-before: page; }
+  }
+}
+
+/* What a reading pane puts round a picture (page-picture.tsx) has classes of its own. */
+[data-page-paper] [data-part="picture"] > [data-page-picture] { margin: 0 auto; border-radius: 0; }
+[data-page-paper] [data-part="picture"] > [data-page-picture] + [data-page-picture] { margin-top: 0.5em; }

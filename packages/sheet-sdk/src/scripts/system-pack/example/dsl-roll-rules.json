@@ -5,6 +5,7 @@
     "lantern": {
       "type": "roll-over",
       "dice": "2d6",
+      "totalRollDice": ["2d6"],
       "successLevels": [
         { "id": "full", "label": "成功", "condition": "{{@total >= 10}}", "style": "success" },
         { "id": "cost", "label": "有代價的成功", "condition": "{{@total >= 7 && @total < 10}}", "style": "partial" },

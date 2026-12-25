@@ -166,6 +166,11 @@ export function parseDiceExpression(expr: string): ParsedDiceExpression | null {
   };
 }
 
+/** The supported named d6 pool shape, before a sheet resolves its rule and optional references. */
+export function isNamedD6Pool(expression: string): boolean {
+  return /^pool:[\w-]+:(?:-?\d+|\{\{[^{}]+\}\})d6(?:\+(?:\d+|\{\{[^{}]+\}\})d6)?$/i.test(expression.trim());
+}
+
 /**
  * Validate a dice expression and return detailed errors/warnings
  * Use this for UI feedback before rolling
@@ -184,7 +189,7 @@ export function validateDiceExpression(expr: string): ValidationResult {
   const normalized = normalizeRollInput(trimmed);
 
   // Pool expressions name a rule on the active sheet; only their shape is knowable here.
-  if (/^pool:/i.test(normalized) && /^pool:[\w-]+:(?:-?\d+|\{\{[^{}]+\}\})d6(?:\+(?:\d+|\{\{[^{}]+\}\})d6)?$/i.test(normalized)) {
+  if (isNamedD6Pool(normalized)) {
     return { valid: true, errors };
   }
 

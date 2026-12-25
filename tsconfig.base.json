@@ -21,7 +21,8 @@
       "@skald/formula/*": ["./packages/formula/src/*"],
       "@skald/sheet-sdk/*": ["./packages/sheet-sdk/src/*"],
       "@skald/system-fate/*": ["./systems/fate/*"],
-      "@skald/system-dnd5e/*": ["./systems/dnd5e/*"]
+      "@skald/system-dnd5e/*": ["./systems/dnd5e/*"],
+      "@skald/system-coc7e/*": ["./systems/coc7e/*"]
     }
   }
 }

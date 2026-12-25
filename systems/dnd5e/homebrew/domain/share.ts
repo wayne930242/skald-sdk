@@ -1,7 +1,7 @@
 /**
  * Bringing a GM's homebrew into a table (ADR 0018, homebrew step 8): which rows a pick takes with
  * it, how the table's limits stand, and how each row on the table compares with its source. The
- * server copies the rows (`share_table_homebrew`, migration 188) and is the authority on limits;
+ * server copies the rows (`share_table_homebrew`) and is the authority on limits;
  * this mirrors it for the picker. Pure: no React, Next, Supabase or environment.
  */
 import { HOMEBREW_LIMITS } from "./limits";

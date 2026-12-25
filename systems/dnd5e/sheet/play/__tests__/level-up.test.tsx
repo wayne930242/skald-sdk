@@ -173,7 +173,7 @@ describe("level-up helper UI (phase 2b §4)", () => {
     expect(pick.querySelector("[data-level-up-choice-description]")).not.toBeNull();
   });
 
-  it("a plain caster with all slots at 0: the update is offered but starts off, zero may be intended (UAT F002)", async () => {
+  it("a plain caster with all slots at 0: the update is offered but starts off, zero may be intended", async () => {
     const sheet = await mountDnd(harness, { locale: "en", extra: { ...paladin, className: "Paladin", slot1Total: 0 }, useHost: withLevelUp() });
     const dialog = await openLevelUp("Level up");
     expect(dialog.querySelector("[data-level-up-slots-unset]")).toBeNull();
@@ -183,7 +183,7 @@ describe("level-up helper UI (phase 2b §4)", () => {
     expect(sheet.data()).toMatchObject({ level: 3, slot1Total: 0 });
   });
 
-  it("Ranger 2→3 Hunter: the Hunter's Prey pick shows on the sheet beside the catalog name (UAT F005)", async () => {
+  it("Ranger 2→3 Hunter: the Hunter's Prey pick shows on the sheet beside the catalog name", async () => {
     const sheet = await mountDnd(harness, { locale: "en", extra: { classId: "ranger", className: "Ranger", level: 2, hitDieFaces: 10, slot1Total: 2, features: [] }, useHost: withLevelUp() });
     const dialog = await openLevelUp("Level up");
     await click(within(dialog).getByRole("radio", { name: "Hunter" }));
@@ -200,7 +200,7 @@ describe("level-up helper UI (phase 2b §4)", () => {
     expect(await screen.findByText("Hunter's Prey: Horde Breaker")).toBeInTheDocument();
   });
 
-  it("Ranger 1→2: Fighting Style offers the feats and Druidic Warrior (UAT F006)", async () => {
+  it("Ranger 1→2: Fighting Style offers the feats and Druidic Warrior", async () => {
     const sheet = await mountDnd(harness, { locale: "en", extra: { classId: "ranger", className: "Ranger", level: 1, hitDieFaces: 10, slot1Total: 2, features: [] }, useHost: withLevelUp() });
     const dialog = await openLevelUp("Level up");
     const style = within(dialog).getByRole("radiogroup", { name: "Fighting Style: choose one" });

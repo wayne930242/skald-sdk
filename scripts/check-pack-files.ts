@@ -18,6 +18,10 @@ export const ALLOWED_PACK_FILES = ["systems/dnd5e/content-pack/open/example/lant
 const SKIPPED_DIRECTORIES = new Set([".git", "node_modules", ".next", ".turbo", "coverage"]);
 const PACK_SCHEMA = /"\$schema"\s*:\s*"skald\/(?:content-)?pack\/v\d+"|"\$?schema"\s*:\s*"skald\/system-pack\/v\d+"/;
 
+export function containsPackSchema(json: string): boolean {
+  return PACK_SCHEMA.test(json);
+}
+
 export function findPackFiles(root: string): string[] {
   const found: string[] = [];
   const walk = (directory: string) => {
@@ -25,7 +29,7 @@ export function findPackFiles(root: string): string[] {
       const absolute = path.join(directory, entry.name);
       if (entry.isDirectory()) {
         if (!SKIPPED_DIRECTORIES.has(entry.name)) walk(absolute);
-      } else if (entry.isFile() && entry.name.endsWith(".json") && PACK_SCHEMA.test(readFileSync(absolute, "utf8"))) {
+      } else if (entry.isFile() && entry.name.endsWith(".json") && containsPackSchema(readFileSync(absolute, "utf8"))) {
         found.push(path.relative(root, absolute).split(path.sep).join("/"));
       }
     }

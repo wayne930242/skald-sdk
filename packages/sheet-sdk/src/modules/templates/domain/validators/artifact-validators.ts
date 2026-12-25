@@ -107,6 +107,29 @@ function unknownViewFieldIssues(
     }));
 }
 
+/**
+ * The fields `pages` places that the schema does not define. The sheet leaves such a field out without a word, so an
+ * author's own tools report it; Publish does not refuse it, since templates already published may have one.
+ */
+export function findUnknownPageFields(source: JsonObject): TemplateValidationIssue[] {
+  if (!isObject(source.schema) || !isObject(source.schema.fields) || !isObject(source.template) || !Array.isArray(source.template.pages)) return [];
+  const fields = source.schema.fields;
+  const references: ViewFieldReference[] = [];
+  source.template.pages.forEach((page, index) => {
+    if (isObject(page)) collectViewFieldReferences(page.children, ["template", "pages", String(index), "children"], references);
+  });
+  return references
+    .filter(({ fieldId }) => !Object.hasOwn(fields, fieldId))
+    .map(({ fieldId, path }) => ({
+      category: "template",
+      code: "template_page_unknown_field",
+      severity: "error",
+      path,
+      message: `pages references field "${fieldId}" which is not defined in the schema.`,
+      details: { fieldId },
+    }));
+}
+
 /** `Template.header`（照 pages 渲染的範本）的欄位也必須存在於 schema.fields。 */
 function unknownHeaderFieldIssues(
   template: { header?: { title?: string; subtitle?: string[]; portrait?: string } },

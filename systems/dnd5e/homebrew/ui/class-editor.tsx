@@ -1,6 +1,9 @@
+import { PanelSkeleton } from "@skald/sheet-sdk/components/skeletons/panel-skeleton";
+import { FieldSelect, FieldSelectItem, FieldSelectTrigger } from "@skald/sheet-sdk/components/ui/field-select";
+import { SelectValue, SelectContent } from "@skald/sheet-sdk/components/ui/select";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { LoaderCircle } from "lucide-react";
+
 import { Button } from "@skald/sheet-sdk/components/ui/button";
 import { loadBuiltinIdentity, loadOpenPackSchemaCheck } from "../../content-pack/open/load";
 import { nameKey } from "../../content-pack/domain/identity";
@@ -56,7 +59,7 @@ export function ClassEditor(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   if (opened === "error") return <p role="alert">{t("error.network")}</p>;
-  if (!opened) return <p role="status">{t("loading")}</p>;
+  if (!opened) return <PanelSkeleton label={t("loading")} />;
   if (row && !opened.lossless)
     return (
       <div className="space-y-3" data-class-readonly>
@@ -173,23 +176,27 @@ function ClassFormView({ row, rows, pack, store, run, reload, catalog, initial }
           {!owned && (
             <label className="block space-y-1 text-sm">
               <span>{t("class.copyFrom")}</span>
-              <select
-                className="block w-full rounded border bg-background p-2"
+              <FieldSelect
                 defaultValue=""
-                onChange={(e) => {
-                  const from = e.target.value;
+                onValueChange={(selectedValue) => {
+                  const from = selectedValue;
                   const base = from ? classCodec.copyFrom(from, ctx.builtin) : classCodec.empty();
                   const { id: _id, nameEn, nameZh, textEn, textZh, features } = draft;
                   set({ ...base, id: draft.id, nameEn, nameZh, textEn, textZh, features });
                 }}
               >
-                <option value="">{t("class.copyNone")}</option>
-                {catalog.ids.map((c) => (
-                  <option key={c} value={c}>
-                    {ctx.classNames[c]?.[zh ? "zh" : "en"] ?? c}
-                  </option>
-                ))}
-              </select>
+                <FieldSelectTrigger className="w-full rounded border bg-background p-2">
+                  <SelectValue />
+                </FieldSelectTrigger>
+                <SelectContent>
+                  <FieldSelectItem value="">{t("class.copyNone")}</FieldSelectItem>
+                  {catalog.ids.map((c) => (
+                    <FieldSelectItem key={c} value={c}>
+                      {ctx.classNames[c]?.[zh ? "zh" : "en"] ?? c}
+                    </FieldSelectItem>
+                  ))}
+                </SelectContent>
+              </FieldSelect>
             </label>
           )}
           {!owned && <p className="text-sm text-muted-foreground">{t("class.copyNote")}</p>}
@@ -229,8 +236,7 @@ function ClassFormView({ row, rows, pack, store, run, reload, catalog, initial }
       {preview && <GeneratedFeatures rows={preview} zh={zh} />}
       {progress && <p role="status">{t("class.progress", progress)}</p>}
       {problem && <p role="alert">{problem}</p>}
-      <Button type="submit" disabled={saving} aria-busy={saving}>
-        {saving && <LoaderCircle aria-hidden className="size-4 animate-spin" />}
+      <Button pending={saving} type="submit" disabled={saving} aria-busy={saving}>
         {t("save")}
       </Button>
     </form>

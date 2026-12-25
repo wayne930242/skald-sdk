@@ -1,0 +1,95 @@
+{
+  "scenarios": {
+    "promotion": {
+      "title": "A tabletop adventure",
+      "page": "Scenario page",
+      "story": "Story",
+      "facts": "At a glance",
+      "system": "System",
+      "anySystem": "Any system",
+      "players": "Players",
+      "duration": "Time",
+      "author": "Author",
+      "licence": "Licence",
+      "version": "Version",
+      "adapted": "Adapted from",
+      "open": "Start a table with this scenario",
+      "loginOpen": "I’m the GM. Sign in to start a table",
+      "join": "Join with an invite code",
+      "share": "Share",
+      "copied": "Link copied",
+      "copy": "Copy link",
+      "preview": "Public page",
+      "chapters": "Chapters",
+      "static": "Reduce motion",
+      "visible": "Visible to anyone with the link",
+      "hidden": "Not on the public page",
+      "cover": "Cover",
+      "copyFields": "Title and introduction",
+      "details": "System, players and time",
+      "credit": "Credits and licence",
+      "private": "Chapters, scenes, clues, NPCs and GM notes",
+      "teaser": "Have an invitation? Enter the code from your GM to find your table."
+    },
+    "reader": {
+      "toc": "Contents",
+      "openToc": "Open contents",
+      "search": "Search this scenario",
+      "searchPlaceholder": "Search scene text",
+      "noResults": "No scene matches",
+      "language": "Language",
+      "localeName": {
+        "zh-TW": "繁體中文",
+        "en": "English"
+      },
+      "resume": "Continue reading: {scene}",
+      "unreadable": "This scenario's content cannot be read.",
+      "close": "Close",
+      "opensInNewTab": "(opens in a new tab)",
+      "sceneLocation": "Location",
+      "sceneNpcs": "NPCs",
+      "card": {
+        "npc": "NPC card",
+        "reference": "Reference: {book}",
+        "location": "Location card"
+      },
+      "mysteries": {
+        "heading": "Mysteries",
+        "complexity": "Complexity {n}",
+        "questions": "Questions",
+        "clues": "Clues ({n})",
+        "add": "Add to case board",
+        "adding": "Adding…"
+      }
+    },
+    "callout": {
+      "observation": "Observation",
+      "action": "Action",
+      "stress": "Stress",
+      "gm": "GM note",
+      "sidebar": "Sidebar"
+    },
+    "npc": {
+      "role": {
+        "npc": "NPC",
+        "pregen": "Pregenerated character",
+        "creature": "Creature"
+      }
+    },
+    "attribution": {
+      "title": "Credits and licence",
+      "licence": "Licence",
+      "licenceName": {
+        "original": "Original work, all rights reserved",
+        "publicDomain": "Public domain"
+      },
+      "credits": "Credits",
+      "derivedFrom": "Original: {title}",
+      "authors": "By {names}",
+      "publisher": "Published by {name}",
+      "source": "Original source",
+      "sourceLicence": "Original licence",
+      "changes": "Changes: {changes}"
+    }
+  }
+}

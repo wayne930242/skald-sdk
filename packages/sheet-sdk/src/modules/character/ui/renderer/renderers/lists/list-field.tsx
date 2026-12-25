@@ -3,11 +3,7 @@
 import * as React from "react";
 import { Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import {
-  evaluateFormulaLifecycle,
-  type FormulaLifecyclePhase,
-  type FormulaValue,
-} from "@skald/formula";
+import type { FormulaLifecyclePhase } from "@skald/formula";
 import type {
   ListEntry,
   ListField,
@@ -17,6 +13,8 @@ import type {
 import { Button } from "@skald/sheet-sdk/components/ui/button";
 import { DerivedValueField } from "../../derived-value-field";
 import { FieldRenderer } from "../../field-renderer";
+import { ListRowBadgeContext } from "../../list-row-badge-context";
+import { ListRowSlotContext } from "../../list-row-slot-context";
 import { LayoutRenderer } from "../../layout-renderer";
 import { RollableField } from "../../rollable-field";
 import { RollDataProvider, useRollData } from "../../roll-data-context";
@@ -31,15 +29,17 @@ import {
   setNestedValue,
 } from "../../schema-context";
 import {
-  buildCharacterFormulaValues,
   buildListRowDerivedOverrideKey,
-  evaluateCharacterFormulaRuntime,
-  inputDefaultsOf,
+  evaluateListRowFormulaRuntime,
+  listRowInputDefaults,
   withInputDefaults,
 } from "@skald/sheet-sdk/modules/sheet-schema";
 import { cn } from "@skald/sheet-sdk/lib/utils";
 
 const DEFAULT_MAX_ITEMS = 100;
+export function canAddListEntry(field: Pick<ListField, "allowAdd" | "maxItems">, length: number) {
+  return field.allowAdd !== false && length < (field.maxItems ?? DEFAULT_MAX_ITEMS);
+}
 
 function toEntries(value: unknown): ListEntry[] {
   if (!Array.isArray(value)) return [];
@@ -51,34 +51,6 @@ function toEntries(value: unknown): ListEntry[] {
   );
 }
 
-function primitiveValues(
-  value: Record<string, unknown>,
-): Record<string, FormulaValue | undefined> {
-  const result: Record<string, FormulaValue | undefined> = {};
-  for (const [key, item] of Object.entries(value)) {
-    if (
-      typeof item === "number" ||
-      typeof item === "string" ||
-      typeof item === "boolean"
-    ) {
-      result[key] = item;
-    }
-  }
-  return result;
-}
-
-const rowDefaultsByList = new WeakMap<ListField, Record<string, unknown>>();
-
-/** The List's row input defaults (its row template's `defaultValue`s), the same rule as the character's. */
-function rowInputDefaults(list: ListField): Record<string, unknown> {
-  let defaults = rowDefaultsByList.get(list);
-  if (!defaults) {
-    defaults = inputDefaultsOf(list.rowTemplate.children);
-    rowDefaultsByList.set(list, defaults);
-  }
-  return defaults;
-}
-
 function evaluateRow(
   list: ListField,
   entry: ListEntry,
@@ -87,38 +59,7 @@ function evaluateRow(
   phase: FormulaLifecyclePhase = "runtime",
 ) {
   if (!runtime) return null;
-  const programs = runtime.artifact.programs.filter(
-    (program) =>
-      program.location.scope === "list-row" &&
-      program.location.listFieldId === list.id,
-  );
-  const formulaIds = new Set(programs.map((program) => program.formulaId));
-  const overrides: Record<string, FormulaValue> = {};
-  for (const field of list.rowTemplate.children) {
-    const value =
-      runtime.derivedOverrides[
-        buildListRowDerivedOverrideKey(list.id, entry.id, field.id)
-      ];
-    if (value !== undefined) overrides[field.id] = value;
-  }
-  const characterResult = evaluateCharacterFormulaRuntime(runtime, characterData);
-  return evaluateFormulaLifecycle(
-    programs,
-    {
-      order: runtime.artifact.graph.order.filter((id) => formulaIds.has(id)),
-      dependencies: runtime.artifact.graph.dependencies,
-    },
-    {
-      character: {
-        ...buildCharacterFormulaValues(withInputDefaults(characterData, runtime.inputDefaults)),
-        ...characterResult.derivedValues,
-      },
-      // A row saved before a row field existed reads that field's row template default
-      row: primitiveValues(withInputDefaults(entry, rowInputDefaults(list))),
-    },
-    overrides,
-    phase,
-  );
+  return evaluateListRowFormulaRuntime(runtime, list, entry, characterData, phase);
 }
 
 function createEntry(
@@ -258,6 +199,9 @@ function ListRow({
 }) {
   const outerStatic = useSchemaStatic();
   const tRenderer = useTranslations("renderer");
+  const badge = React.useContext(ListRowBadgeContext)?.(entry);
+  const given = React.useContext(ListRowSlotContext);
+  const slots = given?.fieldId === list.id ? given : null;
   const rowSchema = React.useMemo<Schema>(
     () => ({
       ...outerStatic.schema,
@@ -271,6 +215,8 @@ function ListRow({
     () => ({
       ...outerStatic,
       schema: rowSchema,
+      nameAction: null,
+      headerPortraitId: undefined,
       formulaRuntime: undefined,
       growTextareas: true,
       onSetDerivedOverride: undefined,
@@ -301,7 +247,7 @@ function ListRow({
     const rowDerived = evaluateRow(list, entry, characterData, outerStatic.formulaRuntime);
     return {
       ...characterRollData,
-      ...withInputDefaults(entry, rowInputDefaults(list)),
+      ...withInputDefaults(entry, listRowInputDefaults(list)),
       ...(rowDerived?.derivedValues ?? {}),
     };
   }, [characterData, characterRollData, entry, list, outerStatic.formulaRuntime]);
@@ -313,6 +259,7 @@ function ListRow({
     <SchemaStaticContext.Provider value={rowStatic}>
       <SchemaDataContext.Provider value={{ data: entry, character }}>
         <RollDataProvider source={entry} value={rowRollData}>
+        {badge && <span className="inline-flex items-center self-start rounded-full border px-2 py-0.5 text-xs">{badge}</span>}
         <LayoutRenderer
           layout={list.rowTemplate.layout}
           // A form row stretches its fields: `items-start` in the narrow column
@@ -349,6 +296,30 @@ function ListRow({
       </SchemaDataContext.Provider>
     </SchemaStaticContext.Provider>
   );
+
+  if (slots) {
+    // A slot of its own for the remove button, and touch-high fields on a phone.
+    return (
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1 max-sm:[&_input]:h-11" data-list-entry-id={entry.id}>
+        <div className="min-w-0 max-sm:row-span-2">{row}</div>
+        <div className="flex size-11 justify-end justify-self-end sm:size-8">
+          {canRemove && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={tRenderer("removeItem")}
+              onClick={onRemove}
+              className="size-full text-muted-foreground hover:text-foreground print:hidden"
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
+        <div className="max-sm:col-start-2 max-sm:self-end sm:col-start-1">{slots.aside(entry)}</div>
+      </div>
+    );
+  }
 
   if (form) {
     return (
@@ -394,8 +365,9 @@ export function ListFieldRenderer({ field }: FieldRendererProps<ListField>) {
   const setValue = useFieldSetter();
   const { editable, formulaRuntime, presentation } = useSchemaStatic();
   const t = useTranslations();
-  const maxItems = field.maxItems ?? DEFAULT_MAX_ITEMS;
-  const canAdd = editable && field.allowAdd !== false && entries.length < maxItems;
+  const given = React.useContext(ListRowSlotContext);
+  const slots = given?.fieldId === field.id ? given : null;
+  const canAdd = editable && canAddListEntry(field, entries.length);
   const canRemove = editable && field.allowRemove !== false;
 
   const updateEntry = React.useCallback(
@@ -416,8 +388,8 @@ export function ListFieldRenderer({ field }: FieldRendererProps<ListField>) {
     ]);
 
   return (
-    <div className="space-y-2" data-list-field={field.id}>
-      {entries.map((entry, index) => (
+    <div className={slots ? "space-y-4 sm:space-y-3" : "space-y-2"} data-list-field={field.id}>
+      {entries.map((entry, index) => slots?.replace(entry) ?? (
         <ListRow
           key={entry.id}
           list={field}
@@ -434,6 +406,7 @@ export function ListFieldRenderer({ field }: FieldRendererProps<ListField>) {
           }
         />
       ))}
+      {slots?.after}
       {canAdd &&
         (presentation === "form" ? (
           // On a form the list's label sits above it; the button says what it adds.

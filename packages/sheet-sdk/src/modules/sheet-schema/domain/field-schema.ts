@@ -119,7 +119,13 @@ function refineCharacterReference(field: Record<string, unknown>, context: z.Ref
 /**
  * Schema for fields record - maps field IDs to field definitions
  */
-export const fieldsRecordSchema = z.record(z.string(), fieldDefinitionSchema);
+export const fieldsRecordSchema = z.record(z.string(), fieldDefinitionSchema).superRefine((fields, context) => {
+  for (const [key, field] of Object.entries(fields)) {
+    if ((key === "portrait" || field.id === "portrait") && field.type !== "image") {
+      context.addIssue({ code: "custom", path: [key, "type"], message: "The portrait field must be an image" });
+    }
+  }
+});
 
 /**
  * Page layout schema

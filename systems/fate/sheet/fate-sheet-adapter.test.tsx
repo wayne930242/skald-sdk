@@ -6,7 +6,9 @@ import type { Schema } from "@skald/types/schema";
 import type { LoadedSystem } from "@skald/types/system";
 import schemaJson from "@skald/system-fate/data/fate-condensed/schema.json";
 import defaultData from "@skald/system-fate/data/fate-condensed/default-data.json";
+import { fateCurrentForm } from "../domain/normalize";
 import { fatePluginRuntimeUi } from "../plugin.runtime.ui";
+import { FATE_APP_KEPT } from "./app-kept";
 import { supportsFatePlayView, useFateSheetAdapter } from "./fate-sheet-adapter";
 
 const v2 = schemaJson as unknown as Schema;
@@ -51,6 +53,20 @@ describe("Fate sheet adapter", () => {
     const no = renderHook(() => useFateSheetAdapter({ system: system(v2, { ...builtin, builtinTemplate: false }) }), { wrapper }).result.current;
     expect(no.playView).toBeUndefined();
     expect(no.playViewModes).toBeUndefined();
+  });
+
+  it("writes no copied template's card in the built-in sheet's form, and asks about a heading typed there", () => {
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <NextIntlClientProvider locale="zh-TW" messages={{}} timeZone="UTC">{children}</NextIntlClientProvider>
+    );
+    const of = (runtime: Runtime) => renderHook(() => useFateSheetAdapter({ system: system(v2, runtime) }), { wrapper }).result.current;
+    expect(of(builtin).currentForm).toBe(fateCurrentForm);
+    expect(of(builtin).appKept).toContainEqual({ at: "aspects>aspects>#>label", keep: "cloud" });
+    for (const copy of [of({ ...builtin, builtinTemplate: false }), of(undefined)]) {
+      expect(copy.currentForm).toBeUndefined();
+      expect(copy.appKept).toBe(FATE_APP_KEPT);
+      expect(copy.appKept!.map(({ at }) => at)).not.toContain("aspects>aspects>#>label");
+    }
   });
 
   it("seeds the sheet with the host's data and falls back to the System's defaults", () => {

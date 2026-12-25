@@ -1,0 +1,57 @@
+{
+  "system": "dnd5e-2024",
+  "data": {
+    "level": 1, "className": "盜賊 / Rogue", "classId": "rogue", "hitDieFaces": 8,
+    "species": "矮人 / Dwarf", "speciesId": "dwarf", "background": "罪犯 / Criminal", "backgroundId": "criminal", "alignment": "chaoticGood",
+    "str": 8, "dex": 17, "con": 14, "int": 14, "wis": 12, "cha": 10,
+    "dexSaveProf": true, "intSaveProf": true, "initiativeProf": true,
+    "stealthProf": "proficient", "sleightOfHandProf": "proficient", "insightProf": "proficient", "acrobaticsProf": "proficient",
+    "investigationProf": "expertise", "perceptionProf": "expertise", "darkvision": 120, "hpPerLevelBonus": 1,
+    "armorLight": true, "armorType": "light", "armorBase": 11,
+    "weaponProficiencies": "簡易武器及具靈巧或輕型屬性的軍用武器 / Simple weapons and Martial weapons with Finesse or Light",
+    "languages": [
+      { "id": "lang_common", "name": "通用語 / Common", "ref": "language:common", "origin": "srd" },
+      { "id": "lang_dwarvish", "name": "矮人語 / Dwarvish", "ref": "language:dwarvish", "origin": "srd" },
+      { "id": "lang_goblin", "name": "地精語 / Goblin", "ref": "language:goblin", "origin": "srd" },
+      { "id": "lang_cant", "name": "盜賊行話 / Thieves' Cant", "ref": "language:thieves-cant", "origin": "srd" },
+      { "id": "lang_infernal", "name": "煉獄語 / Infernal", "ref": "language:infernal", "origin": "srd" }
+    ],
+    "toolProficiencies": [{ "id": "tool_thieves", "name": "盜賊工具 / Thieves' Tools", "ref": "item:thieves-tools", "origin": "srd" }],
+    "speciesTraits": [
+      { "id": "trait_dark", "name": "黑暗視覺 / Darkvision", "text": "120 呎 / 120 ft." },
+      { "id": "trait_resilience", "name": "矮人韌性 / Dwarven Resilience", "text": "毒素抗性，避免或解除中毒的豁免有優勢。Resist Poison damage; Advantage on saves to avoid or end Poisoned." },
+      { "id": "trait_toughness", "name": "矮人強健 / Dwarven Toughness", "text": "每級生命值＋1，已計入。+1 HP per level, included." },
+      { "id": "trait_stone", "name": "識石 / Stonecunning", "text": "附贈動作，接觸石面時有 60 呎震顫感知，持續十分鐘，每次長休兩次。Bonus Action: Tremorsense 60 ft. while touching stone for 10 minutes, twice per Long Rest." }
+    ],
+    "features": [
+      { "id": "feature_expertise", "level": 1, "name": "專精 / Expertise", "ref": "classFeature:rogue/expertise-l1", "origin": "srd", "text": "調查、感知 / Investigation, Perception" },
+      { "id": "feature_sneak", "level": 1, "name": "偷襲 / Sneak Attack", "ref": "classFeature:rogue/sneak-attack-l1", "origin": "srd", "text": "每回合一次，以靈巧或遠程武器命中，有優勢，或沒有劣勢且目標 5 呎內有未失能的盟友，傷害＋1d6。Once per turn on a Finesse or Ranged weapon hit: +1d6 with Advantage, or without Disadvantage if an ally who isn't Incapacitated is within 5 ft. of the target." },
+      { "id": "feature_cant", "level": 1, "name": "盜賊行話 / Thieves' Cant", "ref": "classFeature:rogue/thieves-cant-l1", "origin": "srd", "text": "另學煉獄語 / Extra language: Infernal" },
+      { "id": "feature_mastery", "level": 1, "name": "武器精通 / Weapon Mastery", "ref": "classFeature:rogue/weapon-mastery-l1", "origin": "srd", "text": "短劍、匕首 / Shortsword, Dagger" }
+    ],
+    "feats": [
+      { "id": "feat_alert", "name": "警覺 / Alert", "ref": "feat:alert", "origin": "srd", "category": "origin", "text": "先攻加熟練加值。擲完可立即與自願的盟友交換先攻，雙方都不能失能。Add proficiency to Initiative. Immediately after rolling, swap with a willing ally if neither is Incapacitated." }
+    ],
+    "weaponMasteries": [
+      { "id": "mastery_sword", "name": "短劍 / Shortsword", "mastery": "擾敵 / Vex", "ref": "baseItem:shortsword", "origin": "srd", "text": "造成傷害後，在下回合結束前下次攻擊同一目標有優勢。After dealing damage, gain Advantage on your next attack against that target by the end of your next turn." },
+      { "id": "mastery_dagger", "name": "匕首 / Dagger", "mastery": "輕削 / Nick", "ref": "baseItem:dagger", "origin": "srd", "text": "每回合一次，把輕型武器的額外攻擊併入攻擊動作，不花附贈動作。Once per turn include the Light extra attack in the Attack action instead of a Bonus Action." }
+    ],
+    "weapons": [
+      { "id": "weapon_sword", "name": "短劍 / Shortsword", "ref": "baseItem:shortsword", "origin": "srd", "ability": "dex", "proficient": true, "magic": 0, "ranged": false, "damageDice": "1d6", "damageType": "穿刺 / Piercing", "mastery": "擾敵 / Vex" },
+      { "id": "weapon_dagger", "name": "匕首 / Dagger", "ref": "baseItem:dagger", "origin": "srd", "ability": "dex", "proficient": true, "magic": 0, "ranged": false, "damageDice": "1d4", "damageType": "穿刺 / Piercing", "mastery": "輕削 / Nick", "notes": "投擲 / Thrown 20/60 ft. 輕型額外攻擊不加敏捷傷害。Omit Dexterity from damage on the Light extra attack." },
+      { "id": "weapon_bow", "name": "短弓 / Shortbow", "ref": "baseItem:shortbow", "origin": "srd", "ability": "dex", "proficient": true, "magic": 0, "ranged": true, "damageDice": "1d6", "damageType": "穿刺 / Piercing", "notes": "80/320 ft." }
+    ],
+    "equipment": [
+      { "id": "equipment_leather", "name": "皮甲 / Leather Armor", "qty": 1, "equipped": true, "ref": "baseItem:leather-armor", "origin": "srd" },
+      { "id": "equipment_tools", "name": "盜賊工具 / Thieves' Tools", "qty": 2 },
+      { "id": "equipment_daggers", "name": "匕首 / Dagger", "qty": 4 },
+      { "id": "equipment_crowbar", "name": "撬棍 / Crowbar", "qty": 1 },
+      { "id": "equipment_pack", "name": "竊賊背包 / Burglar's Pack", "qty": 1 },
+      { "id": "equipment_pouch", "name": "小袋 / Pouch", "qty": 2 },
+      { "id": "equipment_clothes", "name": "旅行服 / Traveler's Clothes", "qty": 1 },
+      { "id": "equipment_arrows", "name": "箭 / Arrow", "qty": 20 },
+      { "id": "equipment_quiver", "name": "箭袋 / Quiver", "qty": 1 }
+    ],
+    "gp": 24, "backstory": "以前撬鎖，現在修鎖。最難修的往往是自己撬過的那幾把。You used to break locks. Now you mend them. Your own old handiwork gives you the most trouble."
+  }
+}

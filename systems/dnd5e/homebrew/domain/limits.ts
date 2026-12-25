@@ -1,5 +1,5 @@
 /**
- * Homebrew limits, a mirror of the database's (migration 174), which is the authority: real accounts
+ * Homebrew limits, a mirror of the database's, which is the authority: real accounts
  * only, the same for every tier. String length, depth and file size stay `PACK_LIMITS` (the v1
  * schema enforces them).
  */

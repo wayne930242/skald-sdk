@@ -1,0 +1,143 @@
+{
+  "cocPlay": {
+    "tabs": {
+      "skills": "技能",
+      "combat": "戰鬥",
+      "investigator": "調查員",
+      "backstory": "背景"
+    },
+    "vitals": {
+      "hp": "HP 耐久",
+      "san": "SAN 心智",
+      "mp": "MP 魔力",
+      "luck": "幸運",
+      "short": {
+        "hp": "HP",
+        "san": "SAN",
+        "mp": "MP",
+        "luck": "幸運"
+      },
+      "value": "{name} {current} / {max}",
+      "valueNoMax": "{name} {current}",
+      "markHint": "勾選角色目前的狀態。",
+      "flag": {
+        "indefinite": "不定性瘋狂"
+      },
+      "sanLoss": {
+        "day": "本日 SAN {loss, plural, =0 {0} other {−#}} / {threshold}"
+      },
+      "singleLoss": {
+        "coc7e": "暫時瘋狂門檻 {value}"
+      },
+      "overridden": "已覆寫",
+      "editVital": "編輯{name}",
+      "checkSan": "心智檢定",
+      "rollLuck": "擲{name}",
+      "justLost": "{name}（−{amount}）",
+      "openHp": "受到傷害或回復",
+      "dyingTile": "{name}（瀕死）",
+      "recordLoss": "補記損失",
+      "recordLossHint": "填入先前損失的心智點數。如果當時已經扣過，目前 SAN 就不用再扣。",
+      "mythosHistory": {
+        "coc7e": "已有過神話相關瘋狂（之後 +1 克蘇魯神話）"
+      },
+      "sanReset": {
+        "reset": {
+          "day": "新的一天"
+        }
+      }
+    },
+    "combatStats": {
+      "mov": "MOV {value}",
+      "damageBonus": "傷害加值 {value}",
+      "build": "體格 {value}",
+      "armor": "護甲 {value}"
+    },
+    "skills": {
+      "search": "搜尋技能（偵查、手槍…）",
+      "filter": {
+        "all": "全部",
+        "pinned": "常用",
+        "marked": "可成長",
+        "occupation": "本職"
+      },
+      "pinHint": "點 ☆ 加入常用",
+      "mark": "{name}可成長",
+      "fractions": "困難 {half}、極難 {fifth}",
+      "occupation": "本職技能",
+      "unnamedSlot": "{name}（未命名）",
+      "missingSpecialty": "{name}（未填專長）",
+      "numberedShortcut": "{number} · {name}",
+      "editHint": "點技能修改點數與專長名稱；點公事包標記本職技能",
+      "occupationMark": "把{name}標為本職技能",
+      "occupationUnmark": "取消{name}的本職技能標記",
+      "occupationAlways": "信用評級一律算本職技能"
+    },
+    "attributes": {
+      "title": "屬性",
+      "hint": "點一下擲骰",
+      "roll": "擲{name}：{value}",
+      "label": "{name} {abbr}",
+      "edit": "編輯{name}：{value}",
+      "editHint": "點一下修改"
+    },
+    "investigator": {
+      "age": "{age} 歲",
+      "birthplace": "出生 {place}",
+      "residence": "居住 {place}",
+      "player": "玩家 {name}",
+      "derived": "衍生數值",
+      "startSan": "起始 SAN",
+      "credit": "信用與資產",
+      "gear": "裝備"
+    },
+    "backstory": {
+      "edit": "編輯{name}",
+      "save": "儲存",
+      "cancel": "取消",
+      "locked": "鎖定",
+      "unfilled": "未填：{names}",
+      "fill": "填寫",
+      "pick": "要填寫哪一項？"
+    },
+    "edit": {
+      "banner": "編輯模式：可修改屬性、職業、技能點等基礎資料。",
+      "setup": "這張角色卡還在建立中：填好基礎資料後，按「完成建立」開始遊玩。",
+      "finish": "完成建立"
+    },
+    "loading": "載入中…",
+    "separator": {
+      "list": "、",
+      "dot": "、"
+    },
+    "dock": {
+      "pushOrLuck": "可強推或花幸運"
+    },
+    "sanCheck": {
+      "title": "心智檢定",
+      "current": "SAN {value}",
+      "lossLabel": "損失（成功／失敗）",
+      "success": "成功時損失",
+      "failure": "失敗時損失",
+      "invalid": "寫成 0/1D6 這樣的骰式",
+      "mythos": "來源與克蘇魯神話有關",
+      "mythosHint": {
+        "coc7e": "若陷入暫時或不定性瘋狂，克蘇魯神話 +{award}"
+      },
+      "rules": "心智檢定不能強推，也不加獎懲骰；大失敗損失最大值",
+      "roll": "擲骰（目標 ≤{target}）",
+      "label": "心智檢定（損失 {pair}）",
+      "labelMythos": "心智檢定（神話來源，損失 {pair}）",
+      "labelNoLoss": "心智檢定",
+      "labelNoLossMythos": "心智檢定（神話來源）",
+      "deferHint": "守秘人還沒公布損失時，兩欄都留白。擲完後可在結果上回填。"
+    },
+    "actions": {
+      "label": "規則動作",
+      "damage": "受到傷害",
+      "improvement": "成長結算（{count}）",
+      "development": "成長",
+      "developmentMarked": "成長（{count} 個勾選）"
+    }
+  }
+}

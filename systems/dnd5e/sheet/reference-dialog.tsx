@@ -1,6 +1,7 @@
 "use client";
 
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { InlinePending } from "@skald/sheet-sdk/components/ui/inline-pending";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, BookOpen, Search, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { packLabel } from "./pack-label";
@@ -20,9 +21,10 @@ import { ReferenceView, type MonsterPreset } from "./reference-view";
 import type { ReferenceContextValue } from "./use-reference-context";
 
 import { useLiftedViewState, type BookViewState, type MonsterViewState } from "../reference/view-state";
+import { retryableLazy } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
 
-const MonsterBrowser = lazy(() => import("./monster-browser").then((module) => ({ default: module.MonsterBrowser })));
-const BookReader = lazy(() => import("../reference/book-reader").then((module) => ({ default: module.BookReader })));
+const MonsterBrowser = retryableLazy(() => import("./monster-browser").then((module) => ({ default: module.MonsterBrowser })));
+const BookReader = retryableLazy(() => import("../reference/book-reader").then((module) => ({ default: module.BookReader })));
 
 /** A row of the character that names something: its list, name, ref and saved text. */
 export interface CharacterReferenceRow {
@@ -179,7 +181,7 @@ function ReferenceDialogBody({
 
   return (
     <Dialog open={request !== null} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="max-w-2xl" data-dnd-reference-dialog>
+      <DialogContent size="reading" className="[&_p]:max-w-[75ch]" data-dnd-reference-dialog>
         <DialogHeader>
           <div className="flex items-center gap-2 pr-6">
             {(stack.length > 1 || (request?.mode === "browser" && route)) && (
@@ -221,12 +223,12 @@ function ReferenceDialogBody({
           {/* p-1: the viewport clips at its edges, so focus rings need room inside it (B-011). */}
           <div className="p-1" data-reference-scroll-content>
             {route?.type === "monsters" && (
-              <Suspense fallback={<p className="text-sm text-muted-foreground">{t("loading")}</p>}>
+              <Suspense fallback={<InlinePending showLabel className="text-sm text-muted-foreground" label={t("loading")} />}>
                 <MonsterBrowser context={context} preset={route.preset} onOpenRef={open} viewState={monsterView} />
               </Suspense>
             )}
             {route?.type === "books" && (
-              <Suspense fallback={<p className="text-sm text-muted-foreground">{t("loading")}</p>}>
+              <Suspense fallback={<InlinePending showLabel className="text-sm text-muted-foreground" label={t("loading")} />}>
                 <BookReader
                   context={context}
                   onOpenRef={open}
@@ -236,7 +238,7 @@ function ReferenceDialogBody({
                 />
               </Suspense>
             )}
-            {parsed && loading && <p className="text-sm text-muted-foreground">{t("loading")}</p>}
+            {parsed && loading && <InlinePending showLabel className="text-sm text-muted-foreground" label={t("loading")} />}
             {parsed && !loading && resolved && (
               <ReferenceView
                 key={resolved.ref}

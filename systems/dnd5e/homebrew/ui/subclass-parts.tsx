@@ -1,3 +1,5 @@
+import { FieldSelect, FieldSelectItem, FieldSelectTrigger } from "@skald/sheet-sdk/components/ui/field-select";
+import { SelectValue, SelectContent } from "@skald/sheet-sdk/components/ui/select";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@skald/sheet-sdk/components/ui/button";
@@ -54,17 +56,21 @@ export function FeatureSections({ form, set, parent }: Omit<Parts, "catalog">) {
             <div className="flex flex-wrap items-center gap-2">
               <label className="text-sm">
                 {t("featureLevel")}{" "}
-                <select
-                  className="rounded border bg-background p-1"
+                <FieldSelect
                   value={f.level}
-                  onChange={(e) => update(i, { level: Number(e.target.value), draftId: undefined })}
+                  onValueChange={(selectedValue) => update(i, { level: Number(selectedValue), draftId: undefined })}
                 >
-                  {levels.map((l) => (
-                    <option key={l} value={l}>
-                      {l}
-                    </option>
-                  ))}
-                </select>
+                  <FieldSelectTrigger className="rounded border bg-background p-1">
+                    <SelectValue />
+                  </FieldSelectTrigger>
+                  <SelectContent>
+                    {levels.map((l) => (
+                      <FieldSelectItem key={l} value={l}>
+                        {l}
+                      </FieldSelectItem>
+                    ))}
+                  </SelectContent>
+                </FieldSelect>
               </label>
               <Button
                 type="button"
@@ -271,23 +277,36 @@ export function ThirdCaster({ form, set, parent, catalog }: Parts) {
           <div className="grid gap-2 sm:grid-cols-2">
             <label className="text-sm">
               {t("ability")}{" "}
-              <select className="rounded border bg-background p-1" value={sc.ability} onChange={(e) => edit({ ability: e.target.value as Casting["ability"] })}>
-                {(["int", "wis", "cha"] as const).map((a) => (
-                  <option key={a} value={a}>
-                    {catalog.abilityNames[a][zh ? "zh" : "en"]}
-                  </option>
-                ))}
-              </select>
+              <FieldSelect
+                value={sc.ability}
+                onValueChange={(selectedValue) => edit({ ability: selectedValue as Casting["ability"] })}
+              >
+                <FieldSelectTrigger className="rounded border bg-background p-1">
+                  <SelectValue />
+                </FieldSelectTrigger>
+                <SelectContent>
+                  {(["int", "wis", "cha"] as const).map((a) => (
+                    <FieldSelectItem key={a} value={a}>
+                      {catalog.abilityNames[a][zh ? "zh" : "en"]}
+                    </FieldSelectItem>
+                  ))}
+                </SelectContent>
+              </FieldSelect>
             </label>
             <label className="text-sm">
               {t("list")}{" "}
-              <select className="rounded border bg-background p-1" value={sc.list} onChange={(e) => edit({ list: e.target.value })}>
-                {lists.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name[zh ? "zh" : "en"]}
-                  </option>
-                ))}
-              </select>
+              <FieldSelect value={sc.list} onValueChange={(selectedValue) => edit({ list: selectedValue })}>
+                <FieldSelectTrigger className="rounded border bg-background p-1">
+                  <SelectValue />
+                </FieldSelectTrigger>
+                <SelectContent>
+                  {lists.map((p) => (
+                    <FieldSelectItem key={p.id} value={p.id}>
+                      {p.name[zh ? "zh" : "en"]}
+                    </FieldSelectItem>
+                  ))}
+                </SelectContent>
+              </FieldSelect>
             </label>
             <TextBox long label={t("castingTextZh")} value={sc.textZh} change={(textZh) => edit({ textZh })} />
             <TextBox long label={t("castingTextEn")} value={sc.textEn} change={(textEn) => edit({ textEn })} />

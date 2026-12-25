@@ -1,4 +1,10 @@
 "use client";
+import { Checkbox } from "@skald/sheet-sdk/components/ui/checkbox";
+import { ChoiceCard } from "@skald/sheet-sdk/components/ui/choice-card";
+import { Textarea } from "@skald/sheet-sdk/components/ui/textarea";
+import { copyListSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
+import { FieldSelect, FieldSelectItem, FieldSelectTrigger } from "@skald/sheet-sdk/components/ui/field-select";
+import { SelectValue, SelectContent } from "@skald/sheet-sdk/components/ui/select";
 import { Suspense, use, useState } from "react";
 import { createTranslator, useLocale } from "next-intl";
 import { Button } from "@skald/sheet-sdk/components/ui/button";
@@ -11,28 +17,16 @@ import { sheetRuleTargets } from "../../reference/rule-ids";
 import { useFatePlay } from "../play/play-context";
 import { useSkillName } from "../play/use-skill-name";
 import { markUsed, saveStunt, stuntProse } from "./commands";
-const labels = (locale: string) =>
-  locale === "zh-TW"
-    ? import("@skald/system-fate/data/fate-condensed/messages/v2-stunts/zh-TW.json")
-    : import("@skald/system-fate/data/fate-condensed/messages/v2-stunts/en.json");
-const library = (locale: string) =>
-  locale === "zh-TW"
-    ? import("@skald/system-fate/data/fate-condensed/stunts/zh-TW.json")
-    : import("@skald/system-fate/data/fate-condensed/stunts/en.json");
-function cached<T>(loader: (locale: string) => Promise<T>) {
-  const cache = new Map<string, Promise<T>>();
-  return (locale: string) => {
-    let p = cache.get(locale);
-    if (!p) {
-      p = loader(locale);
-      cache.set(locale, p);
-      p.catch(() => cache.delete(locale));
-    }
-    return p;
-  };
-}
-const getLabels = cached(labels),
-  getLibrary = cached(library);
+import { retryableLocaleLoad } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
+import { PlayLoadBoundary } from "@skald/sheet-sdk/modules/systems/ui/play-load-boundary";
+const getLabels = retryableLocaleLoad((locale) =>
+    locale === "zh-TW"
+      ? import("@skald/system-fate/data/fate-condensed/messages/v2-stunts/zh-TW.json")
+      : import("@skald/system-fate/data/fate-condensed/messages/v2-stunts/en.json")),
+  getLibrary = retryableLocaleLoad((locale) =>
+    locale === "zh-TW"
+      ? import("@skald/system-fate/data/fate-condensed/stunts/zh-TW.json")
+      : import("@skald/system-fate/data/fate-condensed/stunts/en.json"));
 function useLabels() {
   const locale = useLocale();
   return createTranslator({ locale, messages: use(getLabels(locale)).default });
@@ -44,9 +38,7 @@ function Library({ copy }: { copy: (row: Partial<FateStuntRow>) => void }) {
   return (
     <div className="space-y-2">
       {lib.entries.map((e) => (
-        <button
-          type="button"
-          className="block rounded-lg border p-3 text-start hover:bg-muted"
+        <ChoiceCard
           key={e.id}
           onClick={() =>
             copy({
@@ -63,7 +55,7 @@ function Library({ copy }: { copy: (row: Partial<FateStuntRow>) => void }) {
           }
         >
           {e.text}
-        </button>
+        </ChoiceCard>
       ))}
       <details>
         <summary>{t("sources")}</summary>
@@ -90,7 +82,7 @@ function Body() {
     setLibrary(false);
     setDraft({
       ...row,
-      customText: stuntProse(row) || (typeof row.templateText === "string" ? row.templateText : ""),
+      customText: stuntProse(row, locale) || (typeof row.templateText === "string" ? row.templateText : ""),
     });
   };
   const permitted = !!draft && editable && (structural || rows.some((row) => row.id === draft.id));
@@ -106,7 +98,7 @@ function Body() {
         <article key={row.id} className="space-y-1 rounded-lg border p-3">
           <strong>{row.title}</strong>
           {row.sourceLocale === "en" && locale === "zh-TW" && <small>{t("english")}</small>}
-          <p className="whitespace-pre-wrap">{stuntProse(row) || t("draft")}</p>
+          <p className="whitespace-pre-wrap">{stuntProse(row, locale) || t("draft")}</p>
           <small>
             {[
               row.skillId && nameOf(row.skillId),
@@ -117,7 +109,7 @@ function Body() {
                   row.action),
             ]
               .filter(Boolean)
-              .join(" · ")}
+              .join(copyListSeparator(locale))}
           </small>
           {row.sourceRef === sheetRuleTargets.writingStunts && (
             <Button variant="link" className="min-h-11 @3xl:min-h-9" onClick={() => openRules(sheetRuleTargets.writingStunts)}>
@@ -174,8 +166,7 @@ function Body() {
               </label>
               <label>
                 {t("text")}
-                <textarea
-                  className="block w-full rounded border p-2"
+                <Textarea
                   value={draft.customText ?? ""}
                   onChange={(e) => setDraft({ ...draft, customText: e.target.value })}
                 />
@@ -184,37 +175,46 @@ function Body() {
                 <>
                   <label>
                     {t("skill")}
-                    <select
+                    <FieldSelect
                       value={draft.skillId ?? ""}
-                      onChange={(e) => setDraft({ ...draft, skillId: e.target.value })}
+                      onValueChange={(selectedValue) => setDraft({ ...draft, skillId: selectedValue })}
                     >
-                      <option value="">{t("none")}</option>
-                      {skills.map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {skillName(s)}
-                        </option>
-                      ))}
-                    </select>
+                      <FieldSelectTrigger>
+                        <SelectValue />
+                      </FieldSelectTrigger>
+                      <SelectContent>
+                        <FieldSelectItem value="">{t("none")}</FieldSelectItem>
+                        {skills.map((s) => (
+                          <FieldSelectItem key={s.id} value={s.id}>
+                            {skillName(s)}
+                          </FieldSelectItem>
+                        ))}
+                      </SelectContent>
+                    </FieldSelect>
                   </label>
                   <label>
                     {t("action")}
-                    <select
+                    <FieldSelect
                       value={draft.action ?? ""}
-                      onChange={(e) => setDraft({ ...draft, action: e.target.value })}
+                      onValueChange={(selectedValue) => setDraft({ ...draft, action: selectedValue })}
                     >
-                      <option value="">{t("none")}</option>
-                      {(["overcome", "createAdvantage", "attack", "defend"] as const).map((a) => (
-                        <option key={a} value={a}>
-                          {t(a)}
-                        </option>
-                      ))}
-                    </select>
+                      <FieldSelectTrigger>
+                        <SelectValue />
+                      </FieldSelectTrigger>
+                      <SelectContent>
+                        <FieldSelectItem value="">{t("none")}</FieldSelectItem>
+                        {(["overcome", "createAdvantage", "attack", "defend"] as const).map((a) => (
+                          <FieldSelectItem key={a} value={a}>
+                            {t(a)}
+                          </FieldSelectItem>
+                        ))}
+                      </SelectContent>
+                    </FieldSelect>
                   </label>
-                  <label>
-                    <input
-                      type="checkbox"
+                  <label className="flex items-center gap-2">
+                    <Checkbox
                       checked={!!draft.oncePerSession}
-                      onChange={(e) => setDraft({ ...draft, oncePerSession: e.target.checked })}
+                      onCheckedChange={(checked) => setDraft({ ...draft, oncePerSession: checked === true })}
                     />
                     {t("once")}
                   </label>
@@ -222,31 +222,33 @@ function Body() {
                     {t("library")}
                   </Button>
                   {showLibrary && (
-                    <Suspense>
+                    <PlayLoadBoundary marker="fate">
                       <Library
                         copy={(patch) => {
                           setDraft({ ...draft, ...patch });
                           setLibrary(false);
                         }}
                       />
-                    </Suspense>
+                    </PlayLoadBoundary>
                   )}
                 </>
               )}
-              <Button
-                disabled={!permitted || saveStunt(data, draft, editable) === data}
-                onClick={() => {
-                  // `saveStunt` re-checks the purchase on the card it is given (the runtime's
-                  // working copy), so it needs no identity check against this render.
-                  if (permitted) update((c) => saveStunt(c, draft, editable));
-                  setDraft(null);
-                }}
-              >
-                {t("save")}
-              </Button>
-              <Button variant="ghost" onClick={() => setDraft(null)}>
-                {t("cancel")}
-              </Button>
+              <div data-mini-clear="" className="grid gap-4">
+                <Button
+                  disabled={!permitted || saveStunt(data, draft, editable) === data}
+                  onClick={() => {
+                    // `saveStunt` re-checks the purchase on the card it is given (the runtime's
+                    // working copy), so it needs no identity check against this render.
+                    if (permitted) update((c) => saveStunt(c, draft, editable));
+                    setDraft(null);
+                  }}
+                >
+                  {t("save")}
+                </Button>
+                <Button variant="ghost" onClick={() => setDraft(null)}>
+                  {t("cancel")}
+                </Button>
+              </div>
             </>
           )}
         </DialogContent>

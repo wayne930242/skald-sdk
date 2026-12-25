@@ -1,6 +1,6 @@
 "use client";
 
-import { lazy, Suspense, useCallback, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import type { LoadedSystem } from "@skald/types/system";
 import type { EditorHandlers } from "@skald/sheet-sdk/modules/sheet-schema";
@@ -16,14 +16,33 @@ import type { LevelUpRequest } from "./play/play-context";
 import { useDevicePacks } from "./use-device-packs";
 import { useTablePackScope } from "./pack-scope";
 import { useReferenceContext } from "./use-reference-context";
-import { DndPlayView } from "./play/play-view";
+import { DndPlayView, type DndPlayViewProps } from "./play/play-view";
+import { useSchemaData } from "@skald/sheet-sdk/modules/character/ui/renderer/schema-context";
+import { hasDndCreature } from "../creature/data-key";
 import { PLAY_VIEW_FIELDS } from "./play/play-model";
 import { loadPlayMessages } from "./play/play-messages";
+import { retryableLazy } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
+import { PlayLoadBoundary } from "@skald/sheet-sdk/modules/systems/ui/play-load-boundary";
 
 // The dialogs load when first opened: the sheet's own chunk stays small (D&D sheet ≤ CoC + 60 KB).
-const CompendiumDialog = lazy(() => import("./compendium-dialog").then((module) => ({ default: module.CompendiumDialog })));
-const ReferenceDialog = lazy(() => import("./reference-dialog").then((module) => ({ default: module.ReferenceDialog })));
-const LevelUpDialog = lazy(() => import("./level-up/level-up-dialog").then((module) => ({ default: module.LevelUpDialog })));
+const CompendiumDialog = retryableLazy(() => import("./compendium-dialog").then((module) => ({ default: module.CompendiumDialog })));
+const ReferenceDialog = retryableLazy(() => import("./reference-dialog").then((module) => ({ default: module.ReferenceDialog })));
+const LevelUpDialog = retryableLazy(() => import("./level-up/level-up-dialog").then((module) => ({ default: module.LevelUpDialog })));
+// A bestiary NPC's creature card loads only on such a sheet.
+const DndCreatureView = retryableLazy(() => import("../creature/ui/creature-view").then((module) => ({ default: module.DndCreatureView })));
+
+/** The play view, or the creature card when the sheet is a bestiary NPC (`data.dndCreature`). */
+function DndPlayOrCreature({ onOpenRef, ...props }: DndPlayViewProps & { onOpenRef: (ref: string) => void }) {
+  const data = useSchemaData() as Record<string, unknown>;
+  if (hasDndCreature(data)) {
+    return (
+      <Suspense fallback={null}>
+        <DndCreatureView resolveRef={props.reference.resolveRef} onOpenRef={onOpenRef} />
+      </Suspense>
+    );
+  }
+  return <DndPlayView {...props} />;
+}
 
 /** Lists whose rows name a reference (`name`, `ref`, `origin`, `text`), in sheet order. */
 export const REFERENCE_LISTS = [
@@ -129,6 +148,7 @@ export function useDnd5eSheetAdapter({ system, initialData, inTable = false }: S
     (ref: string) => setReference({ mode: "ref", ref, ...(compendiumLevel ? { level: compendiumLevel } : {}) }),
     [compendiumLevel],
   );
+  const openRef = useCallback((ref: string) => setReference({ mode: "ref", ref }), []);
   const openRowReference = useCallback(
     (row: Record<string, unknown>, character?: Record<string, unknown>) =>
       setReference({ mode: "row", row: toReferenceRow("", row), ...levelOf(character) }),
@@ -162,30 +182,39 @@ export function useDnd5eSheetAdapter({ system, initialData, inTable = false }: S
     handlers,
     defaultData: initialData || system.defaultData,
     playView: playable ? (
-      <DndPlayView system={system} reference={context} openReference={openRowReference} openCompendium={openPlayCompendium} openLevelUp={openLevelUp} />
+      <DndPlayOrCreature system={system} reference={context} openReference={openRowReference} openCompendium={openPlayCompendium} openLevelUp={openLevelUp}
+        onOpenRef={openRef} />
     ) : undefined,
     // One layout for play and edit (plan-uat2 §3.1): edit mode unlocks the structural fields in it.
     ...(playable ? { playViewModes: "both" as const } : {}),
     dialogs: (
       <Suspense fallback={null}>
         {compendium !== null && (
-          <CompendiumDialog
-            open={reference === null}
-            system={system}
-            context={context}
-            onClose={closeCompendium}
-            onUpdate={compendium.update ?? null}
-            onPreview={preview}
-            characterLevel={compendium.level}
-            start={compendium.start}
-            onTabChange={rememberTab}
-            inTable={inTable}
-          />
+          <PlayLoadBoundary marker="dnd" onClose={closeCompendium}>
+            <CompendiumDialog
+              open={reference === null}
+              system={system}
+              context={context}
+              onClose={closeCompendium}
+              onUpdate={compendium.update ?? null}
+              onPreview={preview}
+              characterLevel={compendium.level}
+              start={compendium.start}
+              onTabChange={rememberTab}
+              inTable={inTable}
+            />
+          </PlayLoadBoundary>
         )}
         {levelUp !== null && compendium === null && reference === null && (
-          <LevelUpDialog request={levelUp} system={system} context={context} packs={packs} inTable={inTable} onClose={closeLevelUp} />
+          <PlayLoadBoundary marker="dnd" onClose={closeLevelUp}>
+            <LevelUpDialog request={levelUp} system={system} context={context} packs={packs} inTable={inTable} onClose={closeLevelUp} />
+          </PlayLoadBoundary>
         )}
-        {reference !== null && <ReferenceDialog request={reference} context={context} onClose={closeReference} />}
+        {reference !== null && (
+          <PlayLoadBoundary marker="dnd" onClose={closeReference}>
+            <ReferenceDialog request={reference} context={context} onClose={closeReference} />
+          </PlayLoadBoundary>
+        )}
       </Suspense>
     ),
   };

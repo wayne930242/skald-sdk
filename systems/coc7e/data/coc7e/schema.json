@@ -1,0 +1,798 @@
+{
+  "$schema": "../schemas/schema.schema.json",
+  "id": "coc7e-investigator",
+  "name": "CoC 7e 調查員",
+  "version": "1.0.0",
+  "description": "Call of Cthulhu 7e character sheet fields",
+  "author": "Skald",
+  "system": "coc7e",
+  "era": "1920s",
+  "language": "zh-TW",
+  "tags": [
+    "coc",
+    "7e"
+  ],
+  "fields": {
+    "name": {
+      "id": "name",
+      "type": "text",
+      "label": "{{i18n:field.name}}",
+      "required": true
+    },
+    "player": {
+      "id": "player",
+      "type": "text",
+      "label": "{{i18n:field.player}}"
+    },
+    "occupation": {
+      "id": "occupation",
+      "type": "select",
+      "label": "{{i18n:field.occupation}}",
+      "optionModule": "coc7e-occupations",
+      "readonly": true,
+      "allowCustom": true
+    },
+    "customOccupationName": {
+      "id": "customOccupationName",
+      "type": "text",
+      "label": "{{i18n:field.occupation}}"
+    },
+    "age": {
+      "id": "age",
+      "type": "number",
+      "label": "{{i18n:field.age}}",
+      "min": 1,
+      "max": 120
+    },
+    "pronouns": {
+      "id": "pronouns",
+      "type": "text",
+      "label": "{{i18n:field.pronouns}}"
+    },
+    "birthplace": {
+      "id": "birthplace",
+      "type": "text",
+      "label": "{{i18n:field.birthplace}}"
+    },
+    "residence": {
+      "id": "residence",
+      "type": "text",
+      "label": "{{i18n:field.residence}}"
+    },
+    "portrait": {
+      "id": "portrait",
+      "type": "image",
+      "label": "{{i18n:field.portrait}}",
+      "aspectRatio": "2:3",
+      "allowUpload": true
+    },
+    "str": {
+      "id": "str",
+      "type": "attribute",
+      "label": "STR",
+      "showHalf": true,
+      "showFifth": true,
+      "min": 0,
+      "max": 999
+    },
+    "con": {
+      "id": "con",
+      "type": "attribute",
+      "label": "CON",
+      "showHalf": true,
+      "showFifth": true,
+      "min": 0,
+      "max": 999
+    },
+    "siz": {
+      "id": "siz",
+      "type": "attribute",
+      "label": "SIZ",
+      "showHalf": true,
+      "showFifth": true,
+      "min": 0,
+      "max": 999
+    },
+    "dex": {
+      "id": "dex",
+      "type": "attribute",
+      "label": "DEX",
+      "showHalf": true,
+      "showFifth": true,
+      "min": 0,
+      "max": 999
+    },
+    "app": {
+      "id": "app",
+      "type": "attribute",
+      "label": "APP",
+      "showHalf": true,
+      "showFifth": true,
+      "min": 0,
+      "max": 999
+    },
+    "int": {
+      "id": "int",
+      "type": "attribute",
+      "label": "INT",
+      "showHalf": true,
+      "showFifth": true,
+      "min": 0,
+      "max": 999
+    },
+    "pow": {
+      "id": "pow",
+      "type": "attribute",
+      "label": "POW",
+      "showHalf": true,
+      "showFifth": true,
+      "min": 0,
+      "max": 999
+    },
+    "edu": {
+      "id": "edu",
+      "type": "attribute",
+      "label": "EDU",
+      "showHalf": true,
+      "showFifth": true,
+      "min": 0,
+      "max": 999
+    },
+    "luck": {
+      "id": "luck",
+      "type": "attribute",
+      "label": "LUCK",
+      "showHalf": true,
+      "showFifth": true,
+      "min": 0,
+      "max": 999
+    },
+    "hp": {
+      "id": "hp",
+      "type": "coc-tracked-resource",
+      "label": "HP",
+      "currentValue": "hp.current",
+      "maxValue": "=FLOOR(([con] + [siz]) / 10)",
+      "follow": "max",
+      "showTrackBoxes": true,
+      "statusMarkers": [
+        {
+          "id": "majorWound",
+          "label": "{{i18n:field.majorWound}}"
+        },
+        {
+          "id": "unconscious",
+          "label": "{{i18n:field.unconscious}}"
+        },
+        {
+          "id": "dying",
+          "label": "{{i18n:field.dying}}"
+        }
+      ]
+    },
+    "mp": {
+      "id": "mp",
+      "type": "coc-tracked-resource",
+      "label": "MP",
+      "currentValue": "mp.current",
+      "maxValue": "=FLOOR([pow] / 5)",
+      "follow": "max",
+      "showTrackBoxes": true
+    },
+    "san": {
+      "id": "san",
+      "type": "coc-tracked-resource",
+      "label": "SAN",
+      "currentValue": "san.current",
+      "maxValue": "=MAX(0, 99 - [cthulhuMythos])",
+      "startValue": "=[pow]",
+      "follow": "start",
+      "showTrackBoxes": true,
+      "statusMarkers": [
+        {
+          "id": "tempInsane",
+          "label": "{{i18n:field.tempInsane}}"
+        },
+        {
+          "id": "permInsane",
+          "label": "{{i18n:field.permInsane}}"
+        }
+      ]
+    },
+    "luck_track": {
+      "id": "luck_track",
+      "type": "coc-tracked-resource",
+      "label": "{{i18n:field.luck}}",
+      "currentValue": "luck.current",
+      "maxValue": 99,
+      "startValue": "=[luck]",
+      "showTrackBoxes": true
+    },
+    "mov": {
+      "id": "mov",
+      "type": "number",
+      "label": "{{i18n:field.mov}}",
+      "labelPosition": "top",
+      "min": 0
+    },
+    "damageBonus": {
+      "id": "damageBonus",
+      "type": "text",
+      "label": "{{i18n:field.damageBonus}}",
+      "labelPosition": "top"
+    },
+    "build": {
+      "id": "build",
+      "type": "number",
+      "label": "{{i18n:field.build}}",
+      "labelPosition": "top",
+      "min": -2
+    },
+    "armor": {
+      "id": "armor",
+      "type": "coc-armor",
+      "label": "{{i18n:field.armor}}"
+    },
+    "skills": {
+      "id": "skills",
+      "type": "coc-skill-list",
+      "label": "{{i18n:field.skills}}",
+      "allowAdd": true,
+      "allowRemove": true,
+      "defaultBaseValue": 1,
+      "categories": [
+        {
+          "id": "interpersonal",
+          "label": "{{i18n:sheet.skillCategory.interpersonal}}"
+        },
+        {
+          "id": "investigation",
+          "label": "{{i18n:sheet.skillCategory.investigation}}"
+        },
+        {
+          "id": "subterfuge",
+          "label": "{{i18n:sheet.skillCategory.subterfuge}}"
+        },
+        {
+          "id": "combat",
+          "label": "{{i18n:sheet.skillCategory.combat}}"
+        },
+        {
+          "id": "knowledge",
+          "label": "{{i18n:sheet.skillCategory.knowledge}}"
+        },
+        {
+          "id": "technical",
+          "label": "{{i18n:sheet.skillCategory.technical}}"
+        },
+        {
+          "id": "physical",
+          "label": "{{i18n:sheet.skillCategory.physical}}"
+        },
+        {
+          "id": "language",
+          "label": "{{i18n:sheet.skillCategory.language}}"
+        },
+        {
+          "id": "art",
+          "label": "{{i18n:sheet.skillCategory.art}}"
+        },
+        {
+          "id": "other",
+          "label": "{{i18n:sheet.skillCategory.other}}"
+        },
+        {
+          "id": "custom",
+          "label": "{{i18n:sheet.skillCategory.custom}}"
+        }
+      ],
+      "defaultSkills": [
+        "fast_talk",
+        "persuade",
+        "appraise",
+        "library_use",
+        "listen",
+        "psychology",
+        "spot_hidden",
+        "track",
+        "disguise",
+        "locksmith",
+        "sleight_of_hand",
+        "stealth",
+        "dodge",
+        "fighting:brawl",
+        "firearms:handgun",
+        "firearms:rifle",
+        "throw",
+        "accounting",
+        "anthropology",
+        "archaeology",
+        "cthulhu_mythos",
+        "history",
+        "law",
+        "medicine",
+        "natural_world",
+        "occult",
+        "drive_auto",
+        "electrical_repair",
+        "first_aid",
+        "mechanical_repair",
+        "operate_heavy_machinery",
+        "psychoanalysis",
+        "climb",
+        "jump",
+        "navigate",
+        "ride",
+        "swim",
+        "language_own",
+        "credit_rating",
+        "science[1]",
+        "art_craft[1]",
+        "language[1]"
+      ]
+    },
+    "weapons": {
+      "id": "weapons",
+      "type": "coc-weapon-list",
+      "label": "{{i18n:field.weapons}}",
+      "maxItems": 6
+    },
+    "gear": {
+      "id": "gear",
+      "type": "text",
+      "label": "{{i18n:field.gear}}",
+      "multiline": true,
+      "rows": 4,
+      "variant": "plain"
+    },
+    "cash": {
+      "id": "cash",
+      "type": "number",
+      "label": "{{i18n:field.cash}}",
+      "min": 0
+    },
+    "assets": {
+      "id": "assets",
+      "type": "number",
+      "label": "{{i18n:field.assets}}",
+      "min": 0
+    },
+    "backstory_description": {
+      "id": "backstory_description",
+      "type": "list",
+      "label": "{{i18n:sheet.backstory.description}}",
+      "maxItems": 10,
+      "idPrefix": "backstory",
+      "emptyMessage": "sheetUi.noItems",
+      "rowTemplate": {
+        "children": [
+          {
+            "id": "isKeyConnection",
+            "type": "toggle",
+            "icon": "Star",
+            "onLabel": "sheetUi.unmarkKeyConnection",
+            "offLabel": "sheetUi.markKeyConnection",
+            "defaultValue": false,
+            "layout": {
+              "width": "auto"
+            }
+          },
+          {
+            "id": "text",
+            "type": "text",
+            "multiline": true,
+            "rows": 1,
+            "placeholder": "sheetUi.backstoryPlaceholder",
+            "defaultValue": ""
+          }
+        ],
+        "layout": {
+          "type": "stack",
+          "direction": "row",
+          "wrap": true,
+          "gap": "xs"
+        }
+      }
+    },
+    "backstory_ideology": {
+      "id": "backstory_ideology",
+      "type": "list",
+      "label": "{{i18n:sheet.backstory.ideology}}",
+      "maxItems": 10,
+      "idPrefix": "backstory",
+      "emptyMessage": "sheetUi.noItems",
+      "rowTemplate": {
+        "children": [
+          {
+            "id": "isKeyConnection",
+            "type": "toggle",
+            "icon": "Star",
+            "onLabel": "sheetUi.unmarkKeyConnection",
+            "offLabel": "sheetUi.markKeyConnection",
+            "defaultValue": false,
+            "layout": {
+              "width": "auto"
+            }
+          },
+          {
+            "id": "text",
+            "type": "text",
+            "multiline": true,
+            "rows": 1,
+            "placeholder": "sheetUi.backstoryPlaceholder",
+            "defaultValue": ""
+          }
+        ],
+        "layout": {
+          "type": "stack",
+          "direction": "row",
+          "wrap": true,
+          "gap": "xs"
+        }
+      }
+    },
+    "backstory_significantPeople": {
+      "id": "backstory_significantPeople",
+      "type": "list",
+      "label": "{{i18n:sheet.backstory.significantPeople}}",
+      "maxItems": 10,
+      "idPrefix": "backstory",
+      "emptyMessage": "sheetUi.noItems",
+      "rowTemplate": {
+        "children": [
+          {
+            "id": "isKeyConnection",
+            "type": "toggle",
+            "icon": "Star",
+            "onLabel": "sheetUi.unmarkKeyConnection",
+            "offLabel": "sheetUi.markKeyConnection",
+            "defaultValue": false,
+            "layout": {
+              "width": "auto"
+            }
+          },
+          {
+            "id": "text",
+            "type": "text",
+            "multiline": true,
+            "rows": 1,
+            "placeholder": "sheetUi.backstoryPlaceholder",
+            "defaultValue": ""
+          }
+        ],
+        "layout": {
+          "type": "stack",
+          "direction": "row",
+          "wrap": true,
+          "gap": "xs"
+        }
+      }
+    },
+    "backstory_meaningfulLocations": {
+      "id": "backstory_meaningfulLocations",
+      "type": "list",
+      "label": "{{i18n:sheet.backstory.meaningfulLocations}}",
+      "maxItems": 10,
+      "idPrefix": "backstory",
+      "emptyMessage": "sheetUi.noItems",
+      "rowTemplate": {
+        "children": [
+          {
+            "id": "isKeyConnection",
+            "type": "toggle",
+            "icon": "Star",
+            "onLabel": "sheetUi.unmarkKeyConnection",
+            "offLabel": "sheetUi.markKeyConnection",
+            "defaultValue": false,
+            "layout": {
+              "width": "auto"
+            }
+          },
+          {
+            "id": "text",
+            "type": "text",
+            "multiline": true,
+            "rows": 1,
+            "placeholder": "sheetUi.backstoryPlaceholder",
+            "defaultValue": ""
+          }
+        ],
+        "layout": {
+          "type": "stack",
+          "direction": "row",
+          "wrap": true,
+          "gap": "xs"
+        }
+      }
+    },
+    "backstory_treasuredPossessions": {
+      "id": "backstory_treasuredPossessions",
+      "type": "list",
+      "label": "{{i18n:sheet.backstory.treasuredPossessions}}",
+      "maxItems": 10,
+      "idPrefix": "backstory",
+      "emptyMessage": "sheetUi.noItems",
+      "rowTemplate": {
+        "children": [
+          {
+            "id": "isKeyConnection",
+            "type": "toggle",
+            "icon": "Star",
+            "onLabel": "sheetUi.unmarkKeyConnection",
+            "offLabel": "sheetUi.markKeyConnection",
+            "defaultValue": false,
+            "layout": {
+              "width": "auto"
+            }
+          },
+          {
+            "id": "text",
+            "type": "text",
+            "multiline": true,
+            "rows": 1,
+            "placeholder": "sheetUi.backstoryPlaceholder",
+            "defaultValue": ""
+          }
+        ],
+        "layout": {
+          "type": "stack",
+          "direction": "row",
+          "wrap": true,
+          "gap": "xs"
+        }
+      }
+    },
+    "backstory_traits": {
+      "id": "backstory_traits",
+      "type": "list",
+      "label": "{{i18n:sheet.backstory.traits}}",
+      "maxItems": 10,
+      "idPrefix": "backstory",
+      "emptyMessage": "sheetUi.noItems",
+      "rowTemplate": {
+        "children": [
+          {
+            "id": "isKeyConnection",
+            "type": "toggle",
+            "icon": "Star",
+            "onLabel": "sheetUi.unmarkKeyConnection",
+            "offLabel": "sheetUi.markKeyConnection",
+            "defaultValue": false,
+            "layout": {
+              "width": "auto"
+            }
+          },
+          {
+            "id": "text",
+            "type": "text",
+            "multiline": true,
+            "rows": 1,
+            "placeholder": "sheetUi.backstoryPlaceholder",
+            "defaultValue": ""
+          }
+        ],
+        "layout": {
+          "type": "stack",
+          "direction": "row",
+          "wrap": true,
+          "gap": "xs"
+        }
+      }
+    },
+    "backstory_injuries": {
+      "id": "backstory_injuries",
+      "type": "list",
+      "label": "{{i18n:sheet.backstory.injuries}}",
+      "maxItems": 10,
+      "idPrefix": "backstory",
+      "emptyMessage": "sheetUi.noItems",
+      "rowTemplate": {
+        "children": [
+          {
+            "id": "isKeyConnection",
+            "type": "toggle",
+            "icon": "Star",
+            "onLabel": "sheetUi.unmarkKeyConnection",
+            "offLabel": "sheetUi.markKeyConnection",
+            "defaultValue": false,
+            "layout": {
+              "width": "auto"
+            }
+          },
+          {
+            "id": "text",
+            "type": "text",
+            "multiline": true,
+            "rows": 1,
+            "placeholder": "sheetUi.backstoryPlaceholder",
+            "defaultValue": ""
+          }
+        ],
+        "layout": {
+          "type": "stack",
+          "direction": "row",
+          "wrap": true,
+          "gap": "xs"
+        }
+      }
+    },
+    "backstory_phobias": {
+      "id": "backstory_phobias",
+      "type": "list",
+      "label": "{{i18n:sheet.backstory.phobias}}",
+      "maxItems": 10,
+      "idPrefix": "backstory",
+      "emptyMessage": "sheetUi.noItems",
+      "rowTemplate": {
+        "children": [
+          {
+            "id": "isKeyConnection",
+            "type": "toggle",
+            "icon": "Star",
+            "onLabel": "sheetUi.unmarkKeyConnection",
+            "offLabel": "sheetUi.markKeyConnection",
+            "defaultValue": false,
+            "layout": {
+              "width": "auto"
+            }
+          },
+          {
+            "id": "text",
+            "type": "text",
+            "multiline": true,
+            "rows": 1,
+            "placeholder": "sheetUi.backstoryPlaceholder",
+            "defaultValue": ""
+          }
+        ],
+        "layout": {
+          "type": "stack",
+          "direction": "row",
+          "wrap": true,
+          "gap": "xs"
+        }
+      }
+    },
+    "backstory_arcane": {
+      "id": "backstory_arcane",
+      "type": "list",
+      "label": "{{i18n:sheet.backstory.arcane}}",
+      "maxItems": 10,
+      "idPrefix": "backstory",
+      "emptyMessage": "sheetUi.noItems",
+      "rowTemplate": {
+        "children": [
+          {
+            "id": "isKeyConnection",
+            "type": "toggle",
+            "icon": "Star",
+            "onLabel": "sheetUi.unmarkKeyConnection",
+            "offLabel": "sheetUi.markKeyConnection",
+            "defaultValue": false,
+            "layout": {
+              "width": "auto"
+            }
+          },
+          {
+            "id": "text",
+            "type": "text",
+            "multiline": true,
+            "rows": 1,
+            "placeholder": "sheetUi.backstoryPlaceholder",
+            "defaultValue": ""
+          }
+        ],
+        "layout": {
+          "type": "stack",
+          "direction": "row",
+          "wrap": true,
+          "gap": "xs"
+        }
+      }
+    },
+    "backstory_encounters": {
+      "id": "backstory_encounters",
+      "type": "list",
+      "label": "{{i18n:sheet.backstory.encounters}}",
+      "maxItems": 10,
+      "idPrefix": "backstory",
+      "emptyMessage": "sheetUi.noItems",
+      "rowTemplate": {
+        "children": [
+          {
+            "id": "isKeyConnection",
+            "type": "toggle",
+            "icon": "Star",
+            "onLabel": "sheetUi.unmarkKeyConnection",
+            "offLabel": "sheetUi.markKeyConnection",
+            "defaultValue": false,
+            "layout": {
+              "width": "auto"
+            }
+          },
+          {
+            "id": "text",
+            "type": "text",
+            "multiline": true,
+            "rows": 1,
+            "placeholder": "sheetUi.backstoryPlaceholder",
+            "defaultValue": ""
+          }
+        ],
+        "layout": {
+          "type": "stack",
+          "direction": "row",
+          "wrap": true,
+          "gap": "xs"
+        }
+      }
+    },
+    "backstory_myStory": {
+      "id": "backstory_myStory",
+      "type": "text",
+      "label": "{{i18n:sheet.backstory.myStory}}",
+      "multiline": true,
+      "rows": 6,
+      "variant": "plain"
+    },
+    "fellowInvestigators": {
+      "id": "fellowInvestigators",
+      "type": "list",
+      "label": "{{i18n:field.fellowInvestigators}}",
+      "maxItems": 6,
+      "idPrefix": "fellow",
+      "emptyMessage": "sheetUi.noFellowInvestigators",
+      "rowTemplate": {
+        "children": [
+          {
+            "id": "name",
+            "type": "text",
+            "placeholder": "sheetUi.fellowInvestigatorPlaceholder",
+            "defaultValue": "",
+            "layout": {
+              "width": "1fr"
+            }
+          },
+          {
+            "id": "player",
+            "type": "text",
+            "placeholder": "sheetUi.fellowPlayerPlaceholder",
+            "defaultValue": "",
+            "layout": {
+              "width": "1fr"
+            }
+          },
+          {
+            "id": "notes",
+            "type": "text",
+            "placeholder": "sheetUi.fellowNotesPlaceholder",
+            "defaultValue": "",
+            "layout": {
+              "width": "2fr"
+            }
+          }
+        ],
+        "layout": {
+          "type": "stack",
+          "direction": "row",
+          "wrap": true,
+          "gap": "xs"
+        }
+      }
+    }
+  },
+  "computed": {
+    "hp.max": {
+      "formula": "=FLOOR(([con] + [siz]) / 10)"
+    },
+    "mp.max": {
+      "formula": "=FLOOR([pow] / 5)"
+    },
+    "san.start": {
+      "formula": "=[pow]"
+    },
+    "san.max": {
+      "formula": "=MAX(0, 99 - [cthulhuMythos])"
+    }
+  }
+}

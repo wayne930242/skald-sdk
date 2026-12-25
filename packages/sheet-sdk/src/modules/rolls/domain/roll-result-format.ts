@@ -10,6 +10,7 @@ import {
 import type { RollRulesDefinition } from "@skald/dice";
 import type { SkillCheckRoll, SimpleDiceRoll } from "@skald/dice";
 import { nanoid } from "nanoid";
+import { singleGroupRoll } from "./single-group-roll";
 
 /**
  * The notation stored with a plain (no target) roll: its dice plus the modifier
@@ -113,6 +114,11 @@ export function evaluateWithDSLRules(
     }
   }
 
+  // A targetless ladder may distinguish natural extremes from the same modified total.
+  if (rule.type === "roll-over" && rule.totalRollDice) {
+    const group = singleGroupRoll(expression);
+    if (group) neutralizedContext.natural = rolled - group.modifier;
+  }
   const evaluator = createRollEvaluator(rollRules);
   // A declared Hard or Extreme check: judged against the declared target, named against the full value
   if (difficulty && difficulty !== "regular" && rule.type === "roll-under" && ruleSupportsDifficulty(rule)) {

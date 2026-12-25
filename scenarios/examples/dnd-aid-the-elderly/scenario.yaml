@@ -1,0 +1,182 @@
+schema: skald/scenario-src/v1
+key: dnd-aid-the-elderly
+system: dnd5e-2024
+defaultLocale: zh-TW
+locales: [zh-TW, en]
+title:
+  zh-TW: 婆婆的春日大掃除
+  en: Aid the Elderly
+summary:
+  zh-TW: 婆婆請人來幫忙大掃除，順便餵貓。貓有五隻，午餐要吃四種肉，其中一種的名字她還得寫下來，怕你們買錯。適合一到三名玩家的 D&D 2024 短篇，約兩到三小時，通常不必戰鬥。
+  en: An old lady needs a hand with spring cleaning and feeding her cats. Five cats, four kinds of meat for lunch, and one name she had better write down so you buy the right cut. A D&D 2024 one-shot for one to three players, about two to three hours. No combat expected.
+promotion:
+  locales:
+    zh-TW:
+      theme: letter
+      animation: cat-letter
+      kicker: D&D 2024 · 單次冒險
+      title: "婆婆的春日\n大掃除"
+      subtitle: Aid the Elderly
+      teaser: |-
+        「有空幫我打掃一下屋子嗎？」
+        婆婆想了想，又指了指窗台。
+        「還有，別忘了餵貓。」
+      players: 1 到 3 位玩家
+      duration: 約 2 到 3 小時
+      credit: Tino Didriksen 原作，Skald 翻譯、改編
+    en:
+      theme: letter
+      animation: cat-letter
+      kicker: D&D 2024 · One-shot
+      title: Aid the Elderly
+      teaser: An old lady needs a hand with spring cleaning and feeding her cats.
+      players: 1–3 players
+      duration: 2–3 hours
+      credit: Written by Tino Didriksen, adapted and translated by Skald
+licence: cc-by-sa-4.0
+derivedFrom:
+  title: Aid the Elderly
+  authors: [Tino Didriksen]
+  publisher: Tino Didriksen
+  url: https://github.com/TinoDidriksen/dnd/blob/8b4425c157c256a05913e3ac81709102fd02fdc5/aid-the-elderly/aid-the-elderly.md
+  licence: cc-by-sa-4.0
+  notice: Copyright 2024 Tino Didriksen (https://tinodidriksen.com/). CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+  changes:
+    zh-TW: Skald 繁體中文翻譯及 D&D 2024 改編。按地點重編場景，補入裁定、角色卡、遭遇、講義和詩，依文字另繪平面圖，未沿用原圖。
+    en: Adapted by Skald for D&D 2024 and translated into Traditional Chinese. Scenes regrouped by place; rulings, sheets, encounters, handouts and poems added. New floor plan drawn from the text, without the original artwork.
+credits:
+  zh-TW:
+    - 《Aid the Elderly》原作 © 2024 Tino Didriksen。Skald 翻譯、改編與繪圖。原作及本改編同採 CC BY-SA 4.0（https://creativecommons.org/licenses/by-sa/4.0/）。
+    - 本作的角色卡及規則改寫自 Wizards of the Coast LLC 的《系統參考文件 5.2.1》（SRD 5.2.1，https://www.dndbeyond.com/srd），該文件採 CC BY 4.0 國際授權（https://creativecommons.org/licenses/by/4.0/legalcode）。
+    - This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd.
+    - The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Rules and stat blocks adapted for play.
+  en:
+    - Aid the Elderly © 2024 Tino Didriksen. Adaptation, translation and map by Skald. Original and adaptation licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+    - This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd.
+    - The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Rules and stat blocks adapted for play.
+sources:
+  - file: aid-the-elderly.md
+    sha256: 32c7ceb01d1f50d7bcdb74a588b8b45cc691e8c7bcbd907bbc1b29d1d1bc18b0
+chapters: [tea, errands, house, poems]
+inventory:
+  - kind: pc
+    key: rowan
+    sheet: rowan
+    casting:
+      zh-TW: { label: 馬廄的老手, blurb: 你知道受驚的動物需要多少空間，也知道什麼時候該把手上的食物放下，退後兩步。 }
+      en: { label: The Stable Hand, blurb: You know when a frightened animal needs you to put the food down and take two steps back. }
+  - kind: pc
+    key: kit
+    sheet: kit
+    casting:
+      zh-TW: { label: 修鎖師傅, blurb: 別人動手敲門，你先蹲下來看看門檻上有沒有刮痕。 }
+      en: { label: The Locksmith, blurb: "While the others knock, you crouch to look for scuff marks on the sill." }
+  - kind: pc
+    key: pip
+    sheet: pip
+    casting:
+      zh-TW: { label: 抄書人, blurb: 你替人抄家書。看到信紙邊角畫了朵小花，你也會照樣畫一朵。 }
+      en: { label: The Copyist, blurb: "You copy family letters for a living. If there is a flower in the margin, you copy that too." }
+  - { kind: npc, key: elara, sheet: elara }
+  - { kind: npc, key: haston, sheet: haston }
+  - { kind: npc, key: frimtol, sheet: frimtol }
+  - { kind: npc, key: florist, sheet: florist }
+  - { kind: npc, key: monk, sheet: monk }
+  - { kind: npc, key: garden-cat, sheet: garden-cat }
+  - { kind: npc, key: armour, sheet: armour }
+  - { kind: npc, key: white-cat, sheet: white-cat }
+  - kind: handout
+    key: invitation
+    style: note
+    locales:
+      zh-TW:
+        title: 酒館裡的字條
+        body: |-
+          徵人幫忙春季大掃除，還要餵貓。今天就得做完。
+          出酒館左轉，找兩棟高房子中間那間矮房子。門把上綁了五條緞帶。
+          不必帶錢。我來泡茶。
+      en:
+        title: A note at the tavern
+        body: |-
+          Help wanted with spring cleaning and feeding the cats. Must be done today.
+          Turn left outside the tavern. Look for the little house between two tall ones, with five ribbons on the doorknob.
+          No need to bring money. I'll put the kettle on.
+  - kind: handout
+    key: shopping
+    style: note
+    locales:
+      zh-TW:
+        title: 婆婆的採買單
+        body: |-
+          到市場那家掛銅鈴的肉舖買牛肉、雞肉、鹿肉、克拉肯肉。四種肉都要夠分五碗。
+          藍蒲公英、紅蓮花、紫玫瑰、黑大理花、綠鬱金香。每種都買兩份，一份插花，一份做薰香。花和香都要分成三份。
+          錢袋裡的錢夠付工錢，剩下的帶回來。
+      en:
+        title: The shopping list
+        body: |-
+          At the butcher's with the brass bell, buy beef, chicken, venison and kraken. Enough of each for five bowls.
+          Blue dandelions, red lotuses, purple roses, black dahlias and green tulips. Buy two lots of each, one for the arrangements and one for incense. Make three sets of both.
+          There's enough in the purse to pay for the work. Bring back the change.
+  - kind: handout
+    key: chores
+    style: note
+    locales:
+      zh-TW:
+        title: 茶壺底下壓著的便箋
+        body: |-
+          五隻貓各進各的籠子，餵完先別放出來。
+          一到四樓的窗邊，從左到右排綠、藍、紅、橘、白，排好了再點兩旁的蠟燭。三樓兩間房都要排。五樓只要點五支蠟燭。
+          二、三、四樓走廊各有一尊木貓。在每尊面前擺花、點香。
+          做完回客廳找我。
+      en:
+        title: A slip under the teapot
+        body: |-
+          One cat to a cage. Leave them there a while after feeding.
+          At the windows on 1F through 4F, arrange the stones from left to right, green, blue, red, orange, white. Then light the candles on either side. Do both rooms on 3F. On 5F just light the five candles.
+          Set flowers and light incense before the wooden cat in each hall on 2F, 3F and 4F.
+          Come back to the sitting room when you're done.
+  - kind: map
+    key: rooms
+    image: images/rooms.png
+    locales:
+      zh-TW: { title: 婆婆家的平面圖 }
+      en: { title: The house and garden }
+  - kind: encounter
+    key: feeding
+    mode: initiative
+    locales:
+      zh-TW: { title: 把五隻貓誘進籠子, publicTitle: 午飯時間, gmNote: 只在多人搶著抓貓時排先攻。貓共用一個順位，各自記錄躲藏、入籠、吃飽。每餵完一隻，私下處理餵食者的感知檢定。 }
+      en: { title: Coax five cats into cages, publicTitle: Lunchtime, gmNote: "Use initiative only if several people chase cats at once. The cats share a turn. Track hiding, caged and fed separately for each. Resolve each feeder's Perception check privately." }
+    participants:
+      - npc: garden-cat
+        count: 5
+        hidden: true
+        locales:
+          zh-TW: { name: 庭院裡的貓 }
+          en: { name: Garden cats }
+  - kind: encounter
+    key: crossing
+    mode: initiative
+    locales:
+      zh-TW: { title: 活化護甲攔住傳送門, publicTitle: 先別過去, gmNote: 只用西牆這一具。它伸手攔路，不追也不攻擊。力量或敏捷 DC 20 能越過它，碰到門才會受傷。 }
+      en: { title: Animated armour guards the portal, publicTitle: Not Another Step, gmNote: Only the western suit moves. It bars the way without attacking or pursuing. Strength or Dexterity DC 20 gets past it. Contact with the portal causes damage. }
+    participants:
+      - npc: armour
+        count: 1
+        hidden: true
+        locales:
+          zh-TW: { name: 守衛 }
+          en: { name: Guard }
+  - kind: encounter
+    key: quarrel
+    mode: initiative
+    locales:
+      zh-TW: { title: 大法師自衛, publicTitle: 茶涼了, gmNote: 法袍擋下第一擊後先問原因，對方再次動手才排先攻。婆婆先迴避、拉開距離，對方一停手她也停。 }
+      en: { title: The archmage defends herself, publicTitle: Cold Tea, gmNote: Her robes turn the first blow. Ask why. Roll initiative only if they persist. Dodge and move away first; she stops when they do. }
+    participants:
+      - npc: elara
+        count: 1
+        hidden: true
+        locales:
+          zh-TW: { name: 婆婆 }
+          en: { name: Old lady }

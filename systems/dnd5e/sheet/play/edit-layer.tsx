@@ -1,9 +1,11 @@
 "use client";
 
+import { copyClauseSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
 import type { FieldReference } from "@skald/types/schema";
 import { useEffect } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@skald/sheet-sdk/components/ui/dialog";
+import { appWrite } from "@skald/sheet-sdk/modules/character/ui/renderer/app-write";
 import { FieldRenderer } from "@skald/sheet-sdk/modules/character/ui/renderer/field-renderer";
 import { DerivedValue } from "@skald/sheet-sdk/modules/character/ui/derived/derived-value";
 import { useSchemaI18n } from "@skald/sheet-sdk/lib/i18n/use-schema-i18n";
@@ -178,7 +180,7 @@ function useClassDerivedSync() {
   useEffect(() => {
     if (!editable) return;
     const patch = classDerivedPatch({ multiclass, hitDieFaces, hpClassAdjust: stored });
-    if (Object.keys(patch).length > 0) write(patch);
+    if (Object.keys(patch).length > 0) appWrite(() => write(patch));
     // Only a change of the classes or the starting die writes; `write` is a fresh closure per render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [multiclass, hitDieFaces, editable]);
@@ -220,6 +222,7 @@ function TextEditor({ field, onDone }: { field: NonNullable<EditPartProps["field
 }
 
 function Part({ part, field = "notes", onDone = () => {} }: EditPartProps) {
+  const copyClausePunctuation = copyClauseSeparator(useLocale());
   const t = useTranslations("edit.part");
   const tSection = useTranslations("section");
   const tPlay = useTranslations("play");
@@ -244,7 +247,7 @@ function Part({ part, field = "notes", onDone = () => {} }: EditPartProps) {
       );
     case "vitals":
       return (
-        <Card title={`${tSection("hitPoints")} · ${tSection("armorClass")}`} part="vitals">
+        <Card title={`${tSection("hitPoints")}${copyClausePunctuation}${tSection("armorClass")}`} part="vitals">
           <Fields ids={EDIT_PARTS.vitals} />
         </Card>
       );
@@ -262,7 +265,7 @@ function Part({ part, field = "notes", onDone = () => {} }: EditPartProps) {
       );
     case "spellcasting":
       return (
-        <Card title={`${tSection("spellcasting")} · ${tSection("spellSlots")}`} part="spellcasting">
+        <Card title={`${tSection("spellcasting")}${copyClausePunctuation}${tSection("spellSlots")}`} part="spellcasting">
           <Fields ids={["spellAbility", "spellSaveDc", "spellAttack"]} />
           <div className="grid gap-x-4 gap-y-2 @md:grid-cols-3">
             {slots.map((id, index) => id in schema.fields && (
@@ -284,7 +287,7 @@ function Part({ part, field = "notes", onDone = () => {} }: EditPartProps) {
       );
     case "items":
       return (
-        <Card title={`${tSection("coins")} · ${tSection("attunement")}`} part="items">
+        <Card title={`${tSection("coins")}${copyClausePunctuation}${tSection("attunement")}`} part="items">
           <Fields ids={EDIT_PARTS.items.slice(0, 5)} className="grid-cols-3 @lg:grid-cols-5" />
           <Fields ids={EDIT_PARTS.items.slice(5, 8)} className="@lg:grid-cols-3" />
           <details className="pt-2">
@@ -329,7 +332,7 @@ function Editor({ target, onClose }: { target: EditTarget; onClose: () => void }
   const title = useTargetTitle(target);
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="@container max-h-[90dvh] overflow-y-auto sm:max-w-lg" data-dnd-editor={target} aria-describedby={undefined}>
+      <DialogContent className="@container max-h-[90dvh] overflow-y-auto" data-dnd-editor={target} aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>

@@ -1,17 +1,11 @@
 import { use } from "react";
 import { createTranslator, useLocale } from "next-intl";
-const load = (locale: string) =>
+import { retryableLocaleLoad } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
+const load = retryableLocaleLoad((locale) =>
   locale === "zh-TW"
     ? import("@skald/system-fate/data/fate-condensed/messages/v2-session/zh-TW.json")
-    : import("@skald/system-fate/data/fate-condensed/messages/v2-session/en.json");
-const cache = new Map<string, ReturnType<typeof load>>();
+    : import("@skald/system-fate/data/fate-condensed/messages/v2-session/en.json"));
 export function useSessionLabels() {
   const locale = useLocale();
-  let p = cache.get(locale);
-  if (!p) {
-    p = load(locale);
-    cache.set(locale, p);
-    p.catch(() => cache.delete(locale));
-  }
-  return createTranslator({ locale, messages: use(p).default });
+  return createTranslator({ locale, messages: use(load(locale)).default });
 }

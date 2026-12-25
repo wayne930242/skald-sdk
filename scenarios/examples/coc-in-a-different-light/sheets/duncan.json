@@ -1,0 +1,39 @@
+{
+  "system": "coc7e",
+  "data": {
+    "age": 66,
+    "customOccupationName": "照明工程教授 / Professor of illumination engineering",
+    "str": { "value": 70, "half": 35, "fifth": 14 },
+    "con": { "value": 60, "half": 30, "fifth": 12 },
+    "siz": { "value": 90, "half": 45, "fifth": 18 },
+    "int": { "value": 90, "half": 45, "fifth": 18 },
+    "pow": { "value": 65, "half": 32, "fifth": 13 },
+    "dex": { "value": 55, "half": 27, "fifth": 11 },
+    "app": { "value": 30, "half": 15, "fifth": 6 },
+    "edu": { "value": 92, "half": 46, "fifth": 18 },
+    "hp": { "current": 11, "max": 15 },
+    "mp": { "current": 13, "max": 13 },
+    "san": { "current": 4, "start": 65, "max": 92 },
+    "mov": 4,
+    "build": 1,
+    "damageBonus": "+1D4",
+    "luck": { "value": 65, "half": 32, "fifth": 13, "current": 65 },
+    "skills": [
+      { "id": "dodge", "name": "dodge", "category": "combat", "baseValue": 27, "value": 27 },
+      { "id": "fighting:brawl", "name": "fighting:brawl", "category": "combat", "baseValue": 25, "value": 40, "isSpecialization": true },
+      { "id": "spot_hidden", "name": "spot_hidden", "category": "investigation", "baseValue": 25, "value": 25 },
+      { "id": "listen", "name": "listen", "category": "investigation", "baseValue": 20, "value": 20 },
+      { "id": "electrical_repair", "name": "electrical_repair", "category": "technical", "baseValue": 10, "value": 100 },
+      { "id": "cthulhu_mythos", "name": "cthulhu_mythos", "category": "knowledge", "baseValue": 0, "value": 7 },
+      { "id": "library_use", "name": "library_use", "category": "investigation", "baseValue": 20, "value": 60 },
+      { "id": "drive_auto", "name": "drive_auto", "category": "technical", "baseValue": 20, "value": 20 },
+      { "id": "firearms:handgun", "name": "firearms:handgun", "category": "combat", "baseValue": 20, "value": 30, "isSpecialization": true }
+    ],
+    "weapons": [
+      { "id": "weapon_0", "name": "徒手 / Unarmed", "skill": "fighting:brawl", "damage": "1D3+@DB", "range": "接觸 / Touch", "attacks": "1", "ammo": "-", "malfunction": "-" },
+      { "id": "weapon_1", "name": ".32 左輪手槍 / Revolver", "skill": "firearms:handgun", "damage": "1D8", "range": "15 yd", "attacks": "1 (3)", "ammo": "6", "malfunction": "100" },
+      { "id": "weapon_2", "name": "口袋刀 / Pocketknife", "skill": "fighting:brawl", "damage": "1D3+@DB", "range": "接觸 / Touch", "attacks": "1", "ammo": "-", "malfunction": "-" }
+    ],
+    "gear": "口袋刀、左輪手槍 / Pocketknife, revolver"
+  }
+}

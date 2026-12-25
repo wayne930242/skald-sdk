@@ -1,6 +1,6 @@
 /**
  * F6 at an active table (plan-r2 T3): the root roll and each invoke go through the session's roll
- * port to the Fate roll RPCs of migration 164, which commit the chat row with its effects. Nothing
+ * port to the Fate roll RPCs, which commit the chat row with its effects. Nothing
  * here falls back to the chat sink or to the sheet's own fate points: a refusal is an error the
  * sheet shows, and an unknown outcome is resent with the same operation ID (the receipt replays it).
  */

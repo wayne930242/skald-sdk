@@ -172,7 +172,7 @@ export function DiceResultDisplay({ roll, className }: DiceResultDisplayProps) {
     return (
       <div
         className={cn(
-          "rounded-lg border px-3 py-2 min-w-[180px]",
+          "rounded-lg border px-3 py-2 min-w-[180px] text-foreground",
           styles.border,
           styles.bg,
           className,
@@ -322,7 +322,7 @@ export function DiceResultDisplay({ roll, className }: DiceResultDisplayProps) {
     return (
       <div
         className={cn(
-          "rounded-lg border border-border/50 bg-muted/30 px-3 py-2 min-w-[140px]",
+          "rounded-lg border border-border/50 bg-muted/30 px-3 py-2 min-w-[140px] text-foreground",
           className,
         )}
       >

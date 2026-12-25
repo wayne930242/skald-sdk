@@ -154,7 +154,7 @@
     "pactSlots": "契約法術位",
     "pactSlotLevel": "契約法術位環階",
     "pactUsed": "已用契約法術位",
-    "portrait": "肖像",
+    "portrait": "頭像",
     "appearance": "外貌",
     "backstory": "背景故事與個性",
     "attunement": "同調魔法物品",
@@ -398,7 +398,7 @@
     "tooMuchText": "此角色將儲存 {kb} KB 內容包文字（上限 200 KB）。"
   },
   "recap": {
-    "eyebrow": "D&D 5e（2024）· 1 級",
+    "eyebrow": "D&D 5e（2024），1 級",
     "origin": "出身",
     "abilities": "屬性值",
     "combat": "戰鬥",

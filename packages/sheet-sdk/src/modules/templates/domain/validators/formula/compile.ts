@@ -1,9 +1,10 @@
-import { compileFormulaSet, FORMULA_COMPILER_VERSION, FORMULA_LANGUAGE, type FormulaKind, type FormulaLookupTables, type FormulaLocation, type FormulaSourceDefinition, type FormulaValueType } from "@skald/formula";
+import { compileFormulaSet, FORMULA_COMPILER_VERSION, FORMULA_LANGUAGE, resolveLookups, type FormulaKind, type FormulaLookupOverrides, type FormulaLookupTables, type FormulaLocation, type FormulaSourceDefinition, type FormulaValueType } from "@skald/formula";
 import { fieldsRecordSchema, FORMULA_VALUE_TYPES as valueTypes, inputDefaultsOf, listRowTemplateSchema, withSchemaInputDefaults, type JsonObject, type TemplateArtifactValidationResult, type TemplateArtifactValidator, type TemplateValidationIssue } from "@skald/sheet-sdk/modules/sheet-schema";
 import type { Json } from "@skald/types";
 import { isObject, formulaIssue } from "./issues";
 import { isFormulaValue, validateCharacterFormulas } from "./character-trial";
 import { conditionStructuralIssues, buildFormulaReferenceCatalog } from "./reference";
+import { withSchemaFormulas } from "../../formula-source";
 
 const formulaKinds = new Set<FormulaKind>([
   "derived",
@@ -62,6 +63,30 @@ function readLookupTables(source: JsonObject):
   return issues.length > 0
     ? { success: false, issues }
     : { success: true, lookups };
+}
+
+/**
+ * The tables option slots override (W2, ADR 0004 revision): each `{ lookup, data }` target of
+ * `source.options` naming one of the source's own tables, with that table's value type. The
+ * Sheet Options validator refuses a malformed or doubled target before publish; this only reads.
+ */
+function readLookupOverrides(source: JsonObject): FormulaLookupOverrides {
+  const formulas = isObject(source.formulas) ? source.formulas : {};
+  const tables = isObject(formulas.lookups) ? formulas.lookups : {};
+  const slots = isObject(source.options) && Array.isArray(source.options.slots) ? source.options.slots : [];
+  const overrides: FormulaLookupOverrides = {};
+  for (const slot of slots) {
+    const targets = isObject(slot) && Array.isArray(slot.targets) ? slot.targets : [];
+    for (const target of targets) {
+      if (!isObject(target) || typeof target.lookup !== "string" || typeof target.data !== "string") continue;
+      const table = Object.hasOwn(tables, target.lookup) ? tables[target.lookup] : undefined;
+      const valueType = isObject(table) ? table.valueType : undefined;
+      if ((valueType === "number" || valueType === "string") && !Object.hasOwn(overrides, target.lookup)) {
+        overrides[target.lookup] = { data: target.data, valueType };
+      }
+    }
+  }
+  return overrides;
 }
 
 function readLocation(raw: JsonObject): FormulaLocation | null {
@@ -156,7 +181,10 @@ function readDefinitions(source: JsonObject):
 }
 
 export class FormulaArtifactValidator implements TemplateArtifactValidator {
-  validate(source: JsonObject): TemplateArtifactValidationResult {
+  validate(draft: JsonObject): TemplateArtifactValidationResult {
+    // The schema is the one source of the formulas it holds (computed fields, validations, ...):
+    // compile them as it has them, as the Trial does, not a definition left behind by a Layout edit.
+    const source = withSchemaFormulas(draft);
     const parsed = readDefinitions(source);
     const structural = conditionStructuralIssues(
       source,
@@ -193,6 +221,8 @@ export class FormulaArtifactValidator implements TemplateArtifactValidator {
       const row = listRowTemplateSchema.safeParse(field.rowTemplate);
       if (row.success) rowDefaults.set(fieldId, inputDefaultsOf(row.data.children));
     }
+    const lookupOverrides = readLookupOverrides(source);
+    const hasOverrides = Object.keys(lookupOverrides).length > 0;
     return {
       issues: [],
       compiledArtifact: {
@@ -202,6 +232,7 @@ export class FormulaArtifactValidator implements TemplateArtifactValidator {
           programs: compiled.formulas as unknown as Json,
           graph: compiled.graph as unknown as Json,
           lookups: parsedLookups.lookups as unknown as Json,
+          ...(hasOverrides ? { lookupOverrides: lookupOverrides as unknown as Json } : {}),
         },
       },
       compilerVersions: { formula: FORMULA_COMPILER_VERSION },
@@ -210,7 +241,8 @@ export class FormulaArtifactValidator implements TemplateArtifactValidator {
           compiled.formulas,
           compiled.graph,
           character,
-          parsedLookups.lookups,
+          // Each character is checked with its own valid lookup copies, as the runtimes read it
+          resolveLookups({ lookups: parsedLookups.lookups, lookupOverrides }, character.data).lookups ?? {},
           { character: inputDefaults, rows: rowDefaults },
         ).map((issue) => {
           // Failed advisory rules remain warnings; evaluation failures still block Publish.

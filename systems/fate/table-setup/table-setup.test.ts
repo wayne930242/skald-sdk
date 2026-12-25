@@ -5,7 +5,6 @@ import defaultData from "@skald/system-fate/data/fate-condensed/default-data.jso
 import { importFateCharacterRecipe } from "./character-recipe";
 import { fateTableSetupRules } from "./character-rules";
 import {
-  fateTableSetupLocks,
   parseFateTableSetup,
   summarizeFateTableSetup,
   type FateTableSetupConfig,
@@ -66,10 +65,6 @@ describe("Fate table setup config (ADR 0016 S2)", () => {
     ]);
     expect(items[1]).toMatchObject({ labelKey: "fateTableSetup.items.stress", valueLabelKey: "fateTableSetup.options.stress.unified" });
     expect(items[3]).toMatchObject({ valueLabelKey: "fateTableSetup.points", values: { value: 20 } });
-  });
-
-  it("lists only locked items as locks", () => {
-    expect(fateTableSetupLocks(unifiedLocked)).toEqual({ axes: { stress: "unified" }, overrides: {} });
   });
 
   it("is the provider of fate-condensed with lazy parts", () => {

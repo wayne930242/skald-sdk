@@ -1,6 +1,9 @@
 "use client";
 
-import { lazy, Suspense, useRef, useState, type MouseEvent } from "react";
+import { Button } from "@skald/sheet-sdk/components/ui/button";
+import { FieldSelect, FieldSelectItem, FieldSelectTrigger } from "@skald/sheet-sdk/components/ui/field-select";
+import { SelectValue, SelectContent } from "@skald/sheet-sdk/components/ui/select";
+import { Suspense, useRef, useState, type MouseEvent } from "react";
 import { useTranslations } from "next-intl";
 import { BookOpen, Check } from "lucide-react";
 import { DerivedValueView, type DerivedValueState } from "@skald/sheet-sdk/modules/character/ui/derived/derived-value";
@@ -8,18 +11,18 @@ import { cn } from "@skald/sheet-sdk/lib/utils";
 import { fateRecoveryStatus, type FateInjuryRef, type FateRecoveryStatus } from "../../domain/lifecycle";
 import { fateConditionBoxKey } from "../../domain/harm";
 import { sheetRuleTargets } from "../../reference/rule-ids";
-import { CARD_HEAD, CARD_TITLE, ICON_BUTTON, MUTED, TEXT_BUTTON } from "../play/card-styles";
+import { CARD_HEAD, CARD_TITLE, MUTED } from "../play/card-styles";
 import { fateExtraSlots, fateStressId } from "../play/derived";
 import { useFatePlay } from "../play/play-context";
 import { FateFeatureScope, type FateFeatureResources } from "../presets/feature-scope";
 import { editFateGear } from "../presets/preset-actions";
 import { projectFateSheet } from "../presets/sheet-state";
 import { assignLegacyFateInjury, fateSheetInjuries, setStressMark } from "./harm-actions";
+import { retryableLazy } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
 
-const Incoming = lazy(() => import("./harm-dialog").then(module => ({ default: module.FateIncomingHarmDialog })));
-const Recovery = lazy(() => import("./harm-dialog").then(module => ({ default: module.FateRecoveryDialog })));
+const Incoming = retryableLazy(() => import("./harm-dialog").then(module => ({ default: module.FateIncomingHarmDialog })));
+const Recovery = retryableLazy(() => import("./harm-dialog").then(module => ({ default: module.FateRecoveryDialog })));
 const CELL = "inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-border text-sm tabular-nums @3xl:size-8";
-const SELECT = "min-h-11 max-w-full rounded-md border border-border bg-background px-2 text-sm @3xl:min-h-9";
 
 type Dialog = { kind: "incoming" } | { kind: "recovery"; injury: FateInjuryRef; label: string; status: FateRecoveryStatus };
 
@@ -52,15 +55,15 @@ function VitalsBody({ catalog, labels }: FateFeatureResources) {
       {own && <span className="break-words font-medium" data-fate-condition-text>{own}</span>}
       <span className={cn("rounded-full px-2", status === "untreated" ? "bg-muted" : "bg-accent/15")}>{t(`status.${status}`)}</span>
       {injury.metadata?.externalClaim && <span className={MUTED}>{t("external")}</span>}
-      {editable && status !== "recovering" && <button className={TEXT_BUTTON} type="button" onClick={event => open(event, { kind: "recovery", injury, label, status })}>
+      {editable && status !== "recovering" && <Button variant="outline" type="button" onClick={event => open(event, { kind: "recovery", injury, label, status })}>
         {t(status === "clearable" ? "clear" : "treat")}
-      </button>}
+      </Button>}
     </div>;
   };
   return <div className="space-y-3">
     <header className={CARD_HEAD}>
       <h2 className={CARD_TITLE}>{t("title")}</h2>
-      <button type="button" className={ICON_BUTTON} aria-label={t("rules")} onClick={() => openRules(sheetRuleTargets.harm)}><BookOpen size={16} aria-hidden /></button>
+      <Button type="button" variant="ghost" size="icon-sm" aria-label={t("rules")} onClick={() => openRules(sheetRuleTargets.harm)}><BookOpen aria-hidden /></Button>
     </header>
     {structural && <Capacities {...{ sheet, labels }} />}
     <div className="space-y-2">
@@ -92,10 +95,10 @@ function VitalsBody({ catalog, labels }: FateFeatureResources) {
         <p className={MUTED}>{t("legacyBlocked")}</p>
         {/* Giving the old text a track fixes the record, so it is an edit in either mode. */}
         {writable && harm.slots.filter(slot => slot.extra && !slot.occupied).map(slot =>
-          <button type="button" key={slot.id} className={TEXT_BUTTON} onClick={() => {
+          <Button variant="outline" type="button" key={slot.id} onClick={() => {
             const text = harm.legacyExtraMild;
             if (text) update(previous => assignLegacyFateInjury(previous, catalog, slot.id, text, writable));
-          }}>{t("assign", { track: labels.tracks[slot.hitKinds?.[0] ?? "physical"] })}</button>)}
+          }}>{t("assign", { track: labels.tracks[slot.hitKinds?.[0] ?? "physical"] })}</Button>)}
       </div>}
       {harm.slots.map(slot => {
         const name = t("unit", { name: labels.slots[slot.id], value: slot.value });
@@ -137,7 +140,7 @@ function VitalsBody({ catalog, labels }: FateFeatureResources) {
     </details>}
     {(rules.ratings.enabled || rules.scale.enabled) && <Gear {...{ catalog, labels, sheet }} editable={writable} />}
     {editable && <>
-      <button ref={allocate} type="button" className={TEXT_BUTTON} onClick={event => open(event, { kind: "incoming" })}>{t("recordHit")}</button>
+      <Button variant="outline" ref={allocate} type="button" onClick={event => open(event, { kind: "incoming" })}>{t("recordHit")}</Button>
       <Suspense fallback={null}>
         {dialog?.kind === "incoming" && <Incoming {...{ catalog, labels, close, restoreFocus }} />}
         {dialog?.kind === "recovery" && <Recovery {...{ catalog, labels, close, restoreFocus }} injury={dialog.injury} status={dialog.status} label={dialog.label} />}
@@ -174,23 +177,51 @@ function Gear({ catalog, labels, sheet, editable }: FateFeatureResources & { she
         const value = typeof sheet.gear[field] === "number" ? sheet.gear[field] : 0;
         const options = Array.from({ length: ratings.max - ratings.min + 1 }, (_, i) => ratings.min + i);
         return <label key={field} className="grid min-w-0 gap-1 text-sm">{t(field)}
-          {editable ? <select className={SELECT} value={options.includes(value) ? value : ""} onChange={event => {
-            const rating = Number(event.target.value);
-            update(data => editFateGear(data, catalog, field, rating, editable));
-          }}>
-            {!options.includes(value) && <option value="" disabled>{t("notSet")}</option>}
-            {options.map(rating => <option key={rating} value={rating}>{rating}</option>)}
-          </select> : <span>{options.includes(value) ? value : t("notSet")}</span>}
+          {editable ? <FieldSelect
+            value={options.includes(value) ? value : ""}
+            onValueChange={(selectedValue) => {
+              const rating = Number(selectedValue);
+              update((data) => editFateGear(data, catalog, field, rating, editable));
+            }}
+          >
+            <FieldSelectTrigger className="max-w-full">
+              <SelectValue />
+            </FieldSelectTrigger>
+            <SelectContent>
+              {!options.includes(value) && (
+                <FieldSelectItem value="" disabled>
+                  {t("notSet")}
+                </FieldSelectItem>
+              )}
+              {options.map((rating) => (
+                <FieldSelectItem key={rating} value={rating}>
+                  {rating}
+                </FieldSelectItem>
+              ))}
+            </SelectContent>
+          </FieldSelect> : <span>{options.includes(value) ? value : t("notSet")}</span>}
         </label>;
       })}
       {scale.enabled && <label className="grid min-w-0 gap-1 text-sm">{t("scale")}
-        {editable ? <select className={SELECT} value={tier} onChange={event => {
-          const selected = event.target.value;
-          update(data => editFateGear(data, catalog, "scaleTierId", selected, editable));
-        }}>
-          <option value="">{t("notSet")}</option>
-          {scale.tiers.map(id => <option key={id} value={id}>{labels.scaleTiers[id]}</option>)}
-        </select> : <span>{tier ? labels.scaleTiers[tier] : t("notSet")}</span>}
+        {editable ? <FieldSelect
+          value={tier}
+          onValueChange={(selectedValue) => {
+            const selected = selectedValue;
+            update((data) => editFateGear(data, catalog, "scaleTierId", selected, editable));
+          }}
+        >
+          <FieldSelectTrigger className="max-w-full">
+            <SelectValue />
+          </FieldSelectTrigger>
+          <SelectContent>
+            <FieldSelectItem value="">{t("notSet")}</FieldSelectItem>
+            {scale.tiers.map((id) => (
+              <FieldSelectItem key={id} value={id}>
+                {labels.scaleTiers[id]}
+              </FieldSelectItem>
+            ))}
+          </SelectContent>
+        </FieldSelect> : <span>{tier ? labels.scaleTiers[tier] : t("notSet")}</span>}
       </label>}
     </div>
   </div>;

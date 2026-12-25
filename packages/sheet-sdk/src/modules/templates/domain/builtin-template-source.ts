@@ -51,7 +51,13 @@ export function buildBuiltinTemplateSource(
   data: BuiltinLocalSystemData,
 ): TemplateDraftSource {
   return {
-    ...buildSource(data, isCoc7eFamilySlug(systemId) ? { cthulhuMythos: "number" } : {}),
+    ...buildSource(data, {
+      ...(isCoc7eFamilySlug(systemId) ? { cthulhuMythos: "number" as const } : {}),
+      ...Object.fromEntries((data.numericFormulaInputs ?? []).map(id => [id, "number" as const])),
+    }),
+    ...(data.systemRules === undefined ? {} : { systemRules: data.systemRules }),
+    // Absent unless the System declares option slots (ADR 0031), so other sources keep their hash.
+    ...(data.options === undefined ? {} : { options: data.options as Json }),
     // Absent unless the System's built-in template has macros of its own, so other sources keep their hash.
     ...(data.macros === undefined ? {} : { macros: data.macros as Json }),
   };

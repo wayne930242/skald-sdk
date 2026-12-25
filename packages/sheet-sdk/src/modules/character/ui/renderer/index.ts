@@ -4,6 +4,7 @@ export { FieldRenderer } from "./field-renderer";
 export { LayoutRenderer } from "./layout-renderer";
 export { SectionRenderer } from "./section-renderer";
 export { PageRenderer } from "./page-renderer";
+export { RendererSystemScope } from "./renderer-system-scope";
 export {
   SchemaContext,
   useSchema,

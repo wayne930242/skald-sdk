@@ -10,7 +10,7 @@
     "damageRoll": "{name} damage",
     "empty": "No attacks yet.",
     "spells": "Combat Spells",
-    "spellsHint": "Spell Save DC {dc} · Spell Attack {attack}",
+    "spellsHint": "Spell Save DC {dc}, Spell Attack {attack}",
     "slots": "Level {level} slots",
     "vitals": "Life and rest",
     "healRoll": "{name} healing",
@@ -67,7 +67,7 @@
     "multiclass": {
       "castingClass": "Spellcasting class",
       "castingClassOf": "Spellcasting class of {name}",
-      "tile": "{class} · {ability}",
+      "tile": "{class}, {ability}",
       "hint": "{class} DC {dc}, attack {attack}"
     }
   },

@@ -31,6 +31,8 @@
       "initiative": "先攻",
       "hp": "生命值",
       "speed": "速度",
+      "abilityLabel": "屬性",
+      "score": "屬性值",
       "mod": "調整值",
       "save": "豁免",
       "skills": "技能",
@@ -48,7 +50,7 @@
       "crSummon": "無（經驗值 0；熟練加值 {pb}）",
       "pbYours": "等於你的熟練加值",
       "yourChoice": "{choice}（由你選擇）",
-      "feet": "{value}呎",
+      "feet": "{value} 呎",
       "hover": "（懸停）",
       "errata": "SRD 勘誤，第 {page} 頁",
       "section": {
@@ -144,7 +146,6 @@
       },
       "subtitle": "{type}，{alignment}",
       "sizedType": "{size}{type}",
-      "sep": "，",
       "modeSpeed": "{mode} {speed}",
       "ability": {
         "str": "力量",
@@ -216,8 +217,8 @@
       "allTypes": "所有類型",
       "size": "體型",
       "allSizes": "所有體型",
-      "count": "{count} 種生物",
-      "empty": "無符合的生物",
+      "count": "{count} 種怪物",
+      "empty": "無符合的怪物",
       "wildShape": "瀏覽荒野形態可選的野獸"
     },
     "magicItems": {

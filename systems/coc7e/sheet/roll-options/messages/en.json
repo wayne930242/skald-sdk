@@ -1,0 +1,12 @@
+{
+  "hint": "Press and hold or right-click for difficulty, bonus or penalty dice, and who sees the roll.",
+  "thresholds": "Regular ≤{regular}, Hard ≤{hard}, Extreme ≤{extreme}",
+  "oneRoll": "These options apply to this roll only; the next roll starts at Regular with no bonus or penalty dice.",
+  "practice": "Practice roll: rolls on this page are not sent to chat.",
+  "rollTarget": "Roll (target ≤{target})",
+  "rollTargetBonus": "Roll (target ≤{target}, {count, plural, one {# bonus die} other {# bonus dice}})",
+  "rollTargetPenalty": "Roll (target ≤{target}, {count, plural, one {# penalty die} other {# penalty dice}})",
+  "pin": "Add {name} to favorites",
+  "unpin": "Remove {name} from favorites",
+  "edit": "Edit {name}"
+}

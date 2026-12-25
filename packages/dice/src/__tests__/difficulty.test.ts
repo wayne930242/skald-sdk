@@ -11,7 +11,7 @@ import {
 import { executeRollExpression } from "../roll-expression/executor";
 import { describeDeclaredDifficulty, describeExecutorDifficulty, SKILLS } from "./difficulty-cases";
 
-// The same cases under the CoC rule data (KC and classic rules) are in difficulty-coc7e.test.ts,
+// The same cases under the CoC rule data are in difficulty-coc7e.test.ts,
 // which stays out of the open-source export.
 
 describe("declared difficulty", () => {

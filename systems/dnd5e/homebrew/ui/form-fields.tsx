@@ -1,3 +1,5 @@
+import { FieldSelect, FieldSelectItem, FieldSelectTrigger } from "@skald/sheet-sdk/components/ui/field-select";
+import { SelectValue, SelectContent } from "@skald/sheet-sdk/components/ui/select";
 import { createContext, useContext } from "react";
 import { useTranslations } from "next-intl";
 import { Input } from "@skald/sheet-sdk/components/ui/input";
@@ -165,17 +167,18 @@ export function Field({
     <label className="grid gap-1 text-sm">
       {label}
       {options ? (
-        <select
-          className="rounded border bg-background p-2"
-          value={display}
-          onChange={(e) => change(e.target.value)}
-        >
-          {options.map((opt) => (
-            <option key={opt} value={opt}>
-              {ownNames.get(opt) ?? (opt ? t(`option.${opt.replaceAll(" ", "_")}`) : t("none"))}
-            </option>
-          ))}
-        </select>
+        <FieldSelect value={display} onValueChange={(selectedValue) => change(selectedValue)}>
+          <FieldSelectTrigger className="rounded border bg-background p-2">
+            <SelectValue />
+          </FieldSelectTrigger>
+          <SelectContent>
+            {options.map((opt) => (
+              <FieldSelectItem key={opt} value={opt}>
+                {ownNames.get(opt) ?? (opt ? t(`option.${opt.replaceAll(" ", "_")}`) : t("none"))}
+              </FieldSelectItem>
+            ))}
+          </SelectContent>
+        </FieldSelect>
       ) : /^(text|higher)(En|Zh)$/.test(name) ? (
         <Textarea value={display} onChange={(e) => change(e.target.value)} />
       ) : (

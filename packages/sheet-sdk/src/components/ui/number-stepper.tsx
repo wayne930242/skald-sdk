@@ -5,26 +5,10 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Minus, Plus } from "lucide-react";
 
 import { cn } from "@skald/sheet-sdk/lib/utils";
+import { holdStage, readArrowHold } from "./key-hold";
 
-/**
- * Press-and-hold timing. A hold waits HOLD_DELAY_MS, so a tap is never read as a hold, then
- * repeats one step every 80 ms (12.5 a second: each value is still readable). After 1.4 s held
- * it moves in fives every 150 ms (about 33 a second), after 2.9 s in tens. Accelerated steps
- * land on multiples of their size, so the numbers that fly past are round. On a 0–99 skill:
- * +14 in the first 1.4 s, about +60 by 3 s; the person lets go near the target and taps the rest.
- */
+/** A press on − / + waits this long before it repeats, so a tap is never read as a hold. */
 export const HOLD_DELAY_MS = 400;
-const HOLD_STAGES = [
-  { from: 0, size: 1, interval: 80 },
-  { from: 1400, size: 5, interval: 150 },
-  { from: 2900, size: 10, interval: 150 },
-] as const;
-
-function holdStage(heldMs: number) {
-  let stage: (typeof HOLD_STAGES)[number] = HOLD_STAGES[0];
-  for (const candidate of HOLD_STAGES) if (heldMs >= candidate.from) stage = candidate;
-  return stage;
-}
 
 const numberStepperVariants = cva("inline-flex shrink-0 items-center", {
   variants: {
@@ -191,8 +175,8 @@ class HoldRepeater {
  * speeds up (see HOLD_STAGES) until it is let go, the pointer leaves or is cancelled, the
  * button loses focus, or the next step would pass `min`/`max`, which also disables the button.
  * A mouse steps on press, a finger on release, so a swipe that starts on a button scrolls
- * the page without changing anything. On the input, ↑/↓ move one step and PageUp/PageDown
- * ten; Enter or Space on a button steps once per key press and per key repeat.
+ * the page without changing anything. On the input, ↑/↓ move one step and speed up the same way while held,
+ * Shift + ↑/↓ and PageUp/PageDown move ten; Enter or Space on a button steps once per key press and per key repeat.
  */
 function NumberStepper({
   value,
@@ -303,17 +287,18 @@ function NumberStepper({
         }}
         onKeyDown={(event) => {
           onKeyDown?.(event);
-          if (event.defaultPrevented) return;
-          const keys: Record<string, [Direction, number]> = {
-            ArrowUp: [1, 1],
-            ArrowDown: [-1, 1],
-            PageUp: [1, 10],
-            PageDown: [-1, 10],
-          };
-          const move = keys[event.key];
-          if (!move) return;
+          if (event.defaultPrevented || event.currentTarget.readOnly || event.currentTarget.disabled) return;
+          const arrow = readArrowHold(event.currentTarget, event);
+          if (arrow) {
+            event.preventDefault();
+            if (arrow !== "skip") repeater.step(arrow.direction, arrow.units, arrow.snap);
+            return;
+          }
+          const pages: Record<string, Direction> = { PageUp: 1, PageDown: -1 };
+          const page = pages[event.key];
+          if (!page) return;
           event.preventDefault();
-          repeater.step(move[0], move[1]);
+          repeater.step(page, 10);
         }}
       />
       <button {...buttonProps(1, incrementLabel)}>

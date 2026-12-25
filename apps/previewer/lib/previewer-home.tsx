@@ -29,7 +29,10 @@ export function PreviewerHome() {
           </li>
         ))}
       </ul>
-      <Link className="underline" href={`/${locale}/pack`}>{t("systemPack.title")}</Link>
+      <div className="flex flex-wrap gap-5">
+        <Link className="underline" href={`/${locale}/pack`}>{t("systemPack.title")}</Link>
+        <Link className="underline" href={`/${locale}/scenario`}>{t("scenario.title")}</Link>
+      </div>
       <p className="text-sm text-muted-foreground">{t("unavailable")}</p>
     </main>
   );

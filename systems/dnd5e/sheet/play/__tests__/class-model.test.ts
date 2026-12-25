@@ -105,8 +105,8 @@ describe("classIssues", () => {
 describe("classLine", () => {
   it("joins classes with their levels", () => {
     expect(classLine({ ...fighterWizard, subclass: "" }, labels)).toBe("Fighter 5 / Wizard 2");
-    expect(classLine(fighterWizard, labels)).toBe("Fighter 5 · Champion / Wizard 2");
-    expect(classLine({ className: "Bard", subclass: "Lore", level: 3 }, labels)).toBe("Bard · Lore");
+    expect(classLine(fighterWizard, labels)).toBe("Fighter 5, Champion / Wizard 2");
+    expect(classLine({ className: "Bard", subclass: "Lore", level: 3 }, labels)).toBe("Bard, Lore");
   });
 });
 

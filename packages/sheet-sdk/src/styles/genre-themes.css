@@ -10,7 +10,8 @@
  * Every pair passes WCAG AA in both modes (the app's genre contrast test). No mockup colour
  * needed adjusting; the one addition is a -foreground per roll level (the mockup used them only as text).
  * Not ported: --font-num/--font-label/--weight-display, textures, patterns, --anim-*, --die-shape (nothing
- * in the app reads them yet). The big roll number never takes a genre face (--font-roll-num, sheet-sdk.css).
+ * in the app reads them yet). The one exception is hardboiled light (藍墨複寫聯), whose dot texture, navy
+ * tabs and table headers keep a light table visibly apart from neutral. The big roll number never takes a genre face (--font-roll-num, sheet-sdk.css).
  *
  * To add a genre: add its id to GENRE_IDS (packages/types/src/genre.ts), a block pair here,
  * its display font to the host's font setup, and its names to messages (tables.session.settingsMenu.genre).
@@ -27,28 +28,34 @@
   --ease: cubic-bezier(0.2, 0.9, 0.3, 1.15);
 }
 
+/* 藍墨複寫聯 (carbon copy): cold blue paper, navy headers and tabs, bold sans titles, a fine dot
+   texture; it sets a light hardboiled table apart from neutral. */
 [data-genre="hardboiled"][data-mode="light"] {
-  --background: oklch(0.955 0.014 85);
-  --card: oklch(0.985 0.007 85);
+  --font-display: var(--font-noto-sans-tc), sans-serif;
+  --radius: 2px;
+  --r-card: 2px;
+  --r-btn: 2px;
+  --background: oklch(0.915 0.016 233);
+  --card: oklch(0.970 0.006 223);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --foreground: oklch(0.24 0.025 255);
-  --muted: oklch(0.93 0.015 85);
-  --muted-foreground: oklch(0.46 0.025 255);
-  --border: oklch(0.86 0.018 85);
-  --border-strong: var(--foreground);
-  --input: oklch(0.58 0.02 250);
-  --primary: oklch(0.38 0.07 255);
-  --primary-foreground: oklch(0.985 0.005 85);
-  --secondary: oklch(0.9 0.02 85);
-  --secondary-foreground: oklch(0.3 0.04 255);
-  --accent: oklch(0.46 0.15 28);
-  --accent-foreground: oklch(0.985 0.005 85);
-  --destructive: oklch(0.5 0.18 28);
-  --destructive-foreground: oklch(0.99 0.004 90);
-  --ring: oklch(0.38 0.07 255);
-  --entity-gm: oklch(0.46 0.15 28);
+  --foreground: oklch(0.278 0.044 242);
+  --muted: oklch(0.863 0.023 233);
+  --muted-foreground: oklch(0.402 0.044 237);
+  --border: oklch(0.653 0.037 236);
+  --border-strong: oklch(0.413 0.043 237);
+  --input: oklch(0.523 0.040 235);
+  --primary: oklch(0.348 0.060 239);
+  --primary-foreground: oklch(0.982 0.006 223);
+  --secondary: oklch(0.846 0.029 235);
+  --secondary-foreground: oklch(0.341 0.052 238);
+  --accent: oklch(0.444 0.111 43);
+  --accent-foreground: oklch(0.982 0.013 71);
+  --destructive: oklch(0.395 0.126 22);
+  --destructive-foreground: oklch(0.982 0.013 71);
+  --ring: oklch(0.348 0.060 239);
+  --entity-gm: var(--accent);
   --entity-gm-foreground: var(--accent-foreground);
   --roll-critical: oklch(0.46 0.088 85);
   --roll-critical-foreground: oklch(0.99 0.004 90);
@@ -60,9 +67,20 @@
   --roll-regular-foreground: oklch(0.99 0.004 90);
   --roll-fumble: oklch(0.42 0.096 25);
   --roll-fumble-foreground: oklch(0.99 0.004 90);
-  --shadow-card: 0 1px 0 oklch(0.3 0.02 85 / 14%), 0 6px 14px -10px oklch(0.3 0.03 85 / 35%);
   --color-scheme: light;
+  --shadow-card: 1px 2px 0 #344f6033;
+  background-image: radial-gradient(circle, #183e5618 0.7px, transparent 0.9px);
+  background-size: 8px 8px;
 }
+
+[data-genre="hardboiled"][data-mode="light"] :where(h1, h2, h3, .font-display) {
+  font-family: var(--font-display);
+  font-weight: 850;
+  letter-spacing: 0.035em;
+}
+[data-genre="hardboiled"][data-mode="light"] :is([role="tablist"], [data-testid="session-nav"]) { background-color: var(--muted); }
+[data-genre="hardboiled"][data-mode="light"] [role="tab"][aria-selected="true"] { background-color: var(--primary); color: var(--primary-foreground); }
+[data-genre="hardboiled"][data-mode="light"] thead th { background-color: var(--primary); color: var(--primary-foreground); }
 
 [data-genre="hardboiled"][data-mode="dark"] {
   --background: oklch(0.185 0.012 255);

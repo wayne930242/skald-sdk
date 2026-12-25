@@ -10,7 +10,7 @@ const isRow = (value: unknown): value is Row =>
 
 /**
  * Drops the text of every pack row in the top-level lists of `data`, keeping its ref, name and
- * origin: what a table copy holds (the same rule as `public.strip_pack_text` in migration 165).
+ * origin: what a table copy holds (the same rule as `public.strip_pack_text`).
  */
 export function stripPackText(data: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};

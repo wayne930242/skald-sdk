@@ -1,7 +1,8 @@
 "use client";
 
+import { InlinePending } from "@skald/sheet-sdk/components/ui/inline-pending";
 import { useState } from "react";
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@skald/sheet-sdk/components/ui/alert";
@@ -59,10 +60,7 @@ export function GmHomebrewPicker({ share, disabled }: { share: GmHomebrewShare; 
   }
   if (!snapshot || !view) {
     return (
-      <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-        {t("loading")}
-      </p>
+      <InlinePending showLabel className="text-sm text-muted-foreground" label={t("loading")} />
     );
   }
 
@@ -180,17 +178,20 @@ function OwnEntries({ share, view, names, zh, disabled }: {
                   const id = `gm-homebrew-${row.id}`;
                   const status = statusOf(row.id);
                   return (
-                    <div key={row.id} className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1">
-                      <Checkbox id={id} checked={picked || !!addition} disabled={disabled || (!!addition && !picked)}
+                    // The whole row is the tick's label: 44 high, pressable across its width.
+                    <div key={row.id} data-slot="check-row" className="flex min-h-11 items-center gap-3">
+                      <Checkbox id={id} aria-labelledby={`${id}-name`} checked={picked || !!addition} disabled={disabled || (!!addition && !picked)}
                         onCheckedChange={() => share.toggle(row.id)} />
-                      <Label htmlFor={id} className="font-normal">{rowName(row, zh)}</Label>
-                      {addition && !picked && (
-                        <Badge variant="secondary">{t("added")}</Badge>
-                      )}
-                      {addition && !picked && (
-                        <span className="text-xs text-muted-foreground">{t(`addedReason.${addition.reason}`, { name: names.get(addition.by) ?? "" })}</span>
-                      )}
-                      {status && <Badge variant="outline">{status}</Badge>}
+                      <Label htmlFor={id} className="flex min-h-11 flex-1 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 font-normal">
+                        <span id={`${id}-name`}>{rowName(row, zh)}</span>
+                        {addition && !picked && (
+                          <Badge variant="secondary">{t("added")}</Badge>
+                        )}
+                        {addition && !picked && (
+                          <span className="text-xs text-muted-foreground">{t(`addedReason.${addition.reason}`, { name: names.get(addition.by) ?? "" })}</span>
+                        )}
+                        {status && <Badge variant="outline">{status}</Badge>}
+                      </Label>
                     </div>
                   );
                 })}

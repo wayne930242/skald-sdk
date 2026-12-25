@@ -4,7 +4,7 @@ import type {
   TemplateArtifactValidator,
   TemplateValidationIssue,
 } from "@skald/sheet-sdk/modules/sheet-schema";
-import { TemplateStructureValidator } from "@skald/sheet-sdk/modules/templates/domain/validators/artifact-validators";
+import { findUnknownPageFields, TemplateStructureValidator } from "@skald/sheet-sdk/modules/templates/domain/validators/artifact-validators";
 import { FormulaArtifactValidator } from "@skald/sheet-sdk/modules/templates/domain/validators/formula/compile";
 import { ScopedCssArtifactValidator } from "@skald/sheet-sdk/modules/templates/domain/scoped-css/compile";
 import { TemplateMacroArtifactValidator } from "@skald/sheet-sdk/modules/templates/domain/validators/template-macro-artifact-validator";
@@ -132,13 +132,24 @@ function collectArtifact(
   if (errors.length > 0) {
     throw new Error(
       `Local built-in artifact validation failed: ${errors
-        .map((issue) => `${issue.code}:${issue.path.join(".")}`)
+        .map((issue) => `${issue.code}:${issue.path.join(".")} (${issue.message}${issue.details ? ` ${JSON.stringify(issue.details)}` : ""})`)
         .join(", ")}`,
     );
   }
   if (!Array.isArray(result)) {
     Object.assign(compiledArtifact, result.compiledArtifact ?? {});
   }
+}
+
+/**
+ * Every error that keeps a sheet from compiling (structure, formulas, scoped CSS), for an author's
+ * check. The same validators as `compileBuiltinFixtureArtifact`, which stops at the first failing one.
+ */
+export function findSheetIssues(slug: string, data: BuiltinLocalSystemData): TemplateValidationIssue[] {
+  const source = buildBuiltinTemplateSource(slug, data) as JsonObject;
+  return sheetArtifactValidators()
+    .flatMap((validator) => validator.validate(source).issues)
+    .filter((issue) => issue.severity === "error");
 }
 
 /**
@@ -152,6 +163,7 @@ export function compileBuiltinFixtureArtifact(
 ): { source: JsonObject; compiledArtifact: JsonObject } {
   const source = buildBuiltinTemplateSource(slug, data) as JsonObject;
   const compiledArtifact: JsonObject = {};
+  collectArtifact(findUnknownPageFields(source), compiledArtifact);
   for (const validator of sheetArtifactValidators()) {
     collectArtifact(validator.validate(source), compiledArtifact);
   }

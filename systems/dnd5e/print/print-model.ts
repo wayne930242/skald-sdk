@@ -6,6 +6,7 @@
  * points, spent hit dice, death saves, spent slots, conditions, exhaustion, concentration and
  * Heroic Inspiration), so the sheet can be played in pencil.
  */
+import { copyListSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
 import {
   ABILITIES,
   cantripDice,
@@ -202,6 +203,7 @@ export interface DndPrintModel {
 }
 
 export interface DndPrintInput {
+  locale?: string;
   snapshotLabels?: SnapshotLabels;
   values: CharacterValues;
   blanks: boolean;
@@ -214,7 +216,7 @@ export interface DndPrintInput {
   /** The SRD item catalog (weights); null until it loads, or when it does not. */
   catalog?: Catalog | null;
   /**
-   * Class, subclass, species and background names in the viewer's locale (UAT M10) and the packs'
+   * Class, subclass, species and background names in the viewer's locale and the packs'
    * subclass entries (a homebrew third caster); without them the print keeps the stored text.
    */
   casting?: CastingOptions;
@@ -314,7 +316,7 @@ function damageCantrip(gameData: Record<string, unknown> | undefined, ref: strin
 
 const tenth = (value: number) => Math.round(value * 10) / 10;
 
-export function buildDndPrintModel({ values, snapshotLabels, blanks, nameOf, compare = (a, b) => a.localeCompare(b), gameData, catalog = null, casting = {} }: DndPrintInput): DndPrintModel {
+export function buildDndPrintModel({ locale = "en", values, snapshotLabels, blanks, nameOf, compare = (a, b) => a.localeCompare(b), gameData, catalog = null, casting = {} }: DndPrintInput): DndPrintModel {
   const names = casting.names;
   const level = Math.max(1, num(values.level, 1));
 
@@ -364,7 +366,7 @@ export function buildDndPrintModel({ values, snapshotLabels, blanks, nameOf, com
       dc: null,
       dice: dice ? `${dice}${signedMod(damageMod)}` : signedMod(damageMod).replace(/^\+/, ""),
       damageType: labels.damageType.trim(),
-      notes: [labels.mastery.trim(), labels.notes.trim()].filter(Boolean).join(" · "),
+      notes: [labels.mastery.trim(), labels.notes.trim()].filter(Boolean).join(copyListSeparator(locale)),
       spellKey: null,
       ref: text(row.ref),
     }];
@@ -421,7 +423,7 @@ export function buildDndPrintModel({ values, snapshotLabels, blanks, nameOf, com
 
   const shortList = (list: string) => rows(values[list]).map((row) => nameOf(row).trim()).filter(Boolean);
   const masteries = rows(values.weaponMasteries)
-    .map((row) => [nameOf(row).trim(), text(row.mastery).trim()].filter(Boolean).join(" · "))
+    .map((row) => [nameOf(row).trim(), text(row.mastery).trim()].filter(Boolean).join(copyListSeparator(locale)))
     .filter(Boolean);
   const attunement = (["attunement1", "attunement2", "attunement3"] as const).map((id) => text(values[id]).trim());
 
@@ -431,7 +433,7 @@ export function buildDndPrintModel({ values, snapshotLabels, blanks, nameOf, com
     identity: {
       background: originName(values, "background", names).trim(),
       // Several classes: "Fighter 5 / Wizard 2" in the class box and each class's subclass in the
-      // subclass box (UAT m17), all in the viewer's locale.
+      // subclass box, all in the viewer's locale.
       className: classLine(values, { separator: " / ", level: String }, names, { subclasses: false }),
       species: originName(values, "species", names).trim(),
       lineage: text(values.lineage).trim(),

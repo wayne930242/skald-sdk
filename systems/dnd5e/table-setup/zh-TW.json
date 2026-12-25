@@ -7,7 +7,7 @@
     "deviceGm": "SRD、玩家自己的擴充包與 GM 的自製內容",
     "gmHomebrew": "GM 的自製內容",
     "options": {
-      "srd": "SRD（一律開啟）",
+      "srd": "SRD 5.2.1",
       "device": "玩家自己的擴充包",
       "gm": "GM 的自製內容"
     },
@@ -15,6 +15,10 @@
   },
   "dndShare": {
     "heading": "帶進這張桌的自製內容",
+    "picked": "{count} 項",
+    "choose": "選擇項目",
+    "copyFailed": "{copied}／{total} 項已複製到桌上",
+    "copyFailedHint": "按存檔通知的「重試」再複製一次。",
     "loading": "正在讀取自製內容…",
     "loadFailed": "讀不到這張桌的自製內容。",
     "retry": "重試",

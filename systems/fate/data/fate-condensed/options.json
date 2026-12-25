@@ -1,0 +1,732 @@
+{
+  "$schema": "skald/sheet-options/v1",
+  "slots": [
+    {
+      "id": "skills",
+      "label": "{{i18n:fateOptions.slots.skills}}",
+      "kind": "record",
+      "shape": {
+        "fields": [
+          {
+            "id": "option",
+            "label": "{{i18n:fateOptions.fields.option}}",
+            "kind": "choice",
+            "shape": {
+              "options": [
+                {
+                  "value": "condensed",
+                  "label": "{{i18n:fateOptions.choices.skills.condensed}}"
+                },
+                {
+                  "value": "core",
+                  "label": "{{i18n:fateOptions.choices.skills.core}}"
+                },
+                {
+                  "value": "short-actions",
+                  "label": "{{i18n:fateOptions.choices.skills.short-actions}}"
+                },
+                {
+                  "value": "short-approaches",
+                  "label": "{{i18n:fateOptions.choices.skills.short-approaches}}"
+                },
+                {
+                  "value": "short-aptitudes",
+                  "label": "{{i18n:fateOptions.choices.skills.short-aptitudes}}"
+                },
+                {
+                  "value": "short-attributes",
+                  "label": "{{i18n:fateOptions.choices.skills.short-attributes}}"
+                },
+                {
+                  "value": "short-relationships",
+                  "label": "{{i18n:fateOptions.choices.skills.short-relationships}}"
+                },
+                {
+                  "value": "short-roles",
+                  "label": "{{i18n:fateOptions.choices.skills.short-roles}}"
+                },
+                {
+                  "value": "short-themes",
+                  "label": "{{i18n:fateOptions.choices.skills.short-themes}}"
+                },
+                {
+                  "value": "short-values",
+                  "label": "{{i18n:fateOptions.choices.skills.short-values}}"
+                },
+                {
+                  "value": "custom",
+                  "label": "{{i18n:fateOptions.choices.skills.custom}}"
+                }
+              ]
+            }
+          },
+          {
+            "id": "skills",
+            "label": "{{i18n:fateOptions.fields.skills}}",
+            "kind": "table",
+            "shape": {
+              "columns": [
+                {
+                  "id": "id",
+                  "label": "{{i18n:fateOptions.columns.id}}",
+                  "type": "text"
+                },
+                {
+                  "id": "name",
+                  "label": "{{i18n:fateOptions.columns.name}}",
+                  "type": "text"
+                },
+                {
+                  "id": "link",
+                  "label": "{{i18n:fateOptions.columns.link}}",
+                  "type": "text",
+                  "optional": true
+                }
+              ],
+              "maxRows": 40
+            },
+            "optional": true
+          }
+        ]
+      },
+      "default": {
+        "option": "condensed"
+      },
+      "scope": "ongoing",
+      "targets": [
+        {
+          "data": "fateV2.preset.selection.skills",
+          "encode": "fate/skills"
+        },
+        {
+          "data": "fateV2.preset.custom.skills",
+          "encode": "fate/skills-custom"
+        }
+      ],
+      "editor": "fate/skills"
+    },
+    {
+      "id": "allocation",
+      "label": "{{i18n:fateOptions.slots.allocation}}",
+      "kind": "record",
+      "shape": {
+        "fields": [
+          {
+            "id": "option",
+            "label": "{{i18n:fateOptions.fields.option}}",
+            "kind": "choice",
+            "shape": {
+              "options": [
+                {
+                  "value": "pyramid",
+                  "label": "{{i18n:fateOptions.choices.allocation.pyramid}}"
+                },
+                {
+                  "value": "diamond",
+                  "label": "{{i18n:fateOptions.choices.allocation.diamond}}"
+                },
+                {
+                  "value": "fae",
+                  "label": "{{i18n:fateOptions.choices.allocation.fae}}"
+                },
+                {
+                  "value": "point-buy",
+                  "label": "{{i18n:fateOptions.choices.allocation.point-buy}}"
+                },
+                {
+                  "value": "custom",
+                  "label": "{{i18n:fateOptions.choices.allocation.custom}}"
+                }
+              ]
+            }
+          },
+          {
+            "id": "method",
+            "label": "{{i18n:fateOptions.fields.method}}",
+            "kind": "choice",
+            "shape": {
+              "options": [
+                {
+                  "value": "shape",
+                  "label": "{{i18n:fateOptions.methods.shape}}"
+                },
+                {
+                  "value": "pointBuy",
+                  "label": "{{i18n:fateOptions.methods.pointBuy}}"
+                }
+              ]
+            },
+            "optional": true
+          },
+          {
+            "id": "ranks",
+            "label": "{{i18n:fateOptions.fields.ranks}}",
+            "kind": "table",
+            "shape": {
+              "columns": [
+                {
+                  "id": "rank",
+                  "label": "{{i18n:fateOptions.columns.rank}}",
+                  "type": "number"
+                },
+                {
+                  "id": "count",
+                  "label": "{{i18n:fateOptions.columns.count}}",
+                  "type": "number"
+                }
+              ],
+              "maxRows": 10
+            },
+            "optional": true
+          },
+          {
+            "id": "budget",
+            "label": "{{i18n:fateOptions.fields.budget}}",
+            "kind": "number",
+            "shape": {
+              "min": 1,
+              "max": 100,
+              "integer": true
+            },
+            "optional": true
+          },
+          {
+            "id": "cap",
+            "label": "{{i18n:fateOptions.fields.cap}}",
+            "kind": "number",
+            "shape": {
+              "min": 1,
+              "max": 10,
+              "integer": true
+            },
+            "optional": true
+          }
+        ]
+      },
+      "default": {
+        "option": "pyramid"
+      },
+      "scope": "creation",
+      "targets": [
+        {
+          "data": "fateV2.preset.selection.allocation",
+          "encode": "fate/allocation"
+        },
+        {
+          "data": "fateV2.preset.custom.allocation",
+          "encode": "fate/allocation-custom"
+        }
+      ],
+      "editor": "fate/allocation"
+    },
+    {
+      "id": "stress",
+      "label": "{{i18n:fateOptions.slots.stress}}",
+      "kind": "record",
+      "shape": {
+        "fields": [
+          {
+            "id": "option",
+            "label": "{{i18n:fateOptions.fields.option}}",
+            "kind": "choice",
+            "shape": {
+              "options": [
+                {
+                  "value": "split",
+                  "label": "{{i18n:fateOptions.choices.stress.split}}"
+                },
+                {
+                  "value": "unified",
+                  "label": "{{i18n:fateOptions.choices.stress.unified}}"
+                },
+                {
+                  "value": "custom",
+                  "label": "{{i18n:fateOptions.choices.stress.custom}}"
+                }
+              ]
+            }
+          },
+          {
+            "id": "tracks",
+            "label": "{{i18n:fateOptions.fields.tracks}}",
+            "kind": "choice",
+            "shape": {
+              "options": [
+                {
+                  "value": "split",
+                  "label": "{{i18n:fateOptions.tracks.split}}"
+                },
+                {
+                  "value": "unified",
+                  "label": "{{i18n:fateOptions.tracks.unified}}"
+                }
+              ]
+            },
+            "optional": true
+          },
+          {
+            "id": "thresholds",
+            "label": "{{i18n:fateOptions.fields.thresholds}}",
+            "kind": "table",
+            "shape": {
+              "columns": [
+                {
+                  "id": "min",
+                  "label": "{{i18n:fateOptions.columns.min}}",
+                  "type": "number"
+                },
+                {
+                  "id": "boxes",
+                  "label": "{{i18n:fateOptions.columns.boxes}}",
+                  "type": "number"
+                }
+              ],
+              "maxRows": 10
+            },
+            "optional": true
+          }
+        ]
+      },
+      "default": {
+        "option": "split"
+      },
+      "scope": "ongoing",
+      "targets": [
+        {
+          "data": "fateV2.preset.selection.stress",
+          "encode": "fate/stress"
+        },
+        {
+          "data": "fateV2.preset.custom.stress",
+          "encode": "fate/stress-custom"
+        }
+      ],
+      "editor": "fate/stress"
+    },
+    {
+      "id": "injuries",
+      "label": "{{i18n:fateOptions.slots.injuries}}",
+      "kind": "record",
+      "shape": {
+        "fields": [
+          {
+            "id": "option",
+            "label": "{{i18n:fateOptions.fields.option}}",
+            "kind": "choice",
+            "shape": {
+              "options": [
+                {
+                  "value": "consequences",
+                  "label": "{{i18n:fateOptions.choices.injuries.consequences}}"
+                },
+                {
+                  "value": "conditions",
+                  "label": "{{i18n:fateOptions.choices.injuries.conditions}}"
+                },
+                {
+                  "value": "conditions-separate",
+                  "label": "{{i18n:fateOptions.choices.injuries.conditions-separate}}"
+                },
+                {
+                  "value": "custom",
+                  "label": "{{i18n:fateOptions.choices.injuries.custom}}"
+                }
+              ]
+            }
+          },
+          {
+            "id": "model",
+            "label": "{{i18n:fateOptions.fields.model}}",
+            "kind": "choice",
+            "shape": {
+              "options": [
+                {
+                  "value": "consequences",
+                  "label": "{{i18n:fateOptions.models.consequences}}"
+                },
+                {
+                  "value": "conditions",
+                  "label": "{{i18n:fateOptions.models.conditions}}"
+                }
+              ]
+            },
+            "optional": true
+          },
+          {
+            "id": "mild",
+            "label": "{{i18n:fateOptions.fields.mild}}",
+            "kind": "number",
+            "shape": {
+              "min": 1,
+              "max": 20,
+              "integer": true
+            },
+            "optional": true
+          },
+          {
+            "id": "moderate",
+            "label": "{{i18n:fateOptions.fields.moderate}}",
+            "kind": "number",
+            "shape": {
+              "min": 1,
+              "max": 20,
+              "integer": true
+            },
+            "optional": true
+          },
+          {
+            "id": "severe",
+            "label": "{{i18n:fateOptions.fields.severe}}",
+            "kind": "number",
+            "shape": {
+              "min": 1,
+              "max": 20,
+              "integer": true
+            },
+            "optional": true
+          },
+          {
+            "id": "extraMild",
+            "label": "{{i18n:fateOptions.fields.extraMild}}",
+            "kind": "number",
+            "shape": {
+              "min": 1,
+              "max": 10,
+              "integer": true
+            },
+            "optional": true
+          },
+          {
+            "id": "conditions",
+            "label": "{{i18n:fateOptions.fields.conditions}}",
+            "kind": "table",
+            "shape": {
+              "columns": [
+                {
+                  "id": "id",
+                  "label": "{{i18n:fateOptions.columns.id}}",
+                  "type": "text"
+                },
+                {
+                  "id": "name",
+                  "label": "{{i18n:fateOptions.columns.name}}",
+                  "type": "text"
+                },
+                {
+                  "id": "severity",
+                  "label": "{{i18n:fateOptions.columns.severity}}",
+                  "type": "text"
+                },
+                {
+                  "id": "value",
+                  "label": "{{i18n:fateOptions.columns.value}}",
+                  "type": "number"
+                },
+                {
+                  "id": "boxes",
+                  "label": "{{i18n:fateOptions.columns.boxes}}",
+                  "type": "number"
+                },
+                {
+                  "id": "track",
+                  "label": "{{i18n:fateOptions.columns.track}}",
+                  "type": "text",
+                  "optional": true
+                }
+              ],
+              "maxRows": 12
+            },
+            "optional": true
+          }
+        ]
+      },
+      "default": {
+        "option": "consequences"
+      },
+      "scope": "ongoing",
+      "targets": [
+        {
+          "data": "fateV2.preset.selection.injuries",
+          "encode": "fate/injuries"
+        },
+        {
+          "data": "fateV2.preset.custom.injuries",
+          "encode": "fate/injuries-custom"
+        }
+      ],
+      "editor": "fate/injuries"
+    },
+    {
+      "id": "extreme",
+      "label": "{{i18n:fateOptions.slots.extreme}}",
+      "kind": "record",
+      "shape": {
+        "fields": [
+          {
+            "id": "option",
+            "label": "{{i18n:fateOptions.fields.option}}",
+            "kind": "choice",
+            "shape": {
+              "options": [
+                {
+                  "value": "off",
+                  "label": "{{i18n:fateOptions.choices.extreme.off}}"
+                },
+                {
+                  "value": "srd",
+                  "label": "{{i18n:fateOptions.choices.extreme.srd}}"
+                },
+                {
+                  "value": "custom",
+                  "label": "{{i18n:fateOptions.choices.extreme.custom}}"
+                }
+              ]
+            }
+          },
+          {
+            "id": "value",
+            "label": "{{i18n:fateOptions.fields.extremeValue}}",
+            "kind": "number",
+            "shape": {
+              "min": 1,
+              "max": 20,
+              "integer": true
+            },
+            "optional": true
+          }
+        ]
+      },
+      "default": {
+        "option": "off"
+      },
+      "scope": "ongoing",
+      "targets": [
+        {
+          "data": "fateV2.preset.selection.extreme",
+          "encode": "fate/extreme"
+        },
+        {
+          "data": "fateV2.preset.custom.extreme",
+          "encode": "fate/extreme-custom"
+        }
+      ],
+      "editor": "fate/extreme"
+    },
+    {
+      "id": "ratings",
+      "label": "{{i18n:fateOptions.slots.ratings}}",
+      "kind": "record",
+      "shape": {
+        "fields": [
+          {
+            "id": "option",
+            "label": "{{i18n:fateOptions.fields.option}}",
+            "kind": "choice",
+            "shape": {
+              "options": [
+                {
+                  "value": "off",
+                  "label": "{{i18n:fateOptions.choices.ratings.off}}"
+                },
+                {
+                  "value": "srd",
+                  "label": "{{i18n:fateOptions.choices.ratings.srd}}"
+                },
+                {
+                  "value": "custom",
+                  "label": "{{i18n:fateOptions.choices.ratings.custom}}"
+                }
+              ]
+            }
+          },
+          {
+            "id": "min",
+            "label": "{{i18n:fateOptions.fields.min}}",
+            "kind": "number",
+            "shape": {
+              "min": 0,
+              "max": 10,
+              "integer": true
+            },
+            "optional": true
+          },
+          {
+            "id": "max",
+            "label": "{{i18n:fateOptions.fields.max}}",
+            "kind": "number",
+            "shape": {
+              "min": 0,
+              "max": 10,
+              "integer": true
+            },
+            "optional": true
+          },
+          {
+            "id": "weaponOnTie",
+            "label": "{{i18n:fateOptions.fields.weaponOnTie}}",
+            "kind": "toggle",
+            "shape": {},
+            "optional": true
+          },
+          {
+            "id": "armorZeroBoost",
+            "label": "{{i18n:fateOptions.fields.armorZeroBoost}}",
+            "kind": "toggle",
+            "shape": {},
+            "optional": true
+          }
+        ]
+      },
+      "default": {
+        "option": "off"
+      },
+      "scope": "ongoing",
+      "targets": [
+        {
+          "data": "fateV2.preset.selection.ratings",
+          "encode": "fate/ratings"
+        },
+        {
+          "data": "fateV2.preset.custom.ratings",
+          "encode": "fate/ratings-custom"
+        }
+      ],
+      "editor": "fate/ratings"
+    },
+    {
+      "id": "scale",
+      "label": "{{i18n:fateOptions.slots.scale}}",
+      "kind": "record",
+      "shape": {
+        "fields": [
+          {
+            "id": "option",
+            "label": "{{i18n:fateOptions.fields.option}}",
+            "kind": "choice",
+            "shape": {
+              "options": [
+                {
+                  "value": "off",
+                  "label": "{{i18n:fateOptions.choices.scale.off}}"
+                },
+                {
+                  "value": "srd",
+                  "label": "{{i18n:fateOptions.choices.scale.srd}}"
+                },
+                {
+                  "value": "custom",
+                  "label": "{{i18n:fateOptions.choices.scale.custom}}"
+                }
+              ]
+            }
+          },
+          {
+            "id": "tiers",
+            "label": "{{i18n:fateOptions.fields.tiers}}",
+            "kind": "table",
+            "shape": {
+              "columns": [
+                {
+                  "id": "id",
+                  "label": "{{i18n:fateOptions.columns.id}}",
+                  "type": "text"
+                },
+                {
+                  "id": "name",
+                  "label": "{{i18n:fateOptions.columns.name}}",
+                  "type": "text"
+                }
+              ],
+              "maxRows": 10
+            },
+            "optional": true
+          },
+          {
+            "id": "beforeRoll",
+            "label": "{{i18n:fateOptions.fields.beforeRoll}}",
+            "kind": "number",
+            "shape": {
+              "min": 0,
+              "max": 20,
+              "integer": true
+            },
+            "optional": true
+          },
+          {
+            "id": "afterSuccess",
+            "label": "{{i18n:fateOptions.fields.afterSuccess}}",
+            "kind": "number",
+            "shape": {
+              "min": 0,
+              "max": 20,
+              "integer": true
+            },
+            "optional": true
+          },
+          {
+            "id": "freeInvokes",
+            "label": "{{i18n:fateOptions.fields.freeInvokes}}",
+            "kind": "number",
+            "shape": {
+              "min": 0,
+              "max": 20,
+              "integer": true
+            },
+            "optional": true
+          }
+        ]
+      },
+      "default": {
+        "option": "off"
+      },
+      "scope": "ongoing",
+      "targets": [
+        {
+          "data": "fateV2.preset.selection.scale",
+          "encode": "fate/scale"
+        },
+        {
+          "data": "fateV2.preset.custom.scale",
+          "encode": "fate/scale-custom"
+        }
+      ],
+      "editor": "fate/scale"
+    },
+    {
+      "id": "pointBudget",
+      "label": "{{i18n:fateOptions.slots.pointBudget}}",
+      "kind": "number",
+      "shape": {
+        "min": 1,
+        "max": 100,
+        "integer": true
+      },
+      "default": 20,
+      "scope": "creation",
+      "targets": [
+        {
+          "data": "fateV2.preset.overrides.pointBudget",
+          "encode": "fate/point-budget"
+        }
+      ]
+    },
+    {
+      "id": "pointCap",
+      "label": "{{i18n:fateOptions.slots.pointCap}}",
+      "kind": "number",
+      "shape": {
+        "min": 1,
+        "max": 10,
+        "integer": true
+      },
+      "default": 4,
+      "scope": "creation",
+      "targets": [
+        {
+          "data": "fateV2.preset.overrides.pointCap",
+          "encode": "fate/point-cap"
+        }
+      ]
+    }
+  ]
+}

@@ -30,7 +30,7 @@ export interface GainsDraft {
   tools: readonly string[];
 }
 
-/** "Needs Strength 13, Charisma 13 (now 10/8)": the unmet scores in one list, the current ones after (UAT m12, m25). */
+/** "Needs Strength 13, Charisma 13 (now 10/8)": the unmet scores in one list, the current ones after. */
 export function usePrerequisiteText(): (missing: readonly Prerequisite[]) => string {
   const t = useTranslations("levelUp.multiclass");
   const tAbility = useTranslations("ability");
@@ -49,7 +49,7 @@ export function usePrerequisiteText(): (missing: readonly Prerequisite[]) => str
 
 /**
  * 新增職業: the classes not on the sheet, each with its prerequisite badge. Once one is picked the
- * list folds to that class and 更換, so the rest of the offer is in view (UAT M1).
+ * list folds to that class and 更換, so the rest of the offer is in view.
  */
 export function ClassPicker({ candidates, picked, onPick, onChange }: { candidates: ClassCandidate[]; picked: string | null; onPick: (id: string) => void; onChange: () => void }) {
   const t = useTranslations("levelUp.multiclass");
@@ -191,7 +191,7 @@ export function GainsSection({ plan, draft, onChange }: { plan: LevelUpPlan; dra
   );
 }
 
-/** Unarmored Defense of a new Barbarian or Monk, in its own 護甲等級 section (UAT m13): a checkbox while the sheet has none, else a note. */
+/** Unarmored Defense of a new Barbarian or Monk, in its own 護甲等級 section: a checkbox while the sheet has none, else a note. */
 export function UnarmoredSection({ plan, name, apply, onApply }: { plan: LevelUpPlan; name: string; apply: boolean; onApply: (apply: boolean) => void }) {
   const t = useTranslations("levelUp.multiclass.unarmored");
   const offer = plan.unarmoredDefense;

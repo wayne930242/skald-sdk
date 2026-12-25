@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { vi } from "vitest";
@@ -35,7 +35,8 @@ export interface DndHarness {
 
 let loaded: DndHarness | null = null;
 
-export async function loadDndHarness(): Promise<DndHarness> {
+/** `preload: false` leaves the tabs and their labels unloaded, for a test of their loading. */
+export async function loadDndHarness({ preload = true }: { preload?: boolean } = {}): Promise<DndHarness> {
   if (loaded) return loaded;
   globalThis.ResizeObserver ??= class {
     observe() {}
@@ -55,7 +56,7 @@ export async function loadDndHarness(): Promise<DndHarness> {
     gameData: local.gameData,
     runtime: { builtinTemplate: true },
   } as unknown as LoadedSystem;
-  await Promise.all([preloadPlayTabs(), loadEditMessages("zh-TW"), loadEconomyMessages("zh-TW"), import("../edit-layer")]);
+  if (preload) await Promise.all([preloadPlayTabs(), loadEditMessages("zh-TW"), loadEconomyMessages("zh-TW"), import("../edit-layer")]);
   loaded = { local, artifact, system };
   return loaded;
 }
@@ -64,6 +65,7 @@ export interface MountOptions {
   mode?: "play" | "edit";
   extra?: Record<string, unknown>;
   editable?: boolean;
+  updateData?: ComponentProps<typeof TemplateRenderer>["updateData"];
   overrides?: Record<string, unknown>;
   /** Default 1440 (wide layout). */
   width?: number;
@@ -76,6 +78,10 @@ export interface MountOptions {
    * openers) and the dialogs it mounts beside the sheet.
    */
   useHost?: (reference: ReferenceContextValue) => { playView?: Partial<DndPlayViewProps>; dialogs?: ReactNode };
+  /** What the host puts around the sheet (the session's `RollShortcutScope`). */
+  wrap?: (sheet: ReactNode) => ReactNode;
+  /** False when the sheet is not expected to come up (its labels fail to load). */
+  awaitSheet?: boolean;
 }
 
 export interface DndMounted {
@@ -134,6 +140,7 @@ export async function mountDnd(harness: DndHarness, options: MountOptions = {}):
           }))
         }
         setData={setData}
+        updateData={options.updateData}
         characterId="c-bran"
         formulaRuntime={{ templateVersionId: "v", artifact: harness.artifact, derivedOverrides: overrides as never }}
         onSetDerivedOverride={editable ? (fieldId, value) => {
@@ -163,9 +170,9 @@ export async function mountDnd(harness: DndHarness, options: MountOptions = {}):
     </NextIntlClientProvider>
   );
   await act(async () => {
-    render(<Sheet />, { wrapper });
+    render(options.wrap ? options.wrap(<Sheet />) : <Sheet />, { wrapper });
   });
-  await screen.findByRole("tab", { name: locale === "en" ? "Combat" : "戰鬥" });
+  if (options.awaitSheet !== false) await screen.findByRole("tab", { name: locale === "en" ? "Combat" : "戰鬥" });
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
   });

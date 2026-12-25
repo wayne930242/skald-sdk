@@ -1,0 +1,547 @@
+/* components/sheet/weapon-table.css
+ *
+ * 武器表（`coc-weapon-list` 的網頁版）：照紙本角色卡，一把武器一列，欄位標題只出現一次。
+ * 容器寬度 ≥ 720px 是單行表格（列高 36px，觸控裝置 44px）；較窄時每把武器排成兩行：
+ * 第一行是名稱與兩顆擲骰鈕（命中、傷害），第二行是技能與其餘欄位的小字。
+ * 版面切換用容器查詢，而不是視窗寬度：武器區旁邊可能有戰鬥數值欄或聊天欄，
+ * 視窗寬度判斷不了它實際分到多少。
+ *
+ * 顏色與字體都走主題 token（--foreground、--border、--muted、--font-display…），
+ * 所以硬派、溫馨、東方三種氛圍的淺色與深色都不用另外寫。
+ */
+
+.skald-weapon-table {
+  container-name: skald-weapons;
+  container-type: inline-size;
+  min-width: 0;
+  color: var(--sheet-fg, var(--foreground));
+}
+
+/* 容器查詢要求寬度由外面決定。CoC 範本的「武器＋戰鬥數值」列在手機會直排並置中
+ * （items-center），區塊寬度退成內容寬，容器便縮成 0。手機直排時讓武器區塊拉滿。
+ * 640px 是版面渲染器 sm 斷點，直排與橫排在那裡切換。 */
+@media (max-width: 639.98px) {
+  .skald-section:has(.skald-weapon-table) {
+    align-self: stretch;
+  }
+}
+
+.skald-weapon-table__frame {
+  border: 1px solid var(--sheet-border-strong, var(--foreground));
+  background: var(--sheet-surface, transparent);
+}
+
+.skald-weapon-table__head {
+  display: none;
+}
+
+.skald-weapon-table__row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  border-top: 1px solid var(--sheet-border, var(--border));
+}
+
+/* 框線與欄位標題（寬版）已經有一條線，第一列不再畫一條 */
+.skald-weapon-table__head + .skald-weapon-table__row {
+  border-top: 0;
+}
+
+.skald-weapon-table__line {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* 為右上角的移除鈕留位置 */
+.skald-weapon-table__line--main {
+  flex-wrap: wrap;
+  padding-inline-end: 2rem;
+}
+
+.skald-weapon-table__line--meta {
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 0.5rem;
+}
+
+/* 窄版：每個小欄位是「小標籤在上、值在下」；寬版有欄位標題，不需要 */
+.skald-weapon-table__label {
+  display: block;
+  font-size: 0.625rem;
+  line-height: 1.1;
+  color: var(--sheet-muted-fg, var(--muted-foreground));
+}
+
+.skald-weapon-table__cell {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+
+.skald-weapon-table__cell--field,
+.skald-weapon-table__cell--skill,
+.skald-weapon-table__levels {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.skald-weapon-table__levels {
+  display: flex;
+}
+
+.skald-weapon-table__levels__values {
+  display: flex;
+  font-size: 0.8125rem;
+}
+
+/* 名稱至少要有 9rem；旁邊放不下時自己佔一整行，折成兩行也讀得完 */
+.skald-weapon-table__cell--name {
+  flex: 1 1 9rem;
+  min-height: 2rem;
+}
+
+.skald-weapon-table__cell--damage {
+  flex: 0 0 7.5rem;
+}
+
+/* 很窄時名稱獨佔一行，兩行寬度足夠顯示整個長名稱；擲骰鈕與傷害排在下一行 */
+@container skald-weapons (max-width: 479.98px) {
+  .skald-weapon-table__cell--name {
+    flex-basis: 100%;
+  }
+}
+
+.skald-weapon-table__cell--field {
+  flex: 0 1 auto;
+}
+
+.skald-weapon-table__cell--skill {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 5rem;
+}
+
+.skald-weapon-table__skill-name {
+  max-width: 100%;
+  min-width: 0;
+  font-size: 0.8125rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skald-weapon-table__levels {
+  font-variant-numeric: tabular-nums;
+}
+
+.skald-weapon-table__levels__values > span + span::before {
+  content: "/";
+  margin-inline: 0.125rem;
+  opacity: 0.6;
+}
+
+.skald-weapon-table__input {
+  width: 100%;
+  min-width: 0;
+  height: 1.75rem;
+  padding: 0 0.25rem;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  outline: none;
+  text-overflow: ellipsis;
+}
+
+/* 名稱是 textarea：窄版最多折兩行；不支援 field-sizing 的瀏覽器固定給兩行高 */
+.skald-weapon-table__input--name {
+  display: block;
+  height: 2.5rem;
+  padding-block: 0.25rem;
+  line-height: 1.25;
+  resize: none;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+
+@supports (field-sizing: content) {
+  .skald-weapon-table__input--name {
+    field-sizing: content;
+    height: auto;
+    min-height: 1.75rem;
+    max-height: 2.5rem;
+  }
+}
+
+.skald-weapon-table__cell--field .skald-weapon-table__input {
+  width: 2.5rem;
+  height: 1.25rem;
+  padding: 0;
+  font-size: 0.8125rem;
+  text-align: left;
+}
+
+.skald-weapon-table__cell--field-wide .skald-weapon-table__input {
+  width: 4.5rem;
+}
+
+.skald-weapon-table__levels[data-empty] {
+  display: none;
+}
+
+/* 編輯模式：欄位底線一直在，讓人看得出哪裡能改 */
+.skald-weapon-table__input:not([readonly]) {
+  border-bottom-color: var(--sheet-border, var(--border));
+}
+
+.skald-weapon-table__input:not([readonly]):hover {
+  border-bottom-color: var(--sheet-muted-fg, var(--muted-foreground));
+}
+
+.skald-weapon-table__input:focus-visible {
+  border-bottom-color: var(--sheet-ring, var(--ring));
+  background: var(--sheet-surface-sunken, var(--muted));
+}
+
+.skald-weapon-table__input[aria-invalid="true"] {
+  color: var(--destructive);
+  border-bottom-color: var(--destructive);
+}
+
+.skald-weapon-table__input--center {
+  text-align: center;
+}
+
+.skald-weapon-table__roll {
+  flex: none;
+}
+
+.skald-weapon-table__action {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+}
+
+.skald-weapon-table__remove {
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  color: var(--sheet-muted-fg, var(--muted-foreground));
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--sheet-radius-sm, var(--radius-sm, 0.375rem));
+}
+
+.skald-weapon-table__remove:hover {
+  color: var(--destructive);
+  border-color: var(--sheet-border, var(--border));
+}
+
+.skald-weapon-table__remove:focus-visible {
+  outline: 2px solid var(--sheet-ring, var(--ring));
+  outline-offset: 1px;
+}
+
+.skald-weapon-table__empty {
+  padding: 0.5rem 0.625rem;
+  font-size: 0.875rem;
+  color: var(--sheet-muted-fg, var(--muted-foreground));
+}
+
+/* 觸控裝置：擲骰、移除與輸入框的點擊範圍都至少 44px，和武器卡一致 */
+@media (pointer: coarse) {
+  .skald-weapon-table__remove {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .skald-weapon-table__input {
+    height: 2.75rem;
+  }
+
+  .skald-weapon-table__input--name {
+    min-height: 2.75rem;
+    max-height: 3.5rem;
+  }
+
+  .skald-weapon-table__cell--field .skald-weapon-table__input {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .skald-weapon-table__cell--field-wide .skald-weapon-table__input {
+    width: 4.5rem;
+  }
+
+  .skald-weapon-table__cell--name {
+    min-height: 2.75rem;
+  }
+
+  .skald-weapon-table__line--main {
+    padding-inline-end: 2.75rem;
+  }
+}
+
+/* ---- 寬版：單行表格 ---- */
+
+@container skald-weapons (min-width: 720px) {
+  .skald-weapon-table__head,
+  .skald-weapon-table__row {
+    display: grid;
+    /* 武器｜技能｜擲骰｜%｜½｜⅕｜傷害｜擲骰｜射程｜攻擊｜彈藥｜故障｜移除
+       武器欄吃掉剩餘寬度（1fr），其餘欄位有上限，長名稱才讀得完 */
+    grid-template-columns:
+      minmax(9rem, 1fr) minmax(3.5rem, 4.5rem) 2rem 2.25rem 2rem 2rem
+      minmax(6.5rem, 8rem) 2rem minmax(3rem, 4.5rem) 3rem 2.75rem 3rem 2rem;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+  }
+
+  .skald-weapon-table__head {
+    font-family: var(--font-display, inherit);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    background: var(--sheet-surface-sunken, var(--muted));
+    border-bottom: 1px solid var(--sheet-border-strong, var(--foreground));
+  }
+
+  .skald-weapon-table__head > * {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 0.375rem;
+    border-left: 1px solid var(--sheet-border, var(--border));
+  }
+
+  .skald-weapon-table__head > :first-child {
+    justify-content: flex-start;
+    border-left: 0;
+  }
+
+  .skald-weapon-table__head > .skald-weapon-table__th--skill,
+  .skald-weapon-table__head > .skald-weapon-table__th--damage {
+    justify-content: flex-start;
+  }
+
+  .skald-weapon-table__row {
+    min-height: 2.25rem;
+  }
+
+  .skald-weapon-table__line {
+    display: contents;
+  }
+
+  .skald-weapon-table__label {
+    display: none;
+  }
+
+  .skald-weapon-table__line--main {
+    padding-inline-end: 0;
+  }
+
+  .skald-weapon-table__cell--field,
+  .skald-weapon-table__cell--skill {
+    flex-direction: row;
+    align-items: center;
+    max-width: none;
+  }
+
+  .skald-weapon-table__skill-name {
+    font-size: 0.875rem;
+  }
+
+  .skald-weapon-table__row > .skald-weapon-table__line > *,
+  .skald-weapon-table__levels__values > * {
+    min-width: 0;
+    padding: 0 0.375rem;
+    border-left: 1px solid var(--sheet-border, var(--border));
+    font-size: 0.875rem;
+    color: inherit;
+  }
+
+  /* 擲骰鈕與它前面的欄位同一格，不畫分隔線 */
+  .skald-weapon-table__row > .skald-weapon-table__line > .skald-weapon-table__cell--roll {
+    padding: 0 0.125rem;
+    border-left: 0;
+    justify-content: center;
+  }
+
+  .skald-weapon-table__row > .skald-weapon-table__line > *,
+  .skald-weapon-table__levels__values > * {
+    grid-row: 1;
+  }
+
+  .skald-weapon-table__cell--name {
+    grid-column: 1;
+    flex: none;
+    min-height: 0;
+    border-left: 0 !important;
+  }
+
+  .skald-weapon-table__cell--skill {
+    grid-column: 2;
+  }
+
+  .skald-weapon-table__cell--skill-roll {
+    grid-column: 3;
+  }
+
+  .skald-weapon-table__cell--pct {
+    grid-column: 4;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .skald-weapon-table__cell--half {
+    grid-column: 5;
+    justify-content: center;
+    color: var(--sheet-muted-fg, var(--muted-foreground)) !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .skald-weapon-table__cell--fifth {
+    grid-column: 6;
+    justify-content: center;
+    color: var(--sheet-muted-fg, var(--muted-foreground)) !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .skald-weapon-table__cell--damage {
+    grid-column: 7;
+    flex: none;
+  }
+
+  .skald-weapon-table__cell--damage-roll {
+    grid-column: 8;
+  }
+
+  .skald-weapon-table__cell--range {
+    grid-column: 9;
+  }
+
+  .skald-weapon-table__cell--attacks {
+    grid-column: 10;
+  }
+
+  .skald-weapon-table__cell--ammo {
+    grid-column: 11;
+  }
+
+  .skald-weapon-table__cell--malfunction {
+    grid-column: 12;
+  }
+
+  .skald-weapon-table__row .skald-weapon-table__cell--field .skald-weapon-table__input,
+  .skald-weapon-table__row .skald-weapon-table__cell--field-wide .skald-weapon-table__input {
+    width: 100%;
+    height: 1.75rem;
+    padding: 0 0.25rem;
+    font-size: 0.875rem;
+  }
+
+  .skald-weapon-table__input {
+    height: 2rem;
+  }
+
+  /* 寬版名稱固定單行 */
+  .skald-weapon-table__input--name {
+    field-sizing: fixed;
+    height: 2rem;
+    min-height: 0;
+    max-height: none;
+    padding-block: 0.4rem;
+    padding-inline: 0;
+    overflow: hidden;
+    white-space: pre;
+  }
+
+  .skald-weapon-table__cell--damage .skald-weapon-table__input,
+  .skald-weapon-table__cell--field .skald-weapon-table__input,
+  .skald-weapon-table__cell--field-wide .skald-weapon-table__input {
+    text-align: center;
+  }
+
+  .skald-weapon-table__levels,
+  .skald-weapon-table__levels[data-empty],
+  .skald-weapon-table__levels__values {
+    display: contents;
+  }
+
+  .skald-weapon-table__levels__values > span + span::before {
+    content: none;
+  }
+
+  .skald-weapon-table__action {
+    position: static;
+    grid-row: 1;
+    grid-column: 13;
+    align-self: center;
+    justify-self: center;
+  }
+
+  .skald-weapon-table__remove {
+    width: 1.75rem;
+    height: 1.75rem;
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+
+  .skald-weapon-table__row:hover .skald-weapon-table__remove,
+  .skald-weapon-table__remove:focus-visible {
+    opacity: 1;
+  }
+
+  .skald-weapon-table__row {
+    border-top: 1px solid var(--sheet-border, var(--border));
+  }
+
+  .skald-weapon-table__head + .skald-weapon-table__row {
+    border-top: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  @container skald-weapons (min-width: 720px) {
+    .skald-weapon-table__head,
+    .skald-weapon-table__row {
+      grid-template-columns:
+        minmax(9rem, 1fr) minmax(3.5rem, 4.5rem) 2.75rem 2.25rem 2rem 2rem
+        minmax(6.5rem, 8rem) 2.75rem minmax(3rem, 4.5rem) 3rem 2.75rem 3rem 2.75rem;
+    }
+
+    .skald-weapon-table__row {
+      min-height: 2.75rem;
+    }
+
+    .skald-weapon-table__remove {
+      opacity: 1;
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+
+    .skald-weapon-table__row .skald-weapon-table__input,
+    .skald-weapon-table__row .skald-weapon-table__cell--field .skald-weapon-table__input,
+    .skald-weapon-table__row .skald-weapon-table__cell--field-wide .skald-weapon-table__input {
+      height: 2.75rem;
+    }
+  }
+}
+
+@media print {
+  .skald-weapon-table__remove,
+  .skald-weapon-table__roll {
+    display: none;
+  }
+}

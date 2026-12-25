@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { DiceRoll } from "@skald/dice";
 import { clearRollSession, sendDiceRoll, setRollSession } from "@skald/sheet-sdk/modules/rolls/ui/stores/roll-session-store";
 import { RollSessionTransportBinding } from "@skald/sheet-sdk/modules/rolls/ui/stores/roll-session-transport";
-import { bindHostPort, defineHostPort, HostPortsProvider, useHostPort } from "./host-ports";
+import { bindHostPort, defineHostPort, HostPortsProvider, useHostPort, useOptionalHostPort } from "./host-ports";
 import { corePorts } from "./core-ports";
 
 const greeting = defineHostPort<(name: string) => string>("test.greeting");
@@ -38,6 +38,14 @@ describe("host ports", () => {
       </HostPortsProvider>
     );
     expect(renderHook(() => useHostPort(greeting)?.("Elin"), { wrapper: nested }).result.current).toBe("hi Elin");
+  });
+
+  it("reads a port lent only sometimes without logging its absence", () => {
+    const error = vi.spyOn(console, "error");
+    expect(renderHook(() => useOptionalHostPort(greeting)).result.current).toBeNull();
+    const outer = ({ children }: { children: ReactNode }) => <HostPortsProvider ports={[hello]}>{children}</HostPortsProvider>;
+    expect(renderHook(() => useOptionalHostPort(greeting)?.("Elin"), { wrapper: outer }).result.current).toBe("hello Elin");
+    expect(error).not.toHaveBeenCalled();
   });
 
   it("names each core port by its key", () => {

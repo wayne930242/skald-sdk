@@ -194,12 +194,19 @@ export interface WizardTableSetup {
   variables?: Array<WizardId | WizardTableSetupVariable>;
   /** Steps whose choice a GM may set, by step id. */
   steps?: Record<WizardId, WizardTableSetupStep>;
+  /**
+   * Variables the System's own table setup sets (its provider's `wizardSeed`), from items the GM
+   * already sets there, such as a rules module turned off. The setup page shows no field for them.
+   */
+  systemVariables?: WizardId[];
 }
 
 export interface WizardTableSetupVariable {
   var: WizardId;
   /** Defaults to the label of the fill input that sets the variable. */
   label?: LocalizedText;
+  /** One short line under the label on the setup page. */
+  hint?: LocalizedText;
 }
 
 export interface WizardTableSetupStep {
@@ -209,6 +216,8 @@ export interface WizardTableSetupStep {
   methods?: boolean;
   /** Defaults to the step's title. */
   label?: LocalizedText;
+  /** One short line under the label on the setup page. */
+  hint?: LocalizedText;
 }
 
 /** A value that lives only while the wizard runs and is never written to the Character. */
@@ -240,9 +249,10 @@ export interface WizardFieldTarget {
    * object holding a number, string or boolean under this key; that value's
    * type is the type the target accepts. A write keeps the other members and
    * starts from `defaultValue` while the Character has no object yet. Not
-   * together with `part`, and not as a fill input.
+   * together with `part`, and not as a fill input. The key may hold dots (a
+   * catalog id such as `scholar.compass`): it names the member, never a path.
    */
-  member?: WizardId;
+  member?: string;
 }
 
 export interface WizardVariableTarget {
@@ -402,6 +412,8 @@ export interface WizardFillInput {
 export interface WizardFillStep extends WizardStepBase {
   type: "fill";
   inputs: WizardFillInput[];
+  /** Optional table draws offered by a fill helper. Logged but never applied as field writes. */
+  suggestionRolls?: Record<string, { action: WizardMacroRef; count?: number }>;
 }
 
 // ---------------------------------------------------------------------------
@@ -482,11 +494,21 @@ export interface WizardPointBuyCost {
   lookup: string;
 }
 
+/**
+ * Extension E6 (prefilled run, ADR 0011 2026-12-06): keep the numbers the existing card has. Only a
+ * run started from a card offers it; every other run (a new card, a dry run) never sees it, so the
+ * step needs another method too. Targets are fields.
+ */
+export interface WizardKeepMethod extends WizardGenerateMethodBase {
+  kind: "keep";
+}
+
 export type WizardGenerateMethod =
   | WizardRollMethod
   | WizardRollWritesMethod
   | WizardPresetMethod
-  | WizardPointBuyMethod;
+  | WizardPointBuyMethod
+  | WizardKeepMethod;
 
 export interface WizardGenerateStep extends WizardStepBase {
   type: "generate";
@@ -600,6 +622,8 @@ export interface WizardGrantFold {
 }
 
 export interface WizardAllocateStep extends WizardStepBase {
+  /** Positive integer increment. Each target's change from its own baseline must be a multiple. */
+  unit?: number;
   /** Price the total increase across targets. Its sum must be a multiple of units; debit (sum / units) × cost. */
   price?: { balance: WizardId; units: number; cost: number };
   grantsFrom?: WizardGrantFold;
@@ -610,6 +634,8 @@ export interface WizardAllocateStep extends WizardStepBase {
     min: number;
     max: number;
     required?: string[];
+    /** Each selected target must receive a nonzero allocation. */
+    requireChange?: boolean;
     preselected?: WizardPreselectedTargets;
   };
   /** Adding entries (specializations, or plain items) while allocating. List targets only. */
@@ -898,6 +924,7 @@ export const WIZARD_ISSUE_CODES = [
   "wizard_macro_args",
   "wizard_macro_write_undeclared",
   "wizard_preset_length",
+  "wizard_keep_invalid",
   "wizard_hidden_step_needs_input",
   "wizard_bounds_conflict",
   "wizard_step_unreachable",

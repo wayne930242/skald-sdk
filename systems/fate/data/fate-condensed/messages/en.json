@@ -159,5 +159,115 @@
     "fantastic": "Fantastic (+6)",
     "epic": "Epic (+7)",
     "legendary": "Legendary (+8)"
+  },
+  "fateOptions": {
+    "slots": {
+      "skills": "Skill list",
+      "allocation": "Starting skills",
+      "stress": "Stress",
+      "injuries": "Injuries",
+      "extreme": "Extreme consequences",
+      "ratings": "Weapons and armor",
+      "scale": "Scale",
+      "pointBudget": "Point budget",
+      "pointCap": "Rating cap"
+    },
+    "fields": {
+      "option": "Rule",
+      "skills": "Skills",
+      "method": "Method",
+      "ranks": "Skills per rating",
+      "budget": "Points",
+      "cap": "Rating cap",
+      "tracks": "Stress tracks",
+      "thresholds": "Stress boxes",
+      "model": "Method",
+      "mild": "Mild consequence",
+      "moderate": "Moderate consequence",
+      "severe": "Severe consequence",
+      "extraMild": "Extra mild consequence",
+      "conditions": "Conditions",
+      "extremeValue": "Shifts absorbed",
+      "min": "Lowest rating",
+      "max": "Highest rating",
+      "weaponOnTie": "Weapons hit on a tie",
+      "armorZeroBoost": "Armor stopping a hit gives a boost",
+      "tiers": "Scale tiers",
+      "beforeRoll": "Bonus per tier before the roll",
+      "afterSuccess": "Bonus per tier after a success",
+      "freeInvokes": "Free invokes per tier"
+    },
+    "columns": {
+      "id": "ID",
+      "name": "Name",
+      "link": "Stress link",
+      "rank": "Rating",
+      "count": "Count",
+      "min": "Skill rating",
+      "boxes": "Boxes",
+      "severity": "Severity",
+      "value": "Value",
+      "track": "Harm type"
+    },
+    "methods": {
+      "shape": "Shape",
+      "pointBuy": "Point buy"
+    },
+    "tracks": {
+      "split": "Split tracks",
+      "unified": "Unified track"
+    },
+    "models": {
+      "consequences": "Consequences",
+      "conditions": "Conditions"
+    },
+    "choices": {
+      "skills": {
+        "condensed": "Fate Condensed",
+        "core": "Fate Core",
+        "short-actions": "Actions",
+        "short-approaches": "Approaches",
+        "short-aptitudes": "Aptitudes",
+        "short-attributes": "Attributes",
+        "short-relationships": "Relationships",
+        "short-roles": "Roles",
+        "short-themes": "Themes",
+        "short-values": "Values",
+        "custom": "Custom"
+      },
+      "allocation": {
+        "pyramid": "Pyramid",
+        "diamond": "Diamond",
+        "fae": "Approach spread (+3/+2/+2/+1/+1/+0)",
+        "point-buy": "Point buy",
+        "custom": "Custom"
+      },
+      "stress": {
+        "split": "Split tracks",
+        "unified": "Unified track",
+        "custom": "Custom"
+      },
+      "injuries": {
+        "consequences": "Consequences",
+        "conditions": "Conditions",
+        "conditions-separate": "Conditions (kept apart)",
+        "custom": "Custom"
+      },
+      "extreme": {
+        "off": "Off",
+        "srd": "Extreme consequences",
+        "custom": "Custom"
+      },
+      "ratings": {
+        "off": "Off",
+        "srd": "Weapon and armor ratings",
+        "custom": "Custom"
+      },
+      "scale": {
+        "off": "Off",
+        "srd": "Scale",
+        "custom": "Custom"
+      }
+    }
   }
 }

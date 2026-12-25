@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import type { RollConfig } from "@skald/dice/roll-expression";
 import { useRollOptional, type RollResultEvent } from "@skald/sheet-sdk/modules/rolls/ui/context/roll-context";
 import type { FateAspectKind, FateCharacterData } from "../../domain/character";
-import { applyFateInvoke, FATE_INVOKE_BONUS, type FateInvokeRefusal, type FateInvokeRequest, type FateRewardTarget } from "../../domain/invoke";
+import { applyFateInvoke, type FateInvokeRefusal, type FateInvokeRequest, type FateRewardTarget } from "../../domain/invoke";
 import { fateRecord, readFateAspects, readFateResources } from "../../domain/normalize";
 import {
   applyFateScaleAfterRoll,
@@ -24,10 +24,8 @@ import {
   captureFateRootDelivery,
   classifyFateDispatch,
   fateDeliveryMode,
-  liveFateSink,
   verifyFateChatBinding,
   type FateDeliveryMode,
-  type FateSinkReader,
 } from "./roll-delivery";
 import { claimFateReward, commitFateInvoke, markFateStuntsUsed, reverseFateInvoke, setFateReceiptStatus, type FateCommandVerdict } from "./roll-commands";
 import { useFateRollRules, type FateRollRules } from "./roll-rules";
@@ -40,19 +38,16 @@ import {
   setFateTrayRoll,
   unlockFateRoll,
   useFateRollStore,
-  type FateTableRollFailure,
   type FateTrayRoll,
 } from "./roll-store";
+import { fateRollDeps } from "./fate-roll-deps";
 import { fateRollStunts } from "./roll-stunts";
+import { useFateTableInvokes } from "./use-fate-table-invokes";
 import { settleFateTableMode, useFateTableMode } from "../table/use-fate-table";
 import {
   fateTableRootDelivery,
   FateTableRollError,
-  liveWait,
-  sendFateTableInvoke,
-  type FateTableInvokeRequest,
   type FateTableRootPosted,
-  type FateTableWait,
 } from "../table/table-rolls";
 
 /** The expression of every Fate v2 roll: four Fate dice plus the bonus, against the opposition. */
@@ -63,28 +58,6 @@ const correlationTag = customAlphabet("abcdefghjkmnpqrstuvwxyz23456789", 4);
 export type FateInvokeOutcome =
   | { ok: true; delivery: "posted" | "rejected" | "unknown" | "local" }
   | { ok: false; reason: FateInvokeRefusal | "busy" | "noRoll" | "settled" | "blocked" | "stale" | "editMode" };
-
-/** A table invoke: committed by the table, or why not (the table's code, or a local guard). */
-export type FateTableInvokeResult =
-  | { ok: true }
-  | { ok: false; reason: FateTableRollFailure | "busy" | "noRoll" | "settled" | "editMode" };
-
-/** Test seams for the transport and the dice of a reroll; production uses the live ones. */
-export interface FateRollDeps {
-  sink: FateSinkReader;
-  random: () => number;
-  /** Table commands: operation IDs (UUIDs, the receipts' key) and the wait between resends. */
-  operationId: () => string;
-  wait: FateTableWait;
-}
-
-const LIVE_DEPS: FateRollDeps = { sink: liveFateSink, random: () => Math.random(), operationId: () => crypto.randomUUID(), wait: liveWait };
-let deps: FateRollDeps = LIVE_DEPS;
-
-/** Replace the sink or the dice for a test; call with no argument to restore them. */
-export function setFateRollDeps(next?: Partial<FateRollDeps>) {
-  deps = next ? { ...LIVE_DEPS, ...next } : LIVE_DEPS;
-}
 
 function useStockLabel() {
   const t = useTranslations("aspect");
@@ -114,12 +87,11 @@ export function useFateRolls() {
   const stockLabel = useStockLabel();
   const rules = useFateRollRules(play.data);
   const scope = fateRollScope(roll?.characterId);
-  const tray = useFateRollStore((state) => state.rolls[scope]);
-  const busy = useFateRollStore((state) => state.busy[scope] === true);
   const tableFailure = useFateRollStore((state) => state.tableFailures[scope]);
   const tableRootPending = useFateRollStore((state) => state.tableRootPending[scope]);
   // Plan-r2 T3: an active table runs this copy's rolls and points; v2 everywhere else.
   const table = useFateTableMode();
+  const { tray, busy, invokeAtTable, confirmAtTable } = useFateTableInvokes(scope, table, play.structural);
 
   // The record as of the last render, read at confirm time (never the picker's snapshot).
   const dataRef = useRef(play.data);
@@ -128,7 +100,7 @@ export function useFateRolls() {
   }, [play.data]);
 
   const now = { characterId: roll?.characterId, onBehalf: roll?.onBehalf ?? false };
-  const deliveryMode = (current: FateTrayRoll): FateDeliveryMode => fateDeliveryMode(current.root, current.localAck, now, deps.sink);
+  const deliveryMode = (current: FateTrayRoll): FateDeliveryMode => fateDeliveryMode(current.root, current.localAck, now, fateRollDeps().sink);
 
   /** Roll a skill through the host roller, keeping only this call's result. */
   const rollSkill = async (skill: FatePlaySkill, label: string, options: FateRollOptions): Promise<boolean> => {
@@ -168,9 +140,9 @@ export function useFateRolls() {
       let posted: FateTableRootPosted | null = null;
       // At an active table the root goes out through the table's roll RPC, never the chat sink.
       const deliver = tableLink
-        ? fateTableRootDelivery(tableLink.port, deps.operationId(), { rating: skill.rating, bonus, opposition: options.opposition }, (value) => {
+        ? fateTableRootDelivery(tableLink.port, fateRollDeps().operationId(), { rating: skill.rating, bonus, opposition: options.opposition }, (value) => {
           posted = value;
-        }, deps.wait, (pending) => {
+        }, fateRollDeps().wait, (pending) => {
           // Unknown outcome: keep the operation; 「再確認一次」 resends it, or the player lets it go.
           setFateTableRootPending(scope, pending);
           setFateTableFailure(scope, "unavailable");
@@ -209,7 +181,7 @@ export function useFateRolls() {
           characterId: roll.characterId,
           characterName: roll.characterName,
           onBehalf: roll.onBehalf,
-        }, deps.sink);
+        }, fateRollDeps().sink);
       // The table totals the roll from what it was made with; an after-roll scale mode is not part of it.
       const pendingScale = options.scale && !beforeRoll && !tableLink ? options.scale : null;
       const snapshot = withPendingScale(
@@ -251,7 +223,7 @@ export function useFateRolls() {
       // IDs and time are fixed here, outside the updater: a replay of the command is a no-op.
       const context = { operationId: nanoid(), timestamp: new Date().toISOString() };
       const characterId = roll?.characterId ?? scope;
-      const applied = applyFateInvoke(current.snapshot, request, { readOnly: false, characterId, fatePoints, aspects: rows }, context, deps.random, rules);
+      const applied = applyFateInvoke(current.snapshot, request, { readOnly: false, characterId, fatePoints, aspects: rows }, context, fateRollDeps().random, rules);
       if (!applied.ok) return { ok: false, reason: applied.reason };
       const status = mode.mode === "chat" ? "pending" : "local";
       let verdict: FateCommandVerdict | undefined;
@@ -271,8 +243,8 @@ export function useFateRolls() {
       if (mode.mode !== "chat") return { ok: true, delivery: "local" };
 
       // Re-check immediately before the dispatch; a changed binding never falls back to another audience.
-      const binding = verifyFateChatBinding(mode.root, now, deps.sink);
-      const hadHandler = deps.sink.handlerIds().length > 0;
+      const binding = verifyFateChatBinding(mode.root, now, fateRollDeps().sink);
+      const hadHandler = fateRollDeps().sink.handlerIds().length > 0;
       let delivery: "posted" | "rejected" | "unknown" = "rejected";
       if (binding.ok && hadHandler) {
         const label = t("chat.followUp", { skill: current.skillLabel, effect: t(`chat.effect.${request.effect}`), tag: current.tag });
@@ -280,7 +252,7 @@ export function useFateRolls() {
           messageId: nanoid(), timestamp: new Date(), root: mode.root, userName: binding.userName,
           snapshot, result: resolveFateRoll(snapshot, rules), label,
         });
-        delivery = classifyFateDispatch(await deps.sink.dispatch(message), hadHandler);
+        delivery = classifyFateDispatch(await fateRollDeps().sink.dispatch(message), hadHandler);
       }
       play.update((previous) => setFateReceiptStatus(previous, context.operationId, delivery, ["pending"]));
       patchFateTrayRoll(scope, current.snapshot.rootRollId, (tray) => ({
@@ -288,86 +260,6 @@ export function useFateRolls() {
         revisions: tray.revisions.map((revision) => (revision.operationId === context.operationId ? { ...revision, status: delivery } : revision)),
       }));
       return { ok: true, delivery };
-    } finally {
-      unlockFateRoll(scope);
-    }
-  };
-
-  /**
-   * One invoke on a table root: the table pays (wallet, GM pool or a held free invoke), applies +2
-   * or its own reroll and posts the follow-up, all at once; the tray then shows the table's faces.
-   * An unknown outcome keeps the operation, so `confirmAtTable` resends it unchanged.
-   */
-  const sendAtTable = async (
-    current: FateTrayRoll, request: FateTableInvokeRequest, operationId: string,
-  ): Promise<FateTableInvokeResult> => {
-    if (table.kind !== "table" || current.root.kind !== "table" || table.link.tableId !== current.root.tableId) {
-      setFateTableFailure(scope, "readOnly");
-      return { ok: false, reason: "readOnly" };
-    }
-    setFateTableFailure(scope, undefined);
-    const label = t("chat.followUp", { skill: current.skillLabel, effect: t(`chat.effect.${request.effect}`), tag: current.tag });
-    const outcome = await sendFateTableInvoke({ port: table.link.port, root: current.root, request, operationId, label, wait: deps.wait });
-    const rootRollId = current.snapshot.rootRollId;
-    if (!outcome.ok) {
-      setFateTableFailure(scope, outcome.code);
-      patchFateTrayRoll(scope, rootRollId, (tray) => ({
-        ...tray,
-        // Unknown: keep it to resend as is; refused: nothing was paid.
-        tablePending: outcome.code === "unavailable" ? { operationId, request } : undefined,
-      }));
-      return { ok: false, reason: outcome.code };
-    }
-    const { faces, rollRevision } = outcome.value;
-    const payment = request.source === "grant" ? "free" as const : "paid" as const;
-    patchFateTrayRoll(scope, rootRollId, (tray) => {
-      if (tray.root.kind !== "table") return tray;
-      const parent = tray.snapshot;
-      const snapshot = {
-        ...parent,
-        resultId: operationId,
-        parentResultId: parent.resultId,
-        faces,
-        modifiers: [...parent.modifiers, {
-          kind: "invoke" as const, aspectId: request.aspectKey, payment, effect: request.effect, operationId,
-          value: request.effect === "plus2" ? FATE_INVOKE_BONUS : 0,
-        }],
-      };
-      return {
-        ...tray,
-        snapshot,
-        root: { ...tray.root, revision: rollRevision },
-        revisions: [...tray.revisions, { operationId, request: { aspectId: request.aspectKey, payment, effect: request.effect }, parent, status: "posted" }],
-        tableLabels: { ...tray.tableLabels, [request.aspectKey]: request.label },
-        tablePending: undefined,
-      };
-    });
-    table.link.refresh();
-    return { ok: true };
-  };
-
-  const invokeAtTable = async (request: FateTableInvokeRequest): Promise<FateTableInvokeResult> => {
-    const current = useFateRollStore.getState().rolls[scope];
-    if (!current || current.root.kind !== "table") return { ok: false, reason: "noRoll" };
-    if (play.structural) return { ok: false, reason: "editMode" };
-    if (current.settled) return { ok: false, reason: "settled" };
-    if (current.tablePending) return { ok: false, reason: "busy" };
-    if (!lockFateRoll(scope)) return { ok: false, reason: "busy" };
-    try {
-      return await sendAtTable(current, request, deps.operationId());
-    } finally {
-      unlockFateRoll(scope);
-    }
-  };
-
-  /** Resend the table invoke whose outcome is unknown, with its operation ID: it lands at most once. */
-  const confirmAtTable = async (): Promise<FateTableInvokeResult> => {
-    const current = useFateRollStore.getState().rolls[scope];
-    const pending = current?.tablePending;
-    if (!current || !pending) return { ok: false, reason: "noRoll" };
-    if (!lockFateRoll(scope)) return { ok: false, reason: "busy" };
-    try {
-      return await sendAtTable(current, pending.request, pending.operationId);
     } finally {
       unlockFateRoll(scope);
     }

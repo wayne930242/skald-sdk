@@ -3,7 +3,7 @@ import { zhWithheld } from "../../__tests__/zh-withheld";
 import { entriesToText } from "../entries-to-text";
 import { loadOverlay } from "../load-corpus";
 
-/** UAT A2-04: the zh-TW Divine Order and Primal Order texts name their training in Chinese. */
+/** The zh-TW Divine Order and Primal Order texts name their training in Chinese. */
 describe("zh-TW class option texts (T4f)", () => {
   it.for([
     ["保護者", "classFeature-cleric", "classFeature:cleric/protector-l1", ["軍用武器", "重甲"]],

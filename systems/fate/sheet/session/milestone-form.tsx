@@ -1,4 +1,8 @@
 "use client";
+import { Checkbox } from "@skald/sheet-sdk/components/ui/checkbox";
+import { useLocale } from "next-intl";
+import { FieldSelect, FieldSelectItem, FieldSelectTrigger } from "@skald/sheet-sdk/components/ui/field-select";
+import { SelectValue, SelectContent } from "@skald/sheet-sdk/components/ui/select";
 import { use, useState } from "react";
 import { Button } from "@skald/sheet-sdk/components/ui/button";
 import { Input } from "@skald/sheet-sdk/components/ui/input";
@@ -11,17 +15,10 @@ import { stuntProse } from "../stunts/commands";
 import { newOperation } from "./commands";
 import { useSessionLabels } from "./labels";
 import { milestoneState, previewMilestone, type MilestoneDraft } from "./milestone";
-let catalogPromise: ReturnType<typeof loadFatePresetCatalog> | undefined;
-function getCatalog() {
-  if (!catalogPromise) {
-    catalogPromise = loadFatePresetCatalog();
-    catalogPromise.catch(() => {
-      catalogPromise = undefined;
-    });
-  }
-  return catalogPromise;
-}
+import { retryableLoad } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
+const getCatalog = retryableLoad(loadFatePresetCatalog);
 export function MilestoneForm({ kind, close }: { kind: "minor" | "major"; close: () => void }) {
+  const locale = useLocale();
   const t = useSessionLabels(),
     name = useSkillName(),
     catalog = use(getCatalog()),
@@ -45,18 +42,19 @@ export function MilestoneForm({ kind, close }: { kind: "minor" | "major"; close:
   ) => (
     <label>
       {label}
-      <select
-        className="block w-full rounded border p-2"
-        value={value}
-        onChange={(e) => change(e.target.value)}
-      >
-        <option value="">{t("select")}</option>
-        {items.map((i) => (
-          <option value={i.id} key={i.id}>
-            {i.label}
-          </option>
-        ))}
-      </select>
+      <FieldSelect value={value} onValueChange={(selectedValue) => change(selectedValue)}>
+        <FieldSelectTrigger className="w-full rounded border p-2">
+          <SelectValue />
+        </FieldSelectTrigger>
+        <SelectContent>
+          <FieldSelectItem value="">{t("select")}</FieldSelectItem>
+          {items.map((i) => (
+            <FieldSelectItem value={i.id} key={i.id}>
+              {i.label}
+            </FieldSelectItem>
+          ))}
+        </SelectContent>
+      </FieldSelect>
     </label>
   );
   const setL = (lateral: FateLateralOption | null) => set({ ...d, lateral });
@@ -125,7 +123,7 @@ export function MilestoneForm({ kind, close }: { kind: "minor" | "major"; close:
         select(
           t("stunt"),
           l.stuntId,
-          s.stunts.map((st) => ({ id: st.id, label: st.title || stuntProse(st) || t("stunt") })),
+          s.stunts.map((st) => ({ id: st.id, label: st.title || stuntProse(st, locale) || t("stunt") })),
           (id) => setL({ ...l, stuntId: id }),
         )}
       {(l?.kind === "rewriteStunt" || l?.kind === "purchaseStunt") && (
@@ -139,11 +137,10 @@ export function MilestoneForm({ kind, close }: { kind: "minor" | "major"; close:
         <>
           <div>
             {(["refresh", "secondSkillPoint"] as const).map((k) => (
-              <label key={k} className="block">
-                <input
-                  type="checkbox"
+              <label key={k} className="flex items-center gap-2">
+                <Checkbox
                   checked={gm[k]}
-                  onChange={(e) => set({ ...d, gm: { ...gm, [k]: e.target.checked } })}
+                  onCheckedChange={(checked) => set({ ...d, gm: { ...gm, [k]: checked === true } })}
                 />
                 {t(k)}
               </label>
@@ -173,31 +170,30 @@ export function MilestoneForm({ kind, close }: { kind: "minor" | "major"; close:
               const recovering = fateRecoveryStatus(i, s.boundaries) !== "untreated";
               return (
                 <div key={i.key}>
-                  <label>
-                    <input
-                      type="checkbox"
+                  <label className="flex items-center gap-2">
+                    <Checkbox
                       checked={
                         recovering
                           ? (d.clear?.includes(i.key) ?? false)
                           : Object.hasOwn(d.beginRecovery ?? {}, i.key)
                       }
-                      onChange={(e) => {
+                      onCheckedChange={(checked) => {
                         if (recovering)
                           set({
                             ...d,
-                            clear: e.target.checked
+                            clear: checked === true
                               ? [...(d.clear ?? []), i.key]
                               : d.clear?.filter((k) => k !== i.key),
                           });
                         else {
                           const begin = { ...d.beginRecovery };
-                          if (e.target.checked) begin[i.key] = i.renamable ? "" : i.text;
+                          if (checked === true) begin[i.key] = i.renamable ? "" : i.text;
                           else delete begin[i.key];
                           set({ ...d, beginRecovery: begin });
                         }
                       }}
                     />
-                    {i.text} · {t(recovering ? "clear" : "treat")}
+                    {i.text}, {t(recovering ? "clear" : "treat")}
                   </label>
                   {i.renamable && Object.hasOwn(d.beginRecovery ?? {}, i.key) && (
                     <Input

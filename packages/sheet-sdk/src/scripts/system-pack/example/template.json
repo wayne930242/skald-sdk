@@ -8,13 +8,21 @@
   "pages": [
     {
       "id": "main",
-      "layout": { "type": "stack" },
+      "layout": { "type": "stack", "direction": "column", "gap": "md" },
       "children": [
         { "type": "field-ref", "fieldId": "name" },
         { "type": "field-ref", "fieldId": "origin" },
-        { "type": "field-ref", "fieldId": "might" },
-        { "type": "field-ref", "fieldId": "grace" },
-        { "type": "field-ref", "fieldId": "wits" },
+        {
+          "type": "section",
+          "id": "attributes",
+          "title": "屬性",
+          "layout": { "type": "grid", "columns": 3, "gap": "md" },
+          "children": [
+            { "type": "field-ref", "fieldId": "might" },
+            { "type": "field-ref", "fieldId": "grace" },
+            { "type": "field-ref", "fieldId": "wits" }
+          ]
+        },
         { "type": "field-ref", "fieldId": "oil" },
         { "type": "field-ref", "fieldId": "gear" }
       ]

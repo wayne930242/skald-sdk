@@ -117,6 +117,9 @@ export function createRollEvaluator(
 
       // Build evaluation context
       const evalContext: Record<string, number> = {
+        // Callers normally supply the dice before modifiers; when grading a final total
+        // instead, they can provide the unmodified dice as `natural`.
+        natural: rolled,
         ...context,
         rolled,
         target,

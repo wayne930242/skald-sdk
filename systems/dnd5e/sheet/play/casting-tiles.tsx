@@ -1,6 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { copyClauseSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
+import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@skald/sheet-sdk/lib/utils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@skald/sheet-sdk/components/ui/select";
 import { OverrideMark } from "@skald/sheet-sdk/modules/character/ui/derived/override-mark";
@@ -17,6 +18,7 @@ export const TILE = "flex flex-col items-center justify-center gap-1 rounded-xl 
 
 /** One casting class's ability, save DC and attack tiles on a multiclass sheet. */
 export function CastingTiles({ caster }: { caster: CastingClass }) {
+  const copyClausePunctuation = copyClauseSeparator(useLocale());
   const t = useTranslations("play");
   const tAbility = useTranslations("ability");
   const tRenderer = useTranslations("renderer");
@@ -48,7 +50,7 @@ export function CastingTiles({ caster }: { caster: CastingClass }) {
           {dc}
         </div>
       )}
-      <PlayRollButton onEdit={() => open("spellcasting")} roll={fieldRoll(schema, "spellAttack")} data={{ ...values, spellAttack: caster.attack }} label={`${t("spells.attack")} · ${caster.name}`} icon={false} aria-label={`${t("spells.attack")} · ${caster.name} ${signed(caster.attack)}`} className={cn(TILE, "h-auto rounded-xl font-normal")}>
+      <PlayRollButton onEdit={() => open("spellcasting")} roll={fieldRoll(schema, "spellAttack")} data={{ ...values, spellAttack: caster.attack }} label={`${t("spells.attack")}${copyClausePunctuation}${caster.name}`} icon={false} aria-label={`${t("spells.attack")}${copyClausePunctuation}${caster.name} ${signed(caster.attack)}`} className={cn(TILE, "h-auto rounded-xl font-normal")}>
         <span className="flex flex-col items-center gap-1">
           <span className="text-xs text-muted-foreground">{t("spells.attack")}</span>
           <span className="text-xl font-semibold">{signed(caster.attack)}{start && <OverrideMark fieldId="spellAttack" />}</span>
@@ -73,7 +75,7 @@ export function CastingClassControl({ spell, name }: { spell: Record<string, unk
     .filter((sheetClass) => sheetClass.start || sheetClass.classId)
     .map((sheetClass) => ({ ...sheetClass, name: className(sheetClass.classId, sheetClass.name, names) }));
   const current = text(spell.castingClass);
-  // A background's or feat's spell (Magic Initiate) or a species' spell belongs to no class: it shows its source (UAT M5).
+  // A background's or feat's spell (Magic Initiate) or a species' spell belongs to no class: it shows its source.
   const source = spellSourceOf(spell);
   if (source && !(editing && editable)) {
     const key = `spellSource.${source}`;

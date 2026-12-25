@@ -64,6 +64,7 @@ export default defineConfig([
   },
   ...systemImports("fate"),
   ...systemImports("dnd5e"),
+  ...systemImports("coc7e"),
   {
     files: ["packages/sheet-sdk/src/**/*.tsx", "systems/**/*.tsx", "apps/previewer/**/*.tsx"],
     rules: {

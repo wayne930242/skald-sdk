@@ -1,5 +1,6 @@
 "use client";
 
+import { InlinePending } from "@skald/sheet-sdk/components/ui/inline-pending";
 import { useMemo } from "react";
 import { useViewState, type LiftedViewState, type MonsterViewState } from "../reference/view-state";
 import { BookOpen, Search } from "lucide-react";
@@ -8,7 +9,8 @@ import { Badge } from "@skald/sheet-sdk/components/ui/badge";
 import { Button } from "@skald/sheet-sdk/components/ui/button";
 import { Input } from "@skald/sheet-sdk/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@skald/sheet-sdk/components/ui/select";
-import { crValue, useIndexRows } from "./use-index-rows";
+import { useIndexRows } from "./use-index-rows";
+import { CR_STEPS, crValue, SIZES, typesOf } from "../reference/creature-index";
 import type { MonsterPreset } from "./reference-view";
 import type { ReferenceContextValue } from "./use-reference-context";
 import { packLabel } from "./pack-label";
@@ -20,8 +22,6 @@ import { packLabel } from "./pack-label";
  */
 
 const ALL = "__all__";
-const CR_STEPS = ["0", "1/8", "1/4", "1/2", ...Array.from({ length: 30 }, (_, index) => String(index + 1))];
-const SIZES = ["T", "S", "M", "L", "H", "G"];
 const LIST_LIMIT = 200;
 
 interface MonsterRow {
@@ -32,18 +32,6 @@ interface MonsterRow {
   types: string[];
   sizes: string[];
   pack: boolean;
-}
-
-function typesOf(value: unknown): string[] {
-  if (typeof value === "string") return [value];
-  if (Array.isArray(value)) return value.filter((item): item is string => typeof item === "string");
-  if (value && typeof value === "object") {
-    const base = (value as { type?: unknown }).type;
-    if (typeof base === "string") return [base];
-    const choose = (base as { choose?: unknown } | undefined)?.choose;
-    return Array.isArray(choose) ? choose.filter((item): item is string => typeof item === "string") : [];
-  }
-  return [];
 }
 
 export function MonsterBrowser({
@@ -147,7 +135,7 @@ export function MonsterBrowser({
         </Select>
       </div>
       {index === null ? (
-        <p className="text-sm text-muted-foreground">{tRef("loading")}</p>
+        <InlinePending showLabel className="text-sm text-muted-foreground" label={tRef("loading")} />
       ) : filtered.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("empty")}</p>
       ) : (

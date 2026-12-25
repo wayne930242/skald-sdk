@@ -1,0 +1,10 @@
+{
+  "portraitMenu": {
+    "add": "加上頭像",
+    "empty": "{name}還沒有頭像",
+    "device": "從裝置選擇圖片檔",
+    "create": "捏臉",
+    "createHint": "用部件組出角色頭像，確認後才存入",
+    "createHintWide": "用部件組出頭像\n確認後才存入"
+  }
+}

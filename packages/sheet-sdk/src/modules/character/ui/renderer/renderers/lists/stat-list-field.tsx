@@ -14,7 +14,7 @@ import type { Field, StatListColumn, StatListField } from "@skald/types/schema";
 import { useSystemOptional } from "@skald/sheet-sdk/components/providers";
 import { useSystemPluginUi } from "@skald/sheet-sdk/modules/systems/ui/system-plugin-provider";
 import { useSchemaI18n } from "@skald/sheet-sdk/lib/i18n/use-schema-i18n";
-import { toPlainJson } from "@skald/sheet-sdk/modules/character/domain/sheets/plain-json";
+import { toPlainJson } from "@skald/sheet-sdk/lib/plain-json";
 import { useFieldDisplay } from "../../field-display";
 import { registerFieldRenderer, type FieldRendererProps } from "../../registry";
 import { useRollOptional } from "@skald/sheet-sdk/modules/rolls/ui/context/roll-context";

@@ -12,7 +12,7 @@ import type { ReferenceContextValue } from "../use-reference-context";
 
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 vi.mock("../../reference/load-corpus", async () => ({
-  loadReferenceMessages: async () => (await import("@skald/system-dnd5e/data/dnd5e-2024/messages/reference/zh-TW.json")).default,
+  loadReferenceMessages: Object.assign(async () => (await import("@skald/system-dnd5e/data/dnd5e-2024/messages/reference/zh-TW.json")).default, { retry: () => {} }),
   loadEnglishCorpus: async () => ({}),
 }));
 vi.mock("../play/edit-messages", async (importOriginal) => ({

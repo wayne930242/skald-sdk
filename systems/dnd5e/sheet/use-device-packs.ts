@@ -13,13 +13,16 @@ import { dndPackSourcePort, type PackScope } from "./pack-source-port";
  *
  * With a `scope` (a table copy whose setup takes the GM's homebrew), the view holds the table's
  * shared copies too: the mount reads them from the cache, and once a picker has asked for a check,
- * a scope that arrives or changes later is checked as well.
+ * a scope that arrives or changes later is checked as well. When the host says its packs changed
+ * (`subscribe`), the view is read again.
  */
 export function useDevicePacks(scope?: PackScope): { packs: EffectivePacks | null; revalidate: () => void } {
   const source = useHostPort(dndPackSourcePort);
   const [packs, setPacks] = useState<EffectivePacks | null>(null);
   const [checked, setChecked] = useState(false);
+  const [changes, setChanges] = useState(0);
   const tableId = scope?.tableId;
+  useEffect(() => source?.subscribe?.(() => setChanges((count) => count + 1)), [source]);
   useEffect(() => {
     if (!source) return;
     let live = true;
@@ -32,7 +35,7 @@ export function useDevicePacks(scope?: PackScope): { packs: EffectivePacks | nul
     return () => {
       live = false;
     };
-  }, [source, checked, tableId]);
+  }, [source, checked, tableId, changes]);
   const revalidate = useCallback(() => {
     if (source) setChecked(true);
   }, [source]);

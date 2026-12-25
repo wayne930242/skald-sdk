@@ -10,8 +10,8 @@ import { corePorts } from "./core-ports";
 import { useHostPort } from "./host-ports";
 
 export interface SystemExtensionsView {
-  /** "loading" until the host answered for this System; then "ready" (an empty list included). */
-  readonly status: "loading" | "ready";
+  /** "loading" until the host answered for this System; then "ready" (an empty list included) or "failed". */
+  readonly status: "loading" | "ready" | "failed";
   readonly extensions: readonly SystemExtensionSummary[];
   /** One part of an extension of this System; null when the caller does not read it. */
   load(extensionSlug: string, part: SystemExtensionPart, locale: string): Promise<unknown>;
@@ -22,21 +22,21 @@ export interface SystemExtensionsView {
 const EMPTY: readonly SystemExtensionSummary[] = [];
 
 /**
- * The private extensions of `systemSlug` the signed-in caller reads (ADR 0021), asked of the host
+ * The extensions of `systemSlug` the signed-in caller reads, asked of the host
  * once per mount and System. Call it only where extension content is about to be shown (a rules
  * chapter opened, a wizard step listing extension options), never on a sheet's first load. A host
  * that registers no `systemExtensions` port has none; pass null to ask nothing.
  */
 export function useSystemExtensions(systemSlug: string | null): SystemExtensionsView {
   const port = useHostPort(corePorts.systemExtensions) ?? NO_SYSTEM_EXTENSIONS;
-  const [answer, setAnswer] = useState<{ systemSlug: string; extensions: readonly SystemExtensionSummary[] } | null>(null);
+  const [answer, setAnswer] = useState<{ systemSlug: string; extensions: readonly SystemExtensionSummary[] | null } | null>(null);
 
   useEffect(() => {
     if (systemSlug === null) return;
     let live = true;
     port.list(systemSlug).then(
       (extensions) => live && setAnswer({ systemSlug, extensions }),
-      () => live && setAnswer({ systemSlug, extensions: EMPTY }),
+      () => live && setAnswer({ systemSlug, extensions: null }),
     );
     return () => {
       live = false;
@@ -54,9 +54,9 @@ export function useSystemExtensions(systemSlug: string | null): SystemExtensions
     [port, systemSlug],
   );
 
-  const current = systemSlug !== null && answer?.systemSlug === systemSlug ? answer.extensions : null;
+  const current = answer?.systemSlug === systemSlug ? answer.extensions : undefined;
   return {
-    status: systemSlug === null || current !== null ? "ready" : "loading",
+    status: systemSlug !== null && current === undefined ? "loading" : current === null ? "failed" : "ready",
     extensions: current ?? EMPTY,
     load,
     loadAsset,

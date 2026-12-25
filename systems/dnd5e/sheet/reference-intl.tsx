@@ -28,6 +28,8 @@ export function ReferenceIntl({ children }: { children: ReactNode }) {
     if (loaded) return;
     let live = true;
     // A failed chunk load stays unhandled, so it reaches the error reporting; the next open retries.
+    loadReferenceMessages.retry(locale);
+    loadPlayMessages.retry(locale);
     void Promise.all([loadReferenceMessages(locale), loadPlayMessages(locale)]).then(([reference, play]) => {
       const { homebrewFrom, gmHomebrew, gmHomebrewFrom } = play;
       const value = { ...reference, referenceUi: { ...reference.referenceUi, homebrewFrom, gmHomebrew, gmHomebrewFrom } };

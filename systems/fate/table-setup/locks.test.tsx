@@ -1,3 +1,4 @@
+import { chooseFieldValue, openFieldSelect } from "@skald/sheet-sdk/testing/field-select";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -14,6 +15,7 @@ import { loadFatePresetCatalog, type FatePresetCatalog, type FatePresetLabels } 
 import { FatePlayContext, type FatePlayContextValue } from "../sheet/play/play-context";
 import { FatePresetDialog } from "../sheet/presets/preset-dialog";
 import type { FateTableSetupConfig } from "./config";
+import { FATE_CUSTOM_OPTION, fateCustomDefinition, type FateAxisValue } from "../domain/custom";
 
 // D1, D2 (ADR 0016 S2): a table copy's recipe dialog cannot move a locked item off the table's
 // value; defaults stay free; a vault card (no port) is unaffected.
@@ -79,7 +81,7 @@ describe("the recipe dialog of a table copy", () => {
     open({}, port(unifiedLocked));
     const select = within(axis("stress")).getByRole("combobox");
     expect(select).toBeEnabled();
-    expect([...select.querySelectorAll("option")].map((option) => option.value)).toEqual(["split", "unified"]);
+    expect([...openFieldSelect(select).querySelectorAll<HTMLElement>('[role="option"]')].map((option) => option.dataset.fieldValue)).toEqual(["split", "unified"]);
   });
 
   it("disables shortcuts that would move a locked axis", () => {
@@ -113,7 +115,45 @@ describe("the recipe dialog of a table copy", () => {
     expect(screen.queryByRole("button", { name: text.tableNoticeLabel })).not.toBeInTheDocument();
     const select = within(axis("stress")).getByRole("combobox");
     expect(select).toBeEnabled();
-    fireEvent.change(select, { target: { value: "unified" } });
-    expect(select).toHaveValue("unified");
+    chooseFieldValue(select, "unified");
+    expect(select).toHaveTextContent(/unified/i);
+  });
+
+  describe("with the recipe in the template's option slots (ADR 0031, W3)", () => {
+    const customStress: FateAxisValue<"stress"> = { option: FATE_CUSTOM_OPTION, tracks: "unified", thresholds: [{ min: 0, boxes: 4 }] };
+    const optionsPort = (values: Record<string, unknown>, locksApply = true): TableSetupSheetPort => ({
+      tableId: "t1",
+      locksApply,
+      setup: { config: { schema: TABLE_SETUP_SCHEMA, options: { values: values as never } }, revision: 2 },
+      appliedRevision: 1,
+      ApplyPrompt: () => null,
+    });
+
+    it("lets a card keep its own value or take the table's custom rule, and applies the table's definition", () => {
+      const update = open({}, optionsPort({ stress: { value: customStress, policy: "locked" } }));
+      const select = within(axis("stress")).getByRole("combobox");
+      expect([...openFieldSelect(select).querySelectorAll<HTMLElement>('[role="option"]')].map((option) => option.dataset.fieldValue)).toEqual(["split", "custom"]);
+      chooseFieldValue(select, "custom");
+      fireEvent.click(screen.getByRole("button", { name: text.apply }));
+      const next = update.mock.calls[0][0]({});
+      expect(next.fateV2.preset.selection.stress).toBe("custom");
+      expect(next.fateV2.preset.custom.stress).toEqual(fateCustomDefinition("stress", customStress));
+    });
+
+    it("offers the table's rule to a card whose own custom rule differs", () => {
+      const own = fateCustomDefinition("stress", { ...customStress, thresholds: [{ min: 0, boxes: 9 }] });
+      const data = { fateV2: { preset: { selection: { stress: "custom" }, custom: { stress: own } } } };
+      const update = open(data, optionsPort({ stress: { value: customStress, policy: "locked" } }));
+      expect(within(axis("stress")).getByText(text.lockedByTable)).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: text.useTableRule }));
+      expect(screen.queryByRole("button", { name: text.useTableRule })).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: text.apply }));
+      expect(update.mock.calls[0][0](data).fateV2.preset.custom.stress).toEqual(fateCustomDefinition("stress", customStress));
+    });
+
+    it("locks a catalog pick from the slots like the older setup did", () => {
+      open({ fateV2: { preset: { selection: { stress: "unified" } } } }, optionsPort({ stress: { value: { option: "unified" }, policy: "locked" } }));
+      expect(within(axis("stress")).getByRole("combobox")).toBeDisabled();
+    });
   });
 });

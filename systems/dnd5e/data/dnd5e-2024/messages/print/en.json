@@ -161,12 +161,12 @@
       "thunder": "thunder"
     },
     "spellbook": {
-      "index": "Spellbook · Index",
+      "index": "Spellbook, Index",
       "legend": "◆ always prepared   ● prepared   ○ not prepared; find full text by spell name",
       "name": "Spell",
       "level": "Lvl",
       "prepared": "Prep",
-      "crm": "C · R · M",
+      "crm": "C, R, M",
       "castingTime": "Casting Time",
       "range": "Range",
       "levelTitle": "Level {level}",
@@ -177,6 +177,9 @@
       "materialBadge": "Material",
       "notes": "Notes: ",
       "higher": "Using a Higher-Level Spell Slot: ",
+      "statSeparator": " · ",
+      "statLabelSeparator": " ",
+      "materialComponent": "M ({material})",
       "stats": {
         "school": "School",
         "castingTime": "Casting Time",

@@ -1,5 +1,6 @@
 "use client";
 
+import { copyClauseSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
 import { use, useMemo, useState } from "react";
 import { Minus, Plus, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -32,6 +33,7 @@ type Row = Record<string, unknown>;
 const ALL = "all";
 
 export function ShopDialog({ catalog, start, onClose }: { catalog: Catalog; start: boolean; onClose: () => void }) {
+  const copyClausePunctuation = copyClauseSeparator(useLocale());
   const t = useTranslations("economy.shop");
   const tEconomy = useTranslations("economy");
   const tDamage = useTranslations("play.damageType");
@@ -102,7 +104,7 @@ export function ShopDialog({ catalog, start, onClose }: { catalog: Catalog; star
 
   return (
     <Dialog open onOpenChange={(next) => !next && finish()}>
-      <DialogContent className="flex max-h-[92vh] max-w-2xl flex-col" data-shop-dialog={start ? "start" : "shop"}>
+      <DialogContent size="reading" className="flex flex-col" data-shop-dialog={start ? "start" : "shop"}>
         <DialogHeader>
           <DialogTitle>{start ? t("startTitle") : t("title")}</DialogTitle>
           <DialogDescription>{start ? t("startHint") : t("srdOnly")}</DialogDescription>
@@ -139,8 +141,8 @@ export function ShopDialog({ catalog, start, onClose }: { catalog: Catalog; star
         <div className="space-y-2 border-t border-border pt-3 text-sm">
           <p className="flex flex-wrap gap-x-3 tabular-nums" data-shop-totals>
             <span className="font-semibold">{t("total", { cost: price(cost) })}</span>
-            <span>・{t("have", { have: gp(have) })}</span>
-            <span className={cn(short && "font-semibold text-destructive")}>・{short ? t("short") : t("after", { after: gp(have - cost) })}</span>
+            <span>{copyClausePunctuation}{t("have", { have: gp(have) })}</span>
+            <span className={cn(short && "font-semibold text-destructive")}>{copyClausePunctuation}{short ? t("short") : t("after", { after: gp(have - cost) })}</span>
           </p>
           <label className="flex min-h-9 items-center gap-2">
             <Checkbox checked={attacks} onCheckedChange={(checked) => setAttacks(checked === true)} />
@@ -166,6 +168,7 @@ function englishName(names: Record<string, Record<string, string> | undefined>, 
 }
 
 function ShopRow({ item, name, qty, onQty, price }: { item: CatalogItem; name: string; qty: number; onQty: (qty: number) => void; price: (cp: number) => string }) {
+  const copyClausePunctuation = copyClauseSeparator(useLocale());
   const t = useTranslations("economy.shop");
   const tEconomy = useTranslations("economy");
   const locale = useLocale();
@@ -175,7 +178,7 @@ function ShopRow({ item, name, qty, onQty, price }: { item: CatalogItem; name: s
       <span className="min-w-0 truncate font-medium">{name}</span>
       <span className="col-start-1 row-start-2 text-xs text-muted-foreground tabular-nums sm:col-start-auto sm:row-start-auto sm:text-right sm:text-sm sm:text-foreground">
         {price(item.costCp ?? 0)}
-        <span className="sm:hidden"> · {weight}</span>
+        <span className="sm:hidden">{copyClausePunctuation}{weight}</span>
       </span>
       <span className="hidden text-right text-sm text-muted-foreground tabular-nums sm:block">{weight}</span>
       <span className="row-span-2 flex items-center gap-1 sm:row-span-1">

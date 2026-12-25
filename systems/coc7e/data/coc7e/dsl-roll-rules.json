@@ -1,0 +1,49 @@
+{
+  "$schema": "../schemas/roll-rules.schema.json",
+  "default": "coc7",
+  "rules": {
+    "coc7": {
+      "type": "roll-under",
+      "dice": "1d100",
+      "description": "Percentile check with half and fifth thresholds",
+      "successLevels": [
+        {
+          "id": "fumble",
+          "label": "大失敗",
+          "condition": "{{@rolled == 100 || (@rolled >= 96 && @target < 50)}}",
+          "style": "fumble"
+        },
+        {
+          "id": "critical",
+          "label": "大成功",
+          "condition": "{{@rolled == 1 && @target > 1}}",
+          "style": "critical"
+        },
+        {
+          "id": "extreme",
+          "label": "極難成功",
+          "condition": "{{@rolled > 1 && @rolled <= @target /floor 5}}",
+          "style": "success"
+        },
+        {
+          "id": "hard",
+          "label": "困難成功",
+          "condition": "{{@rolled > @target /floor 5 && @rolled <= @target /floor 2}}",
+          "style": "success"
+        },
+        {
+          "id": "regular",
+          "label": "成功",
+          "condition": "{{@rolled > @target /floor 2 && @rolled <= @target}}",
+          "style": "success"
+        },
+        {
+          "id": "failure",
+          "label": "失敗",
+          "condition": "{{@rolled > @target}}",
+          "style": "failure"
+        }
+      ]
+    }
+  }
+}

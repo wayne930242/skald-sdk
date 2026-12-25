@@ -1,5 +1,6 @@
 "use client";
 
+import { copyListSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
 import { useEffect, useState } from "react";
 import { entriesToText, type EntriesTextOptions } from "../../reference/entries-to-text";
 import { stampOf } from "../../homebrew/domain/rows";
@@ -68,7 +69,11 @@ export function loadRowText(
   const key = `${context.locale}\u0000${ref}\u0000${fragment}`;
   let found = cache.get(key);
   if (!found) {
-    found = readText(context, ref, fragment, options).catch(() => null);
+    // A failed load shows nothing and is forgotten, so the next read tries again.
+    found = readText(context, ref, fragment, options).catch(() => {
+      cache.delete(key);
+      return null;
+    });
     cache.set(key, found);
   }
   return found;
@@ -198,7 +203,7 @@ export function catalogName(context: ReferenceContextValue, row: Record<string, 
   }
   const parsed = splitRef(ref);
   const known = parsed && (context.names[parsed.kind]?.[parsed.id] ?? context.englishNames[parsed.kind]?.[parsed.id]);
-  // A named choice's pick (Hunter's Prey: Colossus Slayer) follows the catalog name (UAT F005).
+  // A named choice's pick (Hunter's Prey: Colossus Slayer) follows the catalog name.
   return known ? withRowOption(context.token, context.nameOf(ref), row, labels) : null;
 }
 
@@ -234,5 +239,5 @@ export function spellLine(context: ReferenceContextValue, spell: Record<string, 
   const game = gameSpellOf(context, spell);
   const castingTime = context.token(game?.castingTime || text(spell.castingTime));
   const range = context.token(game?.range || text(spell.range));
-  return [castingTime, range].filter(Boolean).join(" · ");
+  return [castingTime, range].filter(Boolean).join(copyListSeparator(context.locale));
 }

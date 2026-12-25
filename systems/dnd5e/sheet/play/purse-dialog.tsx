@@ -1,5 +1,6 @@
 "use client";
 
+import { copyClauseSeparator, copyListSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
 import { useId, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -57,6 +58,7 @@ function CoinSelect({ value, onChange, id }: { value: Coin; onChange: (coin: Coi
 const blank = (): Record<Coin, string> => ({ cp: "", sp: "", ep: "", gp: "", pp: "" });
 
 export function PurseDialog({ onClose }: { onClose: () => void }) {
+  const copyClausePunctuation = copyClauseSeparator(useLocale());
   const t = useTranslations("economy.purse");
   const tCoin = useTranslations("field");
   const locale = useLocale();
@@ -110,13 +112,13 @@ export function PurseDialog({ onClose }: { onClose: () => void }) {
   const weight = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(coinWeight(purse));
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="max-w-lg" data-purse-dialog>
+      <DialogContent data-purse-dialog>
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription className="tabular-nums" data-purse-total>
-            {COINS.map((coin) => `${tCoin(coin)} ${purse[coin]}`).join("・")}
+            {COINS.map((coin) => `${tCoin(coin)} ${purse[coin]}`).join(copyListSeparator(locale))}
             <br />
-            {t("total", { gp: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(totalCp(purse) / 100) })}・{t("weight", { value: weight })}
+            {t("total", { gp: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(totalCp(purse) / 100) })}{copyClausePunctuation}{t("weight", { value: weight })}
           </DialogDescription>
         </DialogHeader>
         <Tabs

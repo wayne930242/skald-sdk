@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@skald/sheet-sdk/components/ui/dialog";
 import { ToggleGroup, ToggleGroupItem } from "@skald/sheet-sdk/components/ui/toggle-group";
+import { useFocusReturn } from "@skald/sheet-sdk/components/ui/use-focus-return";
 import {
   nextRollOptions,
   thresholdsFor,
@@ -77,10 +78,11 @@ export function RollOptionsFrame({ title, onRoll: roll, rollLabel, children }: R
   const t = useTranslations("dice");
   const tCommon = useTranslations("common");
   const rollButtonRef = React.useRef<HTMLButtonElement>(null);
+  const focusReturn = useFocusReturn();
 
   return (
     <DialogContent
-      className="gap-5 sm:max-w-md"
+      size="md" className="gap-5"
       aria-describedby={undefined}
       // 預設的 × 讀作英文 Close；改用下方本地化的關閉鈕
       showCloseButton={false}
@@ -88,18 +90,24 @@ export function RollOptionsFrame({ title, onRoll: roll, rollLabel, children }: R
       // 先聚焦「擲骰」：打開就能直接按 Enter
       onOpenAutoFocus={(event) => {
         event.preventDefault();
+        focusReturn.remember();
         rollButtonRef.current?.focus();
       }}
+      onCloseAutoFocus={focusReturn.restore}
       // 視窗是 portal，事件仍會沿 React 樹冒到角色卡的列上；擋在這裡
       onClick={stop}
       onContextMenu={stop}
       onKeyDown={(event) => {
         event.stopPropagation();
         if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-        // 按鈕自己處理 Enter：選項改選、關閉鈕關、擲骰鈕擲
-        if ((event.target as HTMLElement).closest("button")) return;
+        // Shift+Enter 開窗後，按住的 Enter 會跟著焦點移到擲骰鈕，須取消原生點擊。
+        const button = (event.target as HTMLElement).closest("button");
+        if (button) {
+          if (button === rollButtonRef.current && event.repeat) event.preventDefault();
+          return;
+        }
         event.preventDefault();
-        roll();
+        if (!event.repeat) roll();
       }}
     >
       <DialogHeader>

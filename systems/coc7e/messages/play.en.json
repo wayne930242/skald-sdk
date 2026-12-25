@@ -1,0 +1,143 @@
+{
+  "cocPlay": {
+    "tabs": {
+      "skills": "Skills",
+      "combat": "Combat",
+      "investigator": "Investigator",
+      "backstory": "Backstory"
+    },
+    "vitals": {
+      "hp": "HP",
+      "san": "Sanity",
+      "mp": "Magic points",
+      "luck": "Luck",
+      "short": {
+        "hp": "HP",
+        "san": "SAN",
+        "mp": "MP",
+        "luck": "Luck"
+      },
+      "value": "{name} {current} / {max}",
+      "valueNoMax": "{name} {current}",
+      "markHint": "Tick the investigator's current conditions.",
+      "flag": {
+        "indefinite": "Indefinite insanity"
+      },
+      "sanLoss": {
+        "day": "Today SAN {loss, plural, =0 {0} other {−#}} / {threshold}"
+      },
+      "singleLoss": {
+        "coc7e": "Temporary insanity at {value}"
+      },
+      "overridden": "Overridden",
+      "editVital": "Edit {name}",
+      "checkSan": "Sanity check",
+      "rollLuck": "Roll {name}",
+      "justLost": "{name} (−{amount})",
+      "openHp": "Take damage or heal",
+      "dyingTile": "{name} (dying)",
+      "recordLoss": "Log a past loss",
+      "recordLossHint": "Enter the Sanity points lost earlier. If you already deducted them, leave current SAN unchanged.",
+      "mythosHistory": {
+        "coc7e": "Prior Mythos-related insanity (+1 Cthulhu Mythos next time)"
+      },
+      "sanReset": {
+        "reset": {
+          "day": "New day"
+        }
+      }
+    },
+    "combatStats": {
+      "mov": "MOV {value}",
+      "damageBonus": "Damage bonus {value}",
+      "build": "Build {value}",
+      "armor": "Armor {value}"
+    },
+    "skills": {
+      "search": "Search skills (Spot Hidden, Handgun…)",
+      "filter": {
+        "all": "All",
+        "pinned": "Favorites",
+        "marked": "Ticked",
+        "occupation": "Occupation"
+      },
+      "pinHint": "Tap ☆ to add a favorite",
+      "mark": "{name} improvement tick",
+      "fractions": "Hard {half}, Extreme {fifth}",
+      "occupation": "Occupation skill",
+      "unnamedSlot": "{name} (unnamed)",
+      "missingSpecialty": "{name} (specialty not specified)",
+      "numberedShortcut": "{number} · {name}",
+      "editHint": "Tap a skill to change its points and specialty name; tap the briefcase to mark an occupation skill",
+      "occupationMark": "Mark {name} as an occupation skill",
+      "occupationUnmark": "Unmark {name} as an occupation skill",
+      "occupationAlways": "Credit Rating is always an occupation skill"
+    },
+    "attributes": {
+      "title": "Characteristics",
+      "hint": "Tap to roll",
+      "roll": "Roll {name}: {value}",
+      "label": "{name} {abbr}",
+      "edit": "Edit {name}: {value}",
+      "editHint": "Tap to edit"
+    },
+    "investigator": {
+      "age": "age {age}",
+      "birthplace": "Born in {place}",
+      "residence": "Lives in {place}",
+      "player": "Player {name}",
+      "derived": "Derived values",
+      "startSan": "Starting SAN",
+      "credit": "Credit and assets",
+      "gear": "Gear"
+    },
+    "backstory": {
+      "edit": "Edit {name}",
+      "save": "Save",
+      "cancel": "Cancel",
+      "locked": "Locked",
+      "unfilled": "Empty: {names}",
+      "fill": "Fill in",
+      "pick": "Which one?"
+    },
+    "edit": {
+      "banner": "Edit mode: change characteristics, occupation, skill points and other basics.",
+      "setup": "This investigator is still being built: fill in the basics, then press Finish to start playing.",
+      "finish": "Finish"
+    },
+    "loading": "Loading…",
+    "separator": {
+      "list": ", ",
+      "dot": ", "
+    },
+    "dock": {
+      "pushOrLuck": "Push or spend Luck"
+    },
+    "sanCheck": {
+      "title": "Sanity check",
+      "current": "SAN {value}",
+      "lossLabel": "Loss (success / failure)",
+      "success": "Loss on a success",
+      "failure": "Loss on a failure",
+      "invalid": "Write it as dice, like 0/1D6",
+      "mythos": "The source is of the Cthulhu Mythos",
+      "mythosHint": {
+        "coc7e": "Gain +{award} Cthulhu Mythos on temporary or indefinite insanity"
+      },
+      "rules": "A Sanity roll cannot be pushed and takes no bonus or penalty dice; a fumble loses the maximum",
+      "roll": "Roll (target ≤{target})",
+      "label": "Sanity check, loss {pair}",
+      "labelMythos": "Sanity check, loss {pair}, Mythos source",
+      "labelNoLoss": "SAN check",
+      "labelNoLossMythos": "SAN check (Mythos source)",
+      "deferHint": "If the Keeper hasn’t announced the loss yet, leave both fields blank. You can enter it on the result after rolling."
+    },
+    "actions": {
+      "label": "Rules actions",
+      "damage": "Take damage",
+      "improvement": "Improvement ({count})",
+      "development": "Development",
+      "developmentMarked": "Development ({count, plural, one {# tick} other {# ticks}})"
+    }
+  }
+}

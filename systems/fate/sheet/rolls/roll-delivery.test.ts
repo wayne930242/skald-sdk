@@ -55,6 +55,8 @@ describe("follow-up message", () => {
       id: "m-1", type: "simple", visibility: "gm", rolls: [1, 0, -1, 1], total: 5, notation: "4dF+4",
       comparator: ">=", targetValue: 3, successLevel: "success", characterId: "c-1", onBehalf: true, rollerId: "u-1",
     });
+    // Names its root, so a secret one is not announced again
+    expect(message.followUpOf).toBe(chat.entryId);
     expect(message).not.toHaveProperty("followsRollId");
     expect(message).not.toHaveProperty("pushed");
   });

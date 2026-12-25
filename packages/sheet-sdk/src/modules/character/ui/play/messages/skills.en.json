@@ -1,0 +1,12 @@
+{
+  "searchLabel": "Search skills",
+  "clear": "Clear search",
+  "filters": "Skill filters",
+  "pinnedGroup": "Favorites",
+  "pin": "Add {name} to favorites",
+  "unpin": "Remove {name} from favorites",
+  "mark": "Mark {name}",
+  "roll": "Roll {name}: {value}",
+  "empty": "No skills match.",
+  "edit": "Edit {name}: {value}"
+}

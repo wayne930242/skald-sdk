@@ -4,11 +4,13 @@ import IntlMessageFormat from "intl-messageformat";
 import en from "@skald/system-dnd5e/data/dnd5e-2024/messages/print/en.json";
 import zhTW from "@skald/system-dnd5e/data/dnd5e-2024/messages/print/zh-TW.json";
 import { loadEnglishCorpus } from "../../reference/load-corpus";
-import { componentsText, durationText, spellStats, type SpellStatLabels } from "../spell-stats";
+import { durationText, spellStats, type SpellStatLabels } from "../spell-stats";
 
 function labels(locale: "en" | "zh-TW"): SpellStatLabels {
   const catalog = (locale === "en" ? en : zhTW).dndPrint;
   return {
+    list: (items) => items.join(catalog.separator),
+    material: (material) => String(new IntlMessageFormat(catalog.spellbook.materialComponent, locale).format({ material })),
     school: (code) => (catalog.school as Record<string, string>)[code] ?? null,
     duration: (key, values) =>
       String(new IntlMessageFormat((catalog.duration as Record<string, string>)[key], locale).format(values)),
@@ -37,9 +39,11 @@ describe("spell stat line", () => {
   });
 
   it("components with the material, or the row's M flag without meta", () => {
-    expect(componentsText(meta(spellOne, "spell:alarm").components, {})).toBe("V, S, M (a bell and silver wire)");
-    expect(componentsText(undefined, { material: true })).toBe("M");
-    expect(componentsText(undefined, {})).toBe("");
+    const line = { castingTime: "", range: "" };
+    const english = labels("en");
+    expect(spellStats(meta(spellOne, "spell:alarm"), {}, line, english).components).toBe("V, S, M (a bell and silver wire)");
+    expect(spellStats(null, { material: true }, line, english).components).toBe("M");
+    expect(spellStats(null, {}, line, english).components).toBe("");
   });
 
   it.skipIf(zhWithheld("messages/print/zh-TW.json"))("Fireball and Alarm from the corpus meta", () => {
@@ -51,7 +55,7 @@ describe("spell stat line", () => {
       components: "V, S, M (a ball of bat guano and sulfur)",
       duration: "Instantaneous",
     });
-    expect(spellStats(meta(spellOne, "spell:alarm"), {}, line, labels("zh-TW"))).toMatchObject({ school: "防護", duration: "8 小時" });
+    expect(spellStats(meta(spellOne, "spell:alarm"), {}, line, labels("zh-TW"))).toMatchObject({ school: "防護", components: "V、S、M（a bell and silver wire）", duration: "8 小時" });
     expect(spellStats(null, { material: true }, line, labels("zh-TW"))).toEqual({ school: "", castingTime: "Action", range: "150 feet", components: "M", duration: "" });
   });
 });

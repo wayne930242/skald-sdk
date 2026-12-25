@@ -120,7 +120,7 @@ const SUCCESS_LEVEL: Record<FateOutcome, string> = { fail: "failure", tie: "tie"
 /**
  * The follow-up message for a completed invoke: actual faces and total, the root's audience and
  * attribution, a generic translated label with the root's short tag. No aspect text, no
- * `followsRollId`, no push or Luck fields: it is a plain new roll message.
+ * `followsRollId`, no push or Luck fields: a plain new roll message that names its root (`followUpOf`).
  */
 export function buildFateFollowUp(input: {
   messageId: string;
@@ -141,6 +141,7 @@ export function buildFateFollowUp(input: {
     ...(root.characterId ? { characterId: root.characterId } : {}),
     ...(root.characterName ? { characterName: root.characterName } : {}),
     ...(root.onBehalf && root.characterId ? { onBehalf: true as const } : {}),
+    followUpOf: root.entryId,
     visibility: root.audience,
     type: "simple",
     notation: `4dF${modifier < 0 ? "-" : "+"}${Math.abs(modifier)}`,

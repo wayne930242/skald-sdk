@@ -11,7 +11,7 @@ export function poolCaption(pool: PoolOutcome, t: (key: string, args?: Record<st
   return {
     kind: t(`kind.${pool.kind}`), tier: t(`tier.${poolTierKey(pool)}`),
     notes: [
-      ...(pool.rating + pool.extraThreats <= 0 ? [t("lowest")] : []),
+      ...(pool.rating <= 0 ? [t("lowest")] : []),
       ...(delta !== undefined ? [t("stress", { delta: delta > 0 ? `+${delta}` : String(delta) })] : []),
       ...(pool.edge ? [t("edge")] : []),
     ],

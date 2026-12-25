@@ -1,5 +1,6 @@
 "use client";
 
+import { copyClauseSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@skald/sheet-sdk/lib/utils";
 import { fieldRoll, useOpenDndEditor, usePlay } from "./play-context";
@@ -30,6 +31,7 @@ function profLevel(value: unknown): "none" | "proficient" | "expertise" {
 
 /** The six ability blocks: score, a big modifier (check) and the saving throw. */
 export function AbilityGrid() {
+  const copyClausePunctuation = copyClauseSeparator(useLocale());
   const t = useTranslations("play");
   const tAbility = useTranslations("ability");
   const { values, schema } = usePlay();
@@ -64,7 +66,7 @@ export function AbilityGrid() {
               data={values}
               label={t("abilities.saveRoll", { ability: name })}
               icon={false}
-              aria-label={`${t("abilities.saveRoll", { ability: name })} ${signed(save)}${saveProf ? ` · ${t("abilities.proficient")}` : ""}`}
+              aria-label={`${t("abilities.saveRoll", { ability: name })} ${signed(save)}${saveProf ? `${copyClausePunctuation}${t("abilities.proficient")}` : ""}`}
               className={cn("min-h-11 justify-between px-2.5 text-sm font-normal sm:min-h-9", saveProf ? "border-foreground/30 bg-muted" : "border-transparent bg-muted/50")}
             >
               <span className="flex items-center gap-1.5">
@@ -85,6 +87,7 @@ export function AbilityGrid() {
 
 /** The skill list with its proficiency marks; each row is one tap target that rolls. */
 export function SkillList() {
+  const copyClausePunctuation = copyClauseSeparator(useLocale());
   const t = useTranslations("play");
   const tSkill = useTranslations("skill");
   const tAbility = useTranslations("ability");
@@ -113,10 +116,11 @@ export function SkillList() {
               <PlayRollButton
                 onEdit={() => open(`skill:${skill.id}`)}
                 roll={fieldRoll(schema, skill.id)}
+                skillKey={skill.id}
                 data={values}
                 label={name}
                 icon={false}
-                aria-label={`${name} ${signed(value)}${level !== "none" ? ` · ${t(`abilities.${level}`)}` : ""}${chip ? ` · ${chip}` : ""}`}
+                aria-label={`${name} ${signed(value)}${level !== "none" ? `${copyClausePunctuation}${t(`abilities.${level}`)}` : ""}${chip ? `${copyClausePunctuation}${chip}` : ""}`}
                 data-play-skill={skill.id}
                 className="grid min-h-11 w-full grid-cols-[1rem_minmax(0,1fr)_2.5rem_2.75rem] items-center gap-2 rounded-md border-transparent bg-transparent px-1.5 text-left text-sm font-normal hover:bg-muted/60 sm:min-h-8"
               >

@@ -1,6 +1,10 @@
-# 第一次預覽系統擴充包
+# System packs
 
-[提燈人](../packages/sheet-sdk/src/scripts/system-pack/example/)是一個可直接試玩的範例。請在 SDK 根目錄執行：
+[繁體中文](system-packs.zh-TW.md)
+
+## Preview the example
+
+[Lantern Bearers](../packages/sheet-sdk/src/scripts/system-pack/example/) is a small system that you can play at once. Its content is in Traditional Chinese. Run these commands from the SDK root:
 
 ```sh
 bun run system-pack build packages/sheet-sdk/src/scripts/system-pack/example --out lantern.json
@@ -8,8 +12,30 @@ bun run system-pack check lantern.json
 bun run dev
 ```
 
-開啟 <http://localhost:3100/zh-TW/pack>，選擇 `lantern.json`。在編輯模式改角色名，切回遊玩模式擲一次力量，再查看擲骰紀錄。打開規則速查，從「基本規則」點進「出身」，或搜尋「燈油」；列印預覽則可查看改名後的角色卡。重新整理會清除這次載入的包和修改。
+Open <http://localhost:3100/en/pack> and choose `lantern.json`. Change the character’s name in Edit, roll an attribute in Play, and look at the roll log. Read a section of the rules reference, or search it for `燈油`. Print shows the sheet with the new name. A reload clears the pack and your changes.
 
-若檔案無法載入，頁面會列出問題代碼、JSON 指標與原因。例如 `/manifest/version` 指的是 `manifest` 裡的 `version`。修改來源檔後重新打包，不要直接改產生的 `lantern.json`，否則內容會與雜湊不符。
+If the file does not load, the page lists each problem’s code, JSON pointer and reason. For example, `/manifest/version` is the `version` field inside `manifest`. Correct the source file and build again. Don’t edit the generated `lantern.json`: its contents would no longer match its hashes.
 
-離線預覽不執行創角精靈。請在網站匯入後查看匯入報告，再用擁有者帳號試跑創角。要編寫自己的系統，見[來源檔與格式](system-packs.zh-TW.md)。
+The previewer does not run the character creation wizard. Import the pack on the site, read the import report, then try the wizard with the owner’s account.
+
+## Source files and format
+
+`skald/system-pack/v1` describes a whole game system. To add entries to a built-in system, write a [content pack](content-packs.md) instead; the two kinds of file are not interchangeable.
+
+Copy the [example’s source folder](../packages/sheet-sdk/src/scripts/system-pack/example/) and change one file at a time:
+
+| Source | Purpose |
+| --- | --- |
+| `system.json` | Name, version, category and content language. `id` becomes `manifest.packId`; keep it when you update the same pack. |
+| `schema.json`, `template.json`, `default-data.json` | The character’s fields, their layout and their starting values. Play, edit and print share this template. |
+| `dsl-roll-rules.json`, `roll-macros.json` | Optional. Roll rules and macros. |
+| `game/*.json` | Game data that the sheet or the wizard can read. |
+| `rules/*.md` | The rules text. Headings become sections, and a link such as `#basics` points to a section’s id. |
+| `entries/*.md`, `entries/*.json` | Each file is one collection, such as moves or gear. `entry:moves/brace` points to `brace` in `moves`. |
+| `wizard.json`, `field-migration.json` | Optional. The first defines the character creation steps; the second maps fields when a new version changes the template. |
+
+[Fields, formulas and rolls](sheet-fields.md) explains what goes in `schema.json` and `dsl-roll-rules.json`, with examples.
+
+A pack has one content language. Switching the previewer’s language does not translate its rules. A pack can’t contain code, HTML, images or CSS `url()`. It can use the built-in Game-Icons, and rules text can link to HTTPS addresses.
+
+Run `bun run system-pack build <source folder> --out my-game.json` to make the JSON file with its hashes, then `bun run system-pack check my-game.json`. A pass means that the format, hashes and links are valid, and that the sheet’s formulas and styles work. A refusal names the word or style at fault. The site runs its own import check as well. The wizard’s structure is checked offline, but whether each step finds the data it needs, and how the wizard looks, can only be checked on the site.

@@ -19,7 +19,8 @@
     "short-relationships": "關係",
     "short-roles": "角色",
     "short-themes": "主題",
-    "short-values": "價值"
+    "short-values": "價值",
+    "custom": "自訂"
   },
   "skills": {
     "actions-endure": "忍耐", "actions-fight": "戰鬥", "actions-know": "知曉", "actions-move": "移動", "actions-notice": "覺察",
@@ -43,11 +44,12 @@
     "pyramid": "金字塔",
     "diamond": "菱形",
     "fae": "取向起始（+3/+2/+2/+1/+1/+0）",
-    "point-buy": "點數購買"
+    "point-buy": "點數購買",
+    "custom": "自訂"
   },
-  "stress": { "split": "分軌", "unified": "合軌" },
+  "stress": { "split": "分軌", "unified": "合軌", "custom": "自訂" },
   "tracks": { "physical": "物理", "mental": "心靈", "unified": "壓力" },
-  "injuryModels": { "consequences": "後果", "conditions": "條件", "conditions-separate": "條件（分開）" },
+  "injuryModels": { "consequences": "後果", "conditions": "條件", "conditions-separate": "條件（分開）", "custom": "自訂" },
   "slots": {
     "mild": "輕微", "moderate": "中度", "severe": "嚴重",
     "extraMild-physical": "額外輕微（物理）", "extraMild-mental": "額外輕微（心靈）", "extreme": "極端"
@@ -55,9 +57,9 @@
   "conditions": {
     "hurt": "輕傷", "scared": "驚嚇", "injured": "受傷", "shaken": "動搖", "wounded": "重傷", "demoralized": "喪氣"
   },
-  "extreme": { "off": "不使用", "srd": "極端後果" },
-  "ratings": { "off": "不使用", "srd": "武器與護甲等級" },
-  "scale": { "off": "不使用", "srd": "規模" },
+  "extreme": { "off": "不使用", "srd": "極端後果", "custom": "自訂" },
+  "ratings": { "off": "不使用", "srd": "武器與護甲等級", "custom": "自訂" },
+  "scale": { "off": "不使用", "srd": "規模", "custom": "自訂" },
   "scaleTiers": {
     "mundane": "世俗", "supernatural": "超自然", "otherworldly": "異界", "legendary": "傳奇", "godlike": "似神"
   },

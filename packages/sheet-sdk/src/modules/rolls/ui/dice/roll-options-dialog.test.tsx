@@ -229,6 +229,18 @@ describe("the roll options dialog", () => {
     expect(onRoll).toHaveBeenCalledWith({ ...regular, bonusDice: -2 });
   });
 
+  it("ignores repeated Enter outside buttons without taking over composition or field adjustments", () => {
+    const { onRoll, button } = renderControl();
+    fireEvent.contextMenu(button);
+    const dialog = screen.getByRole("dialog");
+    expect(fireEvent.keyDown(dialog, { key: "Enter", repeat: true, isComposing: true })).toBe(true);
+    expect(fireEvent.keyDown(dialog, { key: "ArrowUp", repeat: true })).toBe(true);
+    expect(fireEvent.keyDown(dialog, { key: " ", repeat: true })).toBe(true);
+    expect(fireEvent.keyDown(dialog, { key: "Enter", repeat: true })).toBe(false);
+    expect(onRoll).not.toHaveBeenCalled();
+    expect(dialog).toBeInTheDocument();
+  });
+
   it("Enter on an option picks it, without rolling the old picks", async () => {
     const { onRoll, button } = renderControl();
     fireEvent.contextMenu(button);

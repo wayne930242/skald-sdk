@@ -1,5 +1,6 @@
 "use client";
 
+import { InlinePending } from "@skald/sheet-sdk/components/ui/inline-pending";
 import { Component, lazy, Suspense, useMemo, type ComponentType, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { SchemaI18nProvider, useSchemaI18n } from "@skald/sheet-sdk/lib/i18n/use-schema-i18n";
@@ -29,7 +30,7 @@ function compat<P extends object>(load: () => Promise<ComponentType<P>>) {
     const {locale} = useSchemaI18n();
     const t = useTranslations("common");
     const Field = locale === "zh-TW" ? zh : en;
-    return <FieldError key={locale} message={t("error")}><Suspense fallback={<span role="status">{t("loading")}</span>}><Field {...props} /></Suspense></FieldError>;
+    return <FieldError key={locale} message={t("error")}><Suspense fallback={<InlinePending label={t("loading")} showLabel />}><Field {...props} /></Suspense></FieldError>;
   };
 }
 

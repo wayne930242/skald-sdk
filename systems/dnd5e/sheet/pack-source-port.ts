@@ -37,6 +37,12 @@ export interface DndPackSource {
    * With a scope, a table with two or more sharers names each share by its sharer.
    */
   packNames?(locale: string, scope?: PackScope): Promise<Readonly<Record<string, string>>>;
+  /**
+   * Calls `onChange` whenever the host's packs on this device changed outside the views' own
+   * reads (a pack the host loaded by itself); returns the unsubscribe. Without it, a view reads
+   * once per mount.
+   */
+  subscribe?(onChange: () => void): () => void;
 }
 
 export const dndPackSourcePort = defineHostPort<DndPackSource>("dnd5e.packSource");

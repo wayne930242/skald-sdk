@@ -1,4 +1,5 @@
 import { loadEnglishIndex, loadLocalizedIndex } from "../../reference/load-corpus";
+import { retryableLoad } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
 
 // Priced magic items live in the reference index, not the sheet's initial names catalog.
 async function load(locale: string) {
@@ -11,12 +12,4 @@ async function load(locale: string) {
   return names;
 }
 
-const indexes = new Map<string, ReturnType<typeof load>>();
-export function shopMagicNames(locale: string) {
-  const cached = indexes.get(locale);
-  if (cached) return cached;
-  const pending = load(locale);
-  indexes.set(locale, pending);
-  pending.catch(() => indexes.delete(locale));
-  return pending;
-}
+export const shopMagicNames = retryableLoad(load);

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, lazy, Suspense, useCallback, useContext, useState, type ReactNode } from "react";
+import { createContext, Suspense, useCallback, useContext, useState, type ReactNode } from "react";
 import { useSheetMode } from "@skald/sheet-sdk/modules/character/ui/renderer/sheet-mode";
 import type { RecalcNoticeInput } from "@skald/sheet-sdk/modules/character/ui/derived/use-recalc";
 import type { LoadedSystem } from "@skald/types/system";
@@ -10,6 +10,9 @@ import type { ReferenceContextValue } from "../use-reference-context";
 import type { CompendiumStart } from "../compendium-rows";
 import type { CharacterPatch, CharacterValues } from "./play-model";
 import type { EditPartName, EditTarget } from "./edit-layer";
+import { retryableLazy } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
+import { LoadBoundary } from "@skald/sheet-sdk/modules/systems/ui/load-boundary";
+import { PlayLoadBoundary } from "@skald/sheet-sdk/modules/systems/ui/play-load-boundary";
 
 /** What every part of the play view reads: the character, the write path and the shared choices. */
 export interface PlayContextValue {
@@ -74,7 +77,7 @@ export function rowFieldRoll(schema: Schema, listId: string, fieldId: string): R
 }
 
 /** The edit layer (`edit-layer.tsx`), loaded the first time a part renders. */
-export const EditLayer = lazy(() => import("./edit-layer").then((module) => ({ default: module.EditPart })));
+export const EditLayer = retryableLazy(() => import("./edit-layer").then((module) => ({ default: module.EditPart })));
 
 /**
  * Edit mode in the play view (plan-uat2 §3.1): in edit mode the edit layer's `part` (loaded on the
@@ -82,9 +85,9 @@ export const EditLayer = lazy(() => import("./edit-layer").then((module) => ({ d
  */
 export function EditSlot({ part, children = null }: { part: EditPartName; children?: ReactNode }) {
   return useSheetMode() === "edit" ? (
-    <Suspense fallback={children}>
+    <PlayLoadBoundary marker="dnd" fallback={children} kept={children}>
       <EditLayer part={part} />
-    </Suspense>
+    </PlayLoadBoundary>
   ) : (
     children
   );
@@ -97,10 +100,10 @@ export function usePlayEditing(): boolean {
 }
 
 /** The value editor (`edit-layer.tsx`), loaded with the first tap in edit mode. */
-const EditorDialog = lazy(() => import("./edit-layer").then((module) => ({ default: module.EditorDialog })));
+const EditorDialog = retryableLazy(() => import("./edit-layer").then((module) => ({ default: module.EditorDialog })));
 
 /** The edit-exit recalc notice (`edit-layer.tsx`), loaded with the first switch to 編輯. */
-const RecalcOnEditExit = lazy(() => import("./edit-layer").then((module) => ({ default: module.RecalcOnEditExit })));
+const RecalcOnEditExit = retryableLazy(() => import("./edit-layer").then((module) => ({ default: module.RecalcOnEditExit })));
 
 const OpenEditorContext = createContext<(target: EditTarget) => void>(() => {});
 
@@ -119,14 +122,17 @@ export function DndEditorHost({ children }: { children: ReactNode }) {
     <OpenEditorContext.Provider value={open}>
       {children}
       {armed && (
-        <Suspense fallback={null}>
-          <RecalcOnEditExit />
-        </Suspense>
+        // The same chunk as the edit parts, which show its error and retry.
+        <LoadBoundary error={null}>
+          <Suspense fallback={null}>
+            <RecalcOnEditExit />
+          </Suspense>
+        </LoadBoundary>
       )}
       {target && (
-        <Suspense fallback={null}>
+        <PlayLoadBoundary marker="dnd" onClose={() => setTarget(null)} fallback={null}>
           <EditorDialog target={target} onClose={() => setTarget(null)} />
-        </Suspense>
+        </PlayLoadBoundary>
       )}
     </OpenEditorContext.Provider>
   );

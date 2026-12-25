@@ -1,3 +1,4 @@
+import { chooseFieldValue, openFieldSelect } from "@skald/sheet-sdk/testing/field-select";
 import zhLevelUp from "@skald/system-dnd5e/data/dnd5e-2024/messages/level-up/zh-TW.json";
 import { Suspense, useState } from "react";
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
@@ -61,7 +62,7 @@ async function openLevelUp(name = "升級") {
 /** 新增職業… then the class: waits for its plan. */
 async function addClass(dialog: HTMLElement, classId: string, label = "升級職業") {
   await act(async () => {
-    fireEvent.change(within(dialog).getByRole("combobox", { name: label }), { target: { value: "add" } });
+    chooseFieldValue(within(dialog).getByRole("combobox", { name: label }), "add");
   });
   const candidate = await waitFor(() => {
     const found = dialog.querySelector(`[data-level-up-candidate='${classId}']`);
@@ -81,9 +82,9 @@ describe("level-up helper multiclass UI (CLASS-IMPL §7.4)", () => {
   it.skipIf(zhSheet)("a single-class sheet sees one screen with 戰士 5 → 6 and 新增職業…", async () => {
     await mountDnd(harness, { extra: fighter5, useHost: withLevelUp() });
     const dialog = await openLevelUp();
-    const select = within(dialog).getByRole("combobox", { name: "升級職業" }) as HTMLSelectElement;
-    expect(select.selectedOptions[0]).toHaveTextContent("戰士 5 → 6");
-    expect([...select.options].map((option) => option.textContent)).toEqual(["戰士 5 → 6", "新增職業…"]);
+    const select = within(dialog).getByRole("combobox", { name: "升級職業" });
+    expect(select).toHaveTextContent("戰士 5 → 6");
+    expect([...openFieldSelect(select).querySelectorAll('[role="option"]')].map((option) => option.textContent)).toEqual(["戰士 5 → 6", "新增職業…"]);
     expect(dialog.querySelector("[data-level-up-class-picker]")).toBeNull();
     expect(dialog.querySelector("[data-level-up-features]")).not.toBeNull();
   });
@@ -92,7 +93,7 @@ describe("level-up helper multiclass UI (CLASS-IMPL §7.4)", () => {
     await mountDnd(harness, { extra: { ...fighter5, int: 10 }, useHost: withLevelUp() });
     const dialog = await openLevelUp();
     await act(async () => {
-      fireEvent.change(within(dialog).getByRole("combobox", { name: "升級職業" }), { target: { value: "add" } });
+      chooseFieldValue(within(dialog).getByRole("combobox", { name: "升級職業" }), "add");
     });
     const wizard = dialog.querySelector("[data-level-up-candidate='wizard']")!;
     expect(wizard).toHaveTextContent("法師");
@@ -103,7 +104,7 @@ describe("level-up helper multiclass UI (CLASS-IMPL §7.4)", () => {
   it("shows the Fighter alternatives together in the badge and alert", async () => {
     await mountDnd(harness, { locale: "en", extra: { ...fighter5, className: "Fighter", str: 10, dex: 11, int: 14 }, useHost: withLevelUp() });
     const dialog = await openLevelUp("Level up");
-    fireEvent.change(within(dialog).getByRole("combobox", { name: "Class" }), { target: { value: "add" } });
+    chooseFieldValue(within(dialog).getByRole("combobox", { name: "Class" }), "add");
     const wizard = dialog.querySelector<HTMLElement>("[data-level-up-candidate='wizard']")!;
     const requirement = "Needs Strength or Dexterity 13 (now 10/11)";
     expect(wizard.querySelector("[data-level-up-prerequisite]")).toHaveTextContent(requirement);
@@ -122,7 +123,7 @@ describe("level-up helper multiclass UI (CLASS-IMPL §7.4)", () => {
     expect(dialog.className).toMatch(/max-h-\[90dvh\]/);
     expect(dialog.className).toMatch(/\bflex-col\b/);
     await act(async () => {
-      fireEvent.change(within(dialog).getByRole("combobox", { name: "Class" }), { target: { value: "add" } });
+      chooseFieldValue(within(dialog).getByRole("combobox", { name: "Class" }), "add");
     });
     let body = dialog.querySelector<HTMLElement>("[data-level-up-body]")!;
     let footer = dialog.querySelector<HTMLElement>("[data-level-up-footer]")!;
@@ -166,7 +167,7 @@ describe("level-up helper multiclass UI (CLASS-IMPL §7.4)", () => {
     const sheet = await mountDnd(harness, { locale: "en", extra: { ...fighter5, className: "Fighter", wis: 14 }, useHost: withLevelUp() });
     const dialog = await openLevelUp("Level up");
     await act(async () => {
-      fireEvent.change(within(dialog).getByRole("combobox", { name: "Class" }), { target: { value: "add" } });
+      chooseFieldValue(within(dialog).getByRole("combobox", { name: "Class" }), "add");
     });
     await click(within(dialog.querySelector("[data-level-up-candidate='cleric']")!).getByRole("radio"));
     await waitFor(() => expect(dialog.querySelector("[data-level-up-hp]")).not.toBeNull());
@@ -187,7 +188,7 @@ describe("level-up helper multiclass UI (CLASS-IMPL §7.4)", () => {
   it("lists each unmet score once in one locale-joined line (Paladin at STR 10, CHA 8)", async () => {
     await mountDnd(harness, { locale: "en", extra: { ...fighter5, className: "Fighter", str: 10, dex: 13, cha: 8 }, useHost: withLevelUp() });
     const dialog = await openLevelUp("Level up");
-    fireEvent.change(within(dialog).getByRole("combobox", { name: "Class" }), { target: { value: "add" } });
+    chooseFieldValue(within(dialog).getByRole("combobox", { name: "Class" }), "add");
     const paladin = dialog.querySelector<HTMLElement>("[data-level-up-candidate='paladin']")!;
     expect(paladin.querySelector("[data-level-up-prerequisite]")).toHaveTextContent(/^Needs Strength 13, Charisma 13 \(now 10\/8\)$/);
   });
@@ -195,7 +196,7 @@ describe("level-up helper multiclass UI (CLASS-IMPL §7.4)", () => {
   it.skipIf(zhSheet)("joins unmet scores with 、 in zh-TW: 需要 力量 13、魅力 13（目前 10／8）", async () => {
     await mountDnd(harness, { extra: { ...fighter5, str: 10, dex: 13, cha: 8 }, useHost: withLevelUp() });
     const dialog = await openLevelUp();
-    fireEvent.change(within(dialog).getByRole("combobox", { name: "升級職業" }), { target: { value: "add" } });
+    chooseFieldValue(within(dialog).getByRole("combobox", { name: "升級職業" }), "add");
     expect(dialog.querySelector("[data-level-up-candidate='paladin'] [data-level-up-prerequisite]")).toHaveTextContent(/^需要 力量 13、魅力 13（目前 10／8）$/);
   });
 
@@ -292,10 +293,10 @@ describe("level-up helper multiclass UI (CLASS-IMPL §7.4)", () => {
     const row = { id: "class-w", classId: "wizard", ref: "class:wizard", name: "法師", subclass: "", level: 1, hitDie: 6, hitDiceSpent: 0, spellAbility: "int" };
     const sheet = await mountDnd(harness, { extra: { ...fighter5, level: 6, int: 14, multiclass: [row] }, useHost: withLevelUp() });
     const dialog = await openLevelUp();
-    const select = within(dialog).getByRole("combobox", { name: "升級職業" }) as HTMLSelectElement;
-    expect([...select.options].map((option) => option.textContent)).toEqual(["戰士 5 → 6", "法師 1 → 2", "新增職業…"]);
+    const select = within(dialog).getByRole("combobox", { name: "升級職業" });
+    expect([...openFieldSelect(select).querySelectorAll('[role="option"]')].map((option) => option.textContent)).toEqual(["戰士 5 → 6", "法師 1 → 2", "新增職業…"]);
     await act(async () => {
-      fireEvent.change(select, { target: { value: "advance:wizard" } });
+      chooseFieldValue(select, "advance:wizard");
     });
     await waitFor(() => expect(dialog.querySelector("[data-level-up-character-level]")).toHaveTextContent("角色等級 6 → 7"));
     await click(within(dialog).getByRole("button", { name: "套用" }));

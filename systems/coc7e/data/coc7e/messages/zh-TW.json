@@ -1,0 +1,272 @@
+{
+  "system": {
+    "description": "《克蘇魯的呼喚》第七版：以百分骰進行的恐怖題材遊戲。"
+  },
+  "macros": {
+    "coc": "屬性檢定"
+  },
+  "era": {
+    "1920s": "1920 年代"
+  },
+  "attr": {
+    "STR": "力量",
+    "CON": "體質",
+    "SIZ": "體型",
+    "DEX": "敏捷",
+    "APP": "外貌",
+    "INT": "智力",
+    "POW": "意志",
+    "EDU": "教育"
+  },
+  "armor": {
+    "armorType": "類型",
+    "value": "數值",
+    "shieldType": "盾牌",
+    "dmgArmor": "傷害／護甲"
+  },
+  "field": {
+    "name": "姓名",
+    "player": "玩家",
+    "occupation": "職業",
+    "customOccupation": "自填職業",
+    "age": "年齡",
+    "pronouns": "代名詞",
+    "birthplace": "出生地",
+    "residence": "居住地",
+    "portrait": "肖像",
+    "luck": "幸運",
+    "majorWound": "重傷",
+    "unconscious": "昏迷",
+    "dying": "瀕死",
+    "tempInsane": "暫時瘋狂",
+    "permInsane": "永久瘋狂",
+    "mov": "移動力",
+    "damageBonus": "傷害加值",
+    "build": "體格",
+    "armor": "護甲",
+    "skills": "技能",
+    "skill": "技能",
+    "weapons": "武器",
+    "gear": "裝備",
+    "cash": "現金",
+    "assets": "資產",
+    "fellowInvestigators": "同伴",
+    "impale": "貫穿"
+  },
+  "sheet": {
+    "title": "克蘇魯的呼喚 第七版",
+    "page": {
+      "investigator": "調查員",
+      "backstory": "背景"
+    },
+    "section": {
+      "characteristics": "屬性",
+      "skills": "技能",
+      "weapons": "武器",
+      "gear": "裝備",
+      "money": "財務",
+      "credit": "信用",
+      "assets": "資產",
+      "armor": "護甲",
+      "fellowInvestigators": "同伴"
+    },
+    "backstory": {
+      "myStory": "故事",
+      "description": "外表",
+      "ideology": "信念",
+      "significantPeople": "重要的人",
+      "meaningfulLocations": "重要的地方",
+      "treasuredPossessions": "珍視的物品",
+      "traits": "個性",
+      "injuries": "傷勢與疤痕",
+      "phobias": "恐懼與狂熱",
+      "arcane": "典籍與法術",
+      "encounters": "怪異遭遇"
+    },
+    "skillCategory": {
+      "interpersonal": "人際",
+      "investigation": "調查",
+      "subterfuge": "隱密",
+      "combat": "戰鬥",
+      "knowledge": "知識",
+      "technical": "技術",
+      "physical": "體能",
+      "language": "語言",
+      "art": "藝術與工藝",
+      "other": "其他",
+      "custom": "自訂"
+    }
+  },
+  "skill": {
+    "fast_talk": "話術",
+    "persuade": "說服",
+    "appraise": "估價",
+    "library_use": "圖書館使用",
+    "listen": "聆聽",
+    "psychology": "心理學",
+    "spot_hidden": "偵查",
+    "track": "追蹤",
+    "disguise": "喬裝",
+    "locksmith": "開鎖",
+    "sleight_of_hand": "巧手",
+    "stealth": "潛行",
+    "dodge": "閃避",
+    "fighting:brawl": "鬥毆",
+    "firearms:handgun": "手槍",
+    "firearms:rifle": "步槍或霰彈槍",
+    "throw": "投擲",
+    "accounting": "會計",
+    "anthropology": "人類學",
+    "archaeology": "考古學",
+    "cthulhu_mythos": "克蘇魯神話",
+    "history": "歷史",
+    "law": "法律",
+    "medicine": "醫學",
+    "natural_world": "自然知識",
+    "occult": "神秘學",
+    "drive_auto": "汽車駕駛",
+    "electrical_repair": "電器維修",
+    "first_aid": "急救",
+    "mechanical_repair": "機械維修",
+    "operate_heavy_machinery": "重機械操作",
+    "psychoanalysis": "精神分析",
+    "climb": "攀爬",
+    "jump": "跳躍",
+    "navigate": "領航",
+    "ride": "騎術",
+    "swim": "游泳",
+    "language_own": "母語",
+    "credit_rating": "信用評級",
+    "fighting": "格鬥",
+    "firearms": "射擊",
+    "science": "科學",
+    "art_craft": "藝術與工藝",
+    "language": "外語",
+    "science:astronomy": "天文學",
+    "science:biology": "生物學",
+    "science:forensics": "鑑識",
+    "science:mathematics": "數學",
+    "science:physics": "物理",
+    "art_craft:photography": "攝影",
+    "language:french": "法文",
+    "language:latin": "拉丁文"
+  },
+  "skillList": {
+    "rollSkill": "擲{skill}"
+  },
+  "weaponList": {
+    "tableLabel": "武器",
+    "fieldLabel": "{weapon}：{field}",
+    "addWeapon": "新增武器",
+    "searchWeapon": "尋找武器",
+    "customWeapon": "自填武器",
+    "noResults": "沒有結果",
+    "weaponNamePlaceholder": "武器名",
+    "unnamedWeapon": "未命名",
+    "rollSkill": "擲{skill}",
+    "damageSyntaxHint": "骰式，例如 1D6+DB",
+    "damageSyntaxInvalid": "無法擲這個骰式",
+    "header": {
+      "weapon": "武器",
+      "skill": "技能",
+      "percent": "%",
+      "half": "½",
+      "fifth": "⅕",
+      "damage": "傷害",
+      "range": "射程",
+      "attacks": "攻擊",
+      "ammo": "彈藥",
+      "malfunction": "故障",
+      "actions": "操作"
+    },
+    "fieldName": {
+      "damage": "傷害",
+      "range": "射程",
+      "attacks": "攻擊次數",
+      "ammo": "彈藥",
+      "malfunction": "故障值"
+    },
+    "level": {
+      "regular": "一般",
+      "hard": "困難",
+      "extreme": "極難"
+    },
+    "cards": {
+      "empty": "沒有武器",
+      "attackWith": "攻擊：{weapon}",
+      "rollDamage": "傷害：{weapon}",
+      "remove": "移除{weapon}"
+    }
+  },
+  "talentDisplay": {
+    "none": "沒有異才",
+    "pick": "選擇"
+  },
+  "occupationSkillsModal": {
+    "title": "職業技能",
+    "description": "標示這個職業的技能：{occupation}",
+    "characterSkills": "卡上的技能",
+    "fixedSkills": "指定技能",
+    "specializationPlaceholder": "專門領域",
+    "selectOccupationFirst": "請先選職業",
+    "skillsNotParsed": "這個職業沒有技能清單",
+    "personalSpecialty": "自選技能",
+    "selectPersonalSpecialty": "選一項技能",
+    "choiceProgress": "{count} 項還剩 {remaining} 項",
+    "select": "選擇",
+    "selectTitle": "選擇：{label}",
+    "choiceMore": "{names} 等 {count} 項",
+    "anyOf": "{skill}（任選）",
+    "anySkill": "任選",
+    "genericSkill": "技能",
+    "unknownChoice": "一組選項",
+    "listSeparator": "、",
+    "group": {
+      "interpersonal": "人際",
+      "combat": "戰鬥",
+      "firearms": "射擊",
+      "fighting": "格鬥",
+      "science": "科學",
+      "art_craft": "藝術與工藝",
+      "language": "語言",
+      "pilot": "駕駛",
+      "survival": "求生"
+    },
+    "warningMissingRequiredDetails": "卡上沒有：{skills}",
+    "warningChoiceShortage": "{choice}：{selected}/{required}",
+    "warningPersonalShortage": "自選技能：{selected}/{required}"
+  },
+  "lifeEventsModal": {
+    "title": "人生事件",
+    "description": "選一個事件，或隨機抽一個",
+    "noneOption": "無",
+    "noneOptionDescription": "不套用事件",
+    "noSelection": "尚未選擇",
+    "random": "隨機",
+    "cancel": "取消",
+    "apply": "套用"
+  },
+  "talentsModal": {
+    "title": "異才",
+    "description": "選擇異才"
+  },
+  "archetypeSkillsModal": {
+    "title": "原型技能",
+    "hint": "標示這個原型的技能"
+  },
+  "generalPackageModal": {
+    "title": "經歷包"
+  },
+  "agentTypeModal": {
+    "title": "探員類型"
+  },
+  "creditSettingsModal": {
+    "apply": "套用",
+    "cancel": "取消"
+  },
+  "creditPreset": {},
+  "creditRating": {},
+  "talent": {},
+  "talentCategory": {},
+  "lifeEvent": {}
+}

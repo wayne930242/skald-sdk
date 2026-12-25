@@ -1,19 +1,13 @@
 "use client";
 
-import { createElement, Fragment, Suspense, use, useCallback, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Suspense, use, useCallback, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { LoadedSystem } from "@skald/types/system";
-import type { FormulaValue } from "@skald/formula";
 import { ClientSystemIntlProvider, SystemProvider } from "@skald/sheet-sdk/components/providers";
 import { QuillLoader } from "@skald/sheet-sdk/components/skeletons";
-import { TemplateRenderer } from "@skald/sheet-sdk/modules/character/ui/renderer";
-import { PrintPreview } from "@skald/sheet-sdk/modules/character/ui/print/print-preview";
-import { InteractionModeContext } from "@skald/sheet-sdk/modules/rolls/ui/context/interaction-mode";
-import { RollProvider } from "@skald/sheet-sdk/modules/rolls/ui/context/roll-context";
-import { readCharacterFormulaRuntime, type CharacterFormulaRuntime, type EditorHandlers } from "@skald/sheet-sdk/modules/sheet-schema";
+import { MemorySheetHost } from "@skald/sheet-sdk/modules/character/ui/sheet-host";
+import { readCharacterFormulaRuntime, type CharacterFormulaRuntime } from "@skald/sheet-sdk/modules/sheet-schema";
 import { SystemPluginGate } from "@skald/sheet-sdk/modules/systems/ui/system-plugin-gate";
-import { useSystemPluginUi } from "@skald/sheet-sdk/modules/systems/ui/system-plugin-provider";
-import type { SheetAdapter } from "@skald/sheet-sdk/modules/systems/ui/system-plugin-ui";
 import { compileBuiltinFixtureArtifact } from "@skald/sheet-sdk/modules/templates/sheet-artifact";
 import { getSystemMessages, loadSystem, loadSystemPrint, type PreviewMode } from "./systems";
 import { RollLog } from "./roll-log";
@@ -27,7 +21,7 @@ const PACK_SYSTEMS: ReadonlySet<string> = new Set(["dnd5e-2024"]);
 
 type CharacterData = Record<string, unknown>;
 
-interface PreviewSystem {
+export interface PreviewSystem {
   system: LoadedSystem;
   formulaRuntime: CharacterFormulaRuntime | undefined;
 }
@@ -35,7 +29,7 @@ interface PreviewSystem {
 /** One load per system for the page's lifetime: React reads a settled promise synchronously. */
 const systemLoads = new Map<string, Promise<PreviewSystem>>();
 
-function loadPreviewSystem(slug: string): Promise<PreviewSystem> {
+export function loadPreviewSystem(slug: string): Promise<PreviewSystem> {
   let load = systemLoads.get(slug);
   if (!load) {
     load = (async () => {
@@ -46,45 +40,13 @@ function loadPreviewSystem(slug: string): Promise<PreviewSystem> {
       return { system, formulaRuntime };
     })();
     systemLoads.set(slug, load);
+    // A failed load is not kept: the next opening tries again.
+    load.catch(() => systemLoads.delete(slug));
   }
   return load;
 }
 
-const NO_HANDLERS: EditorHandlers = {};
-const GENERIC_ADAPTER: SheetAdapter = {
-  useAdapter: ({ system, initialData }) => ({ handlers: NO_HANDLERS, defaultData: initialData || system.defaultData, dialogs: null }),
-};
-
-function getByPath(source: CharacterData, path: string): unknown {
-  let node: unknown = source;
-  for (const key of path.split(".")) {
-    if (node === null || typeof node !== "object") return undefined;
-    node = (node as CharacterData)[key];
-  }
-  return node;
-}
-
-function setByPath(source: CharacterData, path: string, value: unknown): CharacterData {
-  const parts = path.split(".");
-  const root = { ...source };
-  let node = root;
-  for (const key of parts.slice(0, -1)) {
-    const child = node[key];
-    node[key] = child && typeof child === "object" && !Array.isArray(child) ? { ...(child as CharacterData) } : {};
-    node = node[key] as CharacterData;
-  }
-  node[parts[parts.length - 1]] = value;
-  return root;
-}
-
-const characterName = (data: CharacterData) =>
-  (typeof data.name === "string" && data.name) || ((data.character as { name?: string } | undefined)?.name ?? "");
-
-/**
- * One character on the sheet: the system adapter's handlers and dialogs over a character kept
- * in React state and in localStorage. Remounted (by key) when another character is loaded, so
- * the adapter's hooks start over with it.
- */
+/** The previewer owns browser storage for built-ins; imported packs stay in memory. */
 export function SheetBody({
   preview,
   slug,
@@ -99,83 +61,13 @@ export function SheetBody({
   onClosePrint: () => void;
 }) {
   const { system, formulaRuntime } = preview;
-  const { sheetAdapters } = useSystemPluginUi();
-  const adapter = (system.config.sheetComponent && sheetAdapters.get(system.config.sheetComponent)) || GENERIC_ADAPTER;
-  const { handlers, optionSources, defaultData, dialogs, playView = null, playViewModes = "play" } = adapter.useAdapter({
-    system,
-    initialData,
-    ownsCharacter: true,
-  });
-
-  const [data, setDataState] = useState<CharacterData>(defaultData);
-  const dataRef = useRef(data);
-  const setData = useCallback((updater: CharacterData | ((prev: CharacterData) => CharacterData)) => {
-    const next = typeof updater === "function" ? updater(dataRef.current) : updater;
-    dataRef.current = next;
-    setDataState(next);
-    if (system.runtime?.builtinTemplate) storeCharacter(slug, next);
-  }, [slug, system]);
-  const setField = useCallback(
-    (path: string, value: unknown) =>
-      setData((prev) => setByPath(prev, path, typeof value === "function" ? (value as (current: unknown) => unknown)(getByPath(prev, path)) : value)),
-    [setData],
-  );
-
-  const [derivedOverrides, setDerivedOverrides] = useState<Record<string, FormulaValue>>({});
-  const runtime = useMemo(
-    () => (formulaRuntime ? { ...formulaRuntime, derivedOverrides } : undefined),
-    [formulaRuntime, derivedOverrides],
-  );
-  const setOverride = useCallback((fieldId: string, value: FormulaValue) => {
-    setDerivedOverrides((current) => ({ ...current, [fieldId]: value }));
-  }, []);
-  const refreshOverride = useCallback((fieldId: string) => {
-    setDerivedOverrides(({ [fieldId]: _removed, ...rest }) => rest);
-  }, []);
-
-  const sheetMode = mode === "edit" ? "edit" : "play";
+  const store = useCallback((data: CharacterData) => storeCharacter(slug, data), [slug]);
   return (
-    <RollProvider characterId={`preview-${slug}`} characterName={characterName(data)}>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <div className="min-w-0" data-preview-sheet={slug} data-preview-mode={mode}>
-          <TemplateRenderer
-            schema={system.schema}
-            template={system.template}
-            data={data}
-            onChange={setField}
-            setData={setData}
-            handlers={handlers}
-            optionSources={optionSources}
-            editable
-            setupMode={sheetMode === "edit"}
-            mode={sheetMode}
-            viewMode="web"
-            characterId={`preview-${slug}`}
-            characterName={characterName(data)}
-            formulaRuntime={runtime}
-            onSetDerivedOverride={setOverride}
-            onRefreshDerivedOverride={refreshOverride}
-            playView={playView}
-            playViewModes={playViewModes}
-          />
-        </div>
-        <RollLog />
-      </div>
-      {createElement(InteractionModeContext.Provider, { value: sheetMode }, createElement(Fragment, null, dialogs))}
-      {mode === "print" && (
-        <PrintPreview
-          system={system}
-          data={data}
-          formulaRuntime={runtime}
-          editable
-          setupMode={false}
-          handlers={handlers}
-          optionSources={optionSources}
-          onClose={onClosePrint}
-          loadSystemPrint={loadSystemPrint}
-        />
-      )}
-    </RollProvider>
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] [&>.skald-template]:min-w-0" data-preview-sheet={slug} data-preview-mode={mode}>
+      <MemorySheetHost system={system} formulaRuntime={formulaRuntime} initialData={initialData} mode={mode}
+        onChange={system.runtime?.builtinTemplate ? store : undefined} loadSystemPrint={loadSystemPrint}
+        onClosePrint={onClosePrint} footer={(sheet) => <RollLog system={system} sheet={sheet} />} />
+    </div>
   );
 }
 
@@ -232,11 +124,11 @@ function LoadedPreview({
  * The system's messages over the app's. Rendered inside the gate, which waits for messages that
  * load on demand, so it reads them loaded.
  */
-function SystemMessagesProvider({ slug, locale, children }: { slug: string; locale: string; children: ReactNode }) {
+export function SystemMessagesProvider({ slug, locale, children }: { slug: string; locale: string; children: ReactNode }) {
   return <ClientSystemIntlProvider systemMessages={getSystemMessages(slug, locale)}>{children}</ClientSystemIntlProvider>;
 }
 
-function SheetLoader() {
+export function SheetLoader() {
   const t = useTranslations("previewer");
   return (
     <div role="status" className="flex flex-col items-center gap-3 py-20 text-sm text-muted-foreground">

@@ -1,9 +1,10 @@
 "use client";
 
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { Dices } from "lucide-react";
 import { Badge } from "@skald/sheet-sdk/components/ui/badge";
 import { LoadFailureBoundary } from "@skald/sheet-sdk/modules/rolls/ui/dice/load-failure-boundary";
+import { retryableLazy } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
 
 export interface MoveRollBadgeProps {
   moveName: string;
@@ -15,7 +16,7 @@ export interface MoveRollBadgeProps {
 
 // The rolling chip and its gesture load with the first moves list that rolls: a sheet without
 // moves (CoC, D&D) never fetches them.
-const MoveRollBadge = lazy(() => import("./move-roll-badge"));
+const MoveRollBadge = retryableLazy(() => import("./move-roll-badge"));
 
 /**
  * A move's stat chip. When the move rolls, the chip is its roll button with the gesture of every

@@ -4,6 +4,8 @@
 // 有 roll 時整塊可點（點一下就擲；長按、右鍵開擲骰選項）；編輯模式改成輸入框，擲骰退成旁邊的小鈕。
 "use client";
 
+import { stepIntegerText } from "@skald/sheet-sdk/components/ui/integer-text-input";
+
 import * as React from "react";
 import { Dices, Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -159,6 +161,26 @@ export interface StatTileProps {
   className?: string;
 }
 
+/**
+ * The tile's number. When it changes after the first paint (a roll spent luck, a teammate's edit
+ * arrived, a derived value followed) it is marked changed and remounted under the new value, so
+ * web-view.css plays its flash once per change; the CSS plays it only without reduced motion, and
+ * the first paint is the plain number.
+ */
+function TileValue({ text }: { text: string }) {
+  const [previous, setPrevious] = React.useState(text);
+  const [changed, setChanged] = React.useState(false);
+  if (text !== previous) {
+    setPrevious(text);
+    setChanged(true);
+  }
+  return (
+    <span key={changed ? text : undefined} className="skald-tile-value" data-changed={changed || undefined}>
+      {text}
+    </span>
+  );
+}
+
 export function StatTile({
   label,
   valueText,
@@ -209,7 +231,7 @@ export function StatTile({
           title={title}
         >
           {labelNode}
-          <span className="skald-tile-value">{shownValue}</span>
+          <TileValue text={shownValue} />
           {fractions}
           <Dices className="skald-tile-icon" aria-hidden="true" />
         </TileRollButton>
@@ -224,7 +246,7 @@ export function StatTile({
       <div className={cn("skald-tile", className)} data-tile-field={fieldId}>
         <div className="skald-tile-surface" title={title}>
           {labelNode}
-          <span className="skald-tile-value">{shownValue}</span>
+          <TileValue text={shownValue} />
           {fractions}
         </div>
         {extra}
@@ -261,12 +283,14 @@ export function StatTile({
 
 /** 磚內的文字輸入（編輯模式；衍生值的結果是文字時用） */
 export function TileTextInput({
+  integerArrows,
   label,
   value,
   readOnly,
   onChange,
   onBlur,
 }: {
+  integerArrows?: boolean;
   label: string;
   value: string;
   readOnly?: boolean;
@@ -282,6 +306,7 @@ export function TileTextInput({
       value={value}
       readOnly={readOnly}
       onChange={(event) => onChange(event.target.value)}
+      onKeyDown={integerArrows ? (event) => stepIntegerText(event, onChange) : undefined}
       onBlur={onBlur}
     />
   );

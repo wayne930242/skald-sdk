@@ -1,0 +1,533 @@
+{
+  "$schema": "skald/skills-master/v1",
+  "version": "1.0.0",
+  "eras": [
+    "1920s"
+  ],
+  "skills": [
+    {
+      "id": "fast_talk",
+      "category": "interpersonal",
+      "eras": {
+        "1920s": {
+          "baseValue": 5,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "persuade",
+      "category": "interpersonal",
+      "eras": {
+        "1920s": {
+          "baseValue": 10,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "appraise",
+      "category": "investigation",
+      "eras": {
+        "1920s": {
+          "baseValue": 5,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "library_use",
+      "category": "investigation",
+      "eras": {
+        "1920s": {
+          "baseValue": 20,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "listen",
+      "category": "investigation",
+      "eras": {
+        "1920s": {
+          "baseValue": 20,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "psychology",
+      "category": "investigation",
+      "eras": {
+        "1920s": {
+          "baseValue": 10,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "spot_hidden",
+      "category": "investigation",
+      "eras": {
+        "1920s": {
+          "baseValue": 25,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "track",
+      "category": "investigation",
+      "eras": {
+        "1920s": {
+          "baseValue": 10,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "disguise",
+      "category": "subterfuge",
+      "eras": {
+        "1920s": {
+          "baseValue": 5,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "locksmith",
+      "category": "subterfuge",
+      "eras": {
+        "1920s": {
+          "baseValue": 1,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "sleight_of_hand",
+      "category": "subterfuge",
+      "eras": {
+        "1920s": {
+          "baseValue": 10,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "stealth",
+      "category": "subterfuge",
+      "eras": {
+        "1920s": {
+          "baseValue": 20,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "dodge",
+      "category": "combat",
+      "eras": {
+        "1920s": {
+          "baseValue": "=FLOOR([dex] / 2)",
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "fighting:brawl",
+      "category": "combat",
+      "isSpecialization": true,
+      "parentSkill": "fighting",
+      "eras": {
+        "1920s": {
+          "baseValue": 25,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "firearms:handgun",
+      "category": "combat",
+      "isSpecialization": true,
+      "parentSkill": "firearms",
+      "eras": {
+        "1920s": {
+          "baseValue": 20,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "firearms:rifle",
+      "category": "combat",
+      "isSpecialization": true,
+      "parentSkill": "firearms",
+      "eras": {
+        "1920s": {
+          "baseValue": 25,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "throw",
+      "category": "combat",
+      "eras": {
+        "1920s": {
+          "baseValue": 20,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "accounting",
+      "category": "knowledge",
+      "eras": {
+        "1920s": {
+          "baseValue": 5,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "anthropology",
+      "category": "knowledge",
+      "eras": {
+        "1920s": {
+          "baseValue": 1,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "archaeology",
+      "category": "knowledge",
+      "eras": {
+        "1920s": {
+          "baseValue": 1,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "cthulhu_mythos",
+      "category": "knowledge",
+      "canImprove": false,
+      "eras": {
+        "1920s": {
+          "baseValue": 0,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "history",
+      "category": "knowledge",
+      "eras": {
+        "1920s": {
+          "baseValue": 5,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "law",
+      "category": "knowledge",
+      "eras": {
+        "1920s": {
+          "baseValue": 5,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "medicine",
+      "category": "knowledge",
+      "eras": {
+        "1920s": {
+          "baseValue": 1,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "natural_world",
+      "category": "knowledge",
+      "eras": {
+        "1920s": {
+          "baseValue": 10,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "occult",
+      "category": "knowledge",
+      "eras": {
+        "1920s": {
+          "baseValue": 5,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "drive_auto",
+      "category": "technical",
+      "eras": {
+        "1920s": {
+          "baseValue": 20,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "electrical_repair",
+      "category": "technical",
+      "eras": {
+        "1920s": {
+          "baseValue": 10,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "first_aid",
+      "category": "technical",
+      "eras": {
+        "1920s": {
+          "baseValue": 30,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "mechanical_repair",
+      "category": "technical",
+      "eras": {
+        "1920s": {
+          "baseValue": 10,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "operate_heavy_machinery",
+      "category": "technical",
+      "eras": {
+        "1920s": {
+          "baseValue": 1,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "psychoanalysis",
+      "category": "technical",
+      "eras": {
+        "1920s": {
+          "baseValue": 1,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "climb",
+      "category": "physical",
+      "eras": {
+        "1920s": {
+          "baseValue": 20,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "jump",
+      "category": "physical",
+      "eras": {
+        "1920s": {
+          "baseValue": 20,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "navigate",
+      "category": "physical",
+      "eras": {
+        "1920s": {
+          "baseValue": 10,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "ride",
+      "category": "physical",
+      "eras": {
+        "1920s": {
+          "baseValue": 5,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "swim",
+      "category": "physical",
+      "eras": {
+        "1920s": {
+          "baseValue": 20,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "language_own",
+      "category": "language",
+      "eras": {
+        "1920s": {
+          "baseValue": "=[edu]",
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "credit_rating",
+      "category": "other",
+      "canImprove": false,
+      "eras": {
+        "1920s": {
+          "baseValue": 0,
+          "availability": "default"
+        }
+      }
+    },
+    {
+      "id": "fighting",
+      "category": "combat",
+      "eras": {
+        "1920s": {
+          "baseValue": 5,
+          "availability": "special"
+        }
+      }
+    },
+    {
+      "id": "firearms",
+      "category": "combat",
+      "eras": {
+        "1920s": {
+          "baseValue": 10,
+          "availability": "special"
+        }
+      }
+    },
+    {
+      "id": "science",
+      "category": "knowledge",
+      "eras": {
+        "1920s": {
+          "baseValue": 1,
+          "availability": "special"
+        }
+      }
+    },
+    {
+      "id": "art_craft",
+      "category": "art",
+      "eras": {
+        "1920s": {
+          "baseValue": 5,
+          "availability": "special"
+        }
+      }
+    },
+    {
+      "id": "language",
+      "category": "language",
+      "eras": {
+        "1920s": {
+          "baseValue": 1,
+          "availability": "special"
+        }
+      }
+    }
+  ],
+  "specializations": [
+    {
+      "id": "fighting",
+      "category": "combat",
+      "options": [
+        {
+          "id": "fighting:brawl",
+          "baseValue": 25
+        }
+      ]
+    },
+    {
+      "id": "firearms",
+      "category": "combat",
+      "options": [
+        {
+          "id": "firearms:handgun",
+          "baseValue": 20
+        },
+        {
+          "id": "firearms:rifle",
+          "baseValue": 25
+        }
+      ]
+    },
+    {
+      "id": "science",
+      "category": "knowledge",
+      "options": [
+        {
+          "id": "science:astronomy",
+          "baseValue": 1
+        },
+        {
+          "id": "science:biology",
+          "baseValue": 1
+        },
+        {
+          "id": "science:forensics",
+          "baseValue": 1
+        },
+        {
+          "id": "science:mathematics",
+          "baseValue": 1
+        },
+        {
+          "id": "science:physics",
+          "baseValue": 1
+        }
+      ]
+    },
+    {
+      "id": "art_craft",
+      "category": "art",
+      "options": [
+        {
+          "id": "art_craft:photography",
+          "baseValue": 5
+        }
+      ]
+    },
+    {
+      "id": "language",
+      "category": "language",
+      "options": [
+        {
+          "id": "language:french",
+          "baseValue": 1
+        },
+        {
+          "id": "language:latin",
+          "baseValue": 1
+        }
+      ]
+    }
+  ]
+}

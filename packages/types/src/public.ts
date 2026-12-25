@@ -22,6 +22,7 @@ export {
 } from "./character";
 export * from "./module";
 export { GENRE_IDS, isGenreId, type GenreId } from "./genre";
+export { FEATURED_THEMES } from "./featured-themes";
 export * from "./system";
 export * from "./template-migration";
 export * from "./wizard";

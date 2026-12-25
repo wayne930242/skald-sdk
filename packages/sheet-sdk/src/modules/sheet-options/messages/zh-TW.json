@@ -1,0 +1,41 @@
+{
+  "sheetOptions": {
+    "on": "開",
+    "off": "關",
+    "symbol": "符號",
+    "position": "位置",
+    "prefix": "放在金額前",
+    "suffix": "放在金額後",
+    "addItem": "新增一項",
+    "item": "第 {index} 項",
+    "removeItem": "移除第 {index} 項",
+    "addRow": "新增一列",
+    "row": "第 {index} 列",
+    "removeRow": "移除第 {index} 列",
+    "editorLoading": "正在載入表單…",
+    "editorFailed": "無法載入這一項的表單",
+    "errors": {
+      "number": "請輸入數字",
+      "between": "介於 {min} 到 {max}",
+      "atLeast": "至少 {min}",
+      "atMost": "至多 {max}",
+      "integer": "請輸入整數",
+      "tooLong": "最多 {max} 個字",
+      "symbol": "請輸入最多 {max} 個字的符號",
+      "required": "請填寫",
+      "range": "一個數字，或像 5-9 這樣由小到大的區間"
+    },
+    "presets": {
+      "label": "從預設開始",
+      "placeholder": "選擇預設",
+      "applied": "已載入「{name}」，可以在下方修改"
+    },
+    "summary": {
+      "separator": "、",
+      "on": "開",
+      "off": "關",
+      "rowsOne": "{count} 列",
+      "rowsOther": "{count} 列"
+    }
+  }
+}

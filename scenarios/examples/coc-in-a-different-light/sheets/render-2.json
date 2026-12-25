@@ -1,0 +1,27 @@
+{
+  "system": "coc7e",
+  "data": {
+    "customOccupationName": "撕裂者 2 / Render 2",
+    "str": { "value": 70, "half": 35, "fifth": 14 },
+    "con": { "value": 50, "half": 25, "fifth": 10 },
+    "siz": { "value": 240, "half": 120, "fifth": 48 },
+    "int": { "value": 35, "half": 17, "fifth": 7 },
+    "pow": { "value": 15, "half": 7, "fifth": 3 },
+    "dex": { "value": 70, "half": 35, "fifth": 14 },
+    "hp": { "current": 29, "max": 29 },
+    "mp": { "current": 3, "max": 3 },
+    "mov": 10,
+    "build": 4,
+    "damageBonus": "+3D6",
+    "gear": "MOV 10 · Build 4 · DB +3D6\n煙霧裡伸出五條長有骨刃的觸手。理智損失 1/1D6。 本體無形。各觸手獨立攻擊，45%，1D10 加傷害加值並纏住，之後每輪 1D6。力量對抗掙脫，或打斷實體觸手（護甲 3，累計傷害 10）。\nSmoke with five barbed tentacles. SAN 1/1D6. Intangible body. Five independent attacks at 45%, 1D10 + DB and hold, then 1D6 per round. Oppose STR or deal 10 damage past 3 armour to sever a solid limb.",
+    "skills": [],
+    "weapons": [
+      { "id": "attack_0", "name": "骨刃觸手 / Tentacle", "skill": "", "skillValue": 45, "damage": "1D10+3D6", "range": "接觸 / Touch", "attacks": "5", "ammo": "-", "malfunction": "-" },
+      { "id": "attack_1", "name": "纏緊 / Hold", "skill": "", "skillValue": 100, "damage": "1D6", "range": "接觸 / Touch", "attacks": "1", "ammo": "-", "malfunction": "-" }
+    ],
+    "armor": {
+      "armorType": "實體 / Material",
+      "armorValue": "3"
+    }
+  }
+}

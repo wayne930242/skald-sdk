@@ -1,7 +1,8 @@
 "use client";
 
-import { lazy, Suspense, useState } from "react";
-import { useTranslations } from "next-intl";
+import { copyClauseSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
+import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import type { RollConfig } from "@skald/dice/roll-expression";
 import { cn } from "@skald/sheet-sdk/lib/utils";
@@ -36,9 +37,11 @@ import { useSheetNames } from "./use-sheet-names";
 import { CastingClassControl, CastingTiles, TILE } from "./casting-tiles";
 import { EditIntl } from "./edit-messages";
 import { AddControls, CustomLink, PrepareToggle, RowEditorHost, RowMenu, useOpenRowEditor } from "./row-actions";
+import { PlayLoadBoundary } from "@skald/sheet-sdk/modules/systems/ui/play-load-boundary";
+import { retryableLazy } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
 
 /** The slot and ritual choice loads on the first cast that has a choice (no first-load weight). */
-const CastDialog = lazy(() => import("./cast-dialog").then((module) => ({ default: module.CastDialog })));
+const CastDialog = retryableLazy(() => import("./cast-dialog").then((module) => ({ default: module.CastDialog })));
 
 /** The rule id is data (`dsl-roll-rules.json`), wider than the dice package's built-in names. */
 const DAMAGE_ROLL: RollConfig = { expression: "{{@dice}}", system: "dnd5e" as RollConfig["system"] };
@@ -153,7 +156,7 @@ export function CastButton({ spell, onCast }: { spell: Record<string, unknown>; 
         {t("spells.cast")}
       </button>
       {choosing && (
-        <Suspense fallback={null}>
+        <PlayLoadBoundary marker="dnd" onClose={() => setChoosing(false)}>
           <CastDialog
             name={name}
             options={options}
@@ -164,7 +167,7 @@ export function CastButton({ spell, onCast }: { spell: Record<string, unknown>; 
               cast(via);
             }}
           />
-        </Suspense>
+        </PlayLoadBoundary>
       )}
     </>
   );
@@ -179,7 +182,7 @@ export function SpellDamageButtons({ spell, facts, compact = false }: { spell: R
   const openRow = useOpenRowEditor();
   const name = displayName(reference, spell);
   // The row rolls with the bonus it shows: its own class's on a multiclass sheet (CLASS-IMPL §7.5 M5), the
-  // subclass's on a single-class third caster (UAT F009).
+  // subclass's on a single-class third caster.
   const computed = spellCasting(values, spell, casting);
   const attack = computed.attack;
   const attackData = { ...values, spellAttack: attack, spellMod: computed.mod, spellSaveDc: computed.dc };
@@ -214,6 +217,7 @@ function Tag({ children }: { children: string }) {
 }
 
 function SpellRow({ spell }: { spell: Record<string, unknown> }) {
+  const copyClausePunctuation = copyClauseSeparator(useLocale());
   const t = useTranslations("play");
   const { values, reference, openReference } = usePlay();
   const { casting } = useSheetNames();
@@ -234,7 +238,7 @@ function SpellRow({ spell }: { spell: Record<string, unknown> }) {
     <li className={cn("flex flex-wrap items-start gap-x-3 gap-y-2 border-t border-border px-1 py-3 first:border-t-0", unprepared && "opacity-60")} data-play-spell={text(spell.ref) || name}>
       <div className="min-w-0 flex-1 basis-56">
         <div className="flex flex-wrap items-center gap-1.5">
-          <button type="button" onClick={() => openReference(spell)} className="text-left font-semibold underline-offset-4 hover:underline" aria-label={`${name} · ${t("features.reference", { name })}`}>
+          <button type="button" onClick={() => openReference(spell)} className="text-left font-semibold underline-offset-4 hover:underline" aria-label={`${name}${copyClausePunctuation}${t("features.reference", { name })}`}>
             {name}
           </button>
           {spell.concentration === true && <Tag>{t("spells.concentration")}</Tag>}
@@ -245,7 +249,7 @@ function SpellRow({ spell }: { spell: Record<string, unknown> }) {
         </div>
         <p className="mt-0.5 text-sm text-muted-foreground">
           {spellLine(reference, spell)}
-          {summary && <span className="block text-foreground/80 @[40rem]:inline @[40rem]:before:content-['_·_']">{summary}</span>}
+          {summary && <span className="block text-foreground/80 @[40rem]:inline @[40rem]:before:content-[',_']">{summary}</span>}
         </p>
         {text(spell.notes).trim() && (
           <p className="mt-0.5 whitespace-pre-wrap text-xs text-muted-foreground" data-play-spell-notes>

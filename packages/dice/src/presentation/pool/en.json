@@ -1,5 +1,5 @@
 {
-  "kind": { "action": "Action", "fortune": "Fortune", "resistance": "Resistance", "engagement": "Engagement", "indulgeVice": "Indulge vice", "threat": "Threat roll" },
+  "kind": { "action": "Action", "fortune": "Fortune", "resistance": "Resistance", "engagement": "Engagement", "indulgeVice": "Indulge vice", "threat": "Threat roll", "push": "Push yourself" },
   "tier": {
     "action_critical": "Critical success", "action_full": "Full success", "action_partial": "Partial success", "action_bad": "Bad outcome",
     "fortune_critical": "Exceptional result", "fortune_full": "Good result", "fortune_partial": "Mixed result", "fortune_bad": "Poor result",

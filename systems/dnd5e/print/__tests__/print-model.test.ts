@@ -41,7 +41,7 @@ describe("D&D print model: the official sheet's regions", () => {
     // Wizard 3 (d6) / Fighter 2 (d10) at level 5; one Fighter die spent.
     const multiclass = [{ id: "class-1", classId: "fighter", ref: "class:fighter", origin: "srd", name: "戰士", subclass: "", level: 2, hitDie: 10, hitDiceSpent: 1, spellAbility: "none" }];
     const print = model("wizard", false, { multiclass, hitDiceSpent: 0 });
-    // UAT m17: the class box lists the classes, the subclass box each class's subclass.
+    // The class box lists the classes, the subclass box each class's subclass.
     expect(print.identity).toMatchObject({ className: "法師 3 / 戰士 2", subclass: "塑能師", level: 5 });
     expect(print.hitDicePools).toEqual([
       { faces: 6, max: 3, spent: 0 },
@@ -104,7 +104,7 @@ describe("D&D print model: the official sheet's regions", () => {
       armor: { armorLight: true, armorMedium: true, armorHeavy: true, armorShields: true },
       weapons: "簡易武器、軍用武器",
       tools: [],
-      masteries: ["長劍 · 削弱", "標槍 · 緩速"],
+      masteries: ["長劍, 削弱", "標槍, 緩速"],
     });
     expect(model("sparse").training.armor).toEqual({ armorLight: false, armorMedium: false, armorHeavy: false, armorShields: false });
   });
@@ -112,8 +112,8 @@ describe("D&D print model: the official sheet's regions", () => {
   it("attacks: the weapons, then the damage cantrips with their spell attack or save DC and dice for the level", () => {
     const fighter = model("fighter", false, { strMod: 3, dexMod: 1, profBonus: 2 });
     expect(fighter.attacks).toEqual([
-      { key: "weapons:0", kind: "weapon", name: "長劍", attack: 5, dc: null, dice: "1d8+3", damageType: "揮砍", notes: "削弱 · 多用（1d10）", spellKey: null, ref: "baseItem:longsword" },
-      { key: "weapons:1", kind: "weapon", name: "標槍", attack: 5, dc: null, dice: "1d6+3", damageType: "穿刺", notes: "緩速 · 投擲（30/120）", spellKey: null, ref: "baseItem:javelin" },
+      { key: "weapons:0", kind: "weapon", name: "長劍", attack: 5, dc: null, dice: "1d8+3", damageType: "揮砍", notes: "削弱, 多用（1d10）", spellKey: null, ref: "baseItem:longsword" },
+      { key: "weapons:1", kind: "weapon", name: "標槍", attack: 5, dc: null, dice: "1d6+3", damageType: "穿刺", notes: "緩速, 投擲（30/120）", spellKey: null, ref: "baseItem:javelin" },
     ]);
     const cantrips = (level: number) =>
       model("wizard", false, {

@@ -1,6 +1,7 @@
 {
   "fateTable": {
     "loading": "正在載入桌上規則…",
+    "charactersUnavailable": "無法載入可查看的桌內角色或形象",
     "offline": "目前離線，重新連線前只能查看桌上規則",
     "version": "這張桌的規則版本不同，請重新整理後再繼續",
     "confirming": "確認中",
@@ -11,7 +12,6 @@
     "pointsUnknown": "餘額未能確認",
     "chooseCharacter": "選擇角色",
     "characterUnknown": "無法查看的角色",
-    "charactersUnavailable": "無法載入可查看的桌內角色或形象",
     "error": {
       "forbidden": "你已無權執行這項操作",
       "not_found": "這個項目在本桌已無法使用",
@@ -79,7 +79,7 @@
       "deleteGuidance": "要刪除遊戲桌，請先關閉場景，再停用桌上規則"
     },
     "gm": {
-      "lifecycle": "主持遊戲桌"
+      "tools": "場景工具"
     },
     "session": {
       "start": "開始新聚會",
@@ -88,7 +88,6 @@
     },
     "scene": {
       "none": "沒有開啟的場景",
-      "waiting": "GM 尚未開啟場景",
       "empty": "目前沒有區域、形象或免費援引",
       "number": "第 {count} 場",
       "title": "場景標題（選填）",
@@ -133,14 +132,14 @@
       "secretOption": "僅 GM 可見：{text}",
       "reveal": "向全桌揭露",
       "revealHint": "揭露後，本桌可以看到這個形象及其免費援引",
-      "remove": "移除形象",
       "text": "形象文字",
       "add": "新增形象",
       "source": "形象來源",
       "sourceCharacter": "哪位角色的卡片？",
       "cardAspect": "角色卡",
       "select": "形象",
-      "choose": "選擇形象"
+      "choose": "選擇形象",
+      "removeNamed": "移除「{text}」"
     },
     "grants": {
       "manage": "管理免費援引",
@@ -155,7 +154,8 @@
       "transferTo": "轉讓對象",
       "transfer": "轉讓免費援引",
       "transferBoost": "轉讓推助",
-      "expireBoost": "讓推助到期"
+      "expireBoost": "讓推助到期",
+      "gm": "GM"
     },
     "wallets": {
       "own": "你的桌上錢包",
@@ -245,6 +245,20 @@
       "tooManyAspects": "場景範本最多 {max} 個情境面向，請先移除一些再存。",
       "applyConflict": "這個場景已用不同內容載入過這份範本，無法再載入。請開新場景後再試。",
       "applySceneChanged": "載入途中場景換了：{count} 項已載入先前的場景，其餘已停止。再按一次即可載入到目前的場景。"
+    },
+    "overview": {
+      "scene": "場景形象",
+      "wholeScene": "全場景",
+      "openScene": "開啟場景",
+      "characters": "角色",
+      "secret": "祕密",
+      "openSheet": "開啟 {name} 的角色卡",
+      "edit": "編輯",
+      "editNamed": "編輯{name}",
+      "clear": "清除",
+      "handIn": "{points}，交出命運點",
+      "aspectOf": "{name}：{text}",
+      "saveFailed": "沒有存進角色卡，請再試一次"
     }
   }
 }

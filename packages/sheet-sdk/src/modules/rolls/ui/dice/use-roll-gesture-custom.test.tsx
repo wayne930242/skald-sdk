@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { toast } from "sonner";
+import { use } from "react";
+import { retryableLoad } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
 import en from "@skald/sheet-sdk/messages/en.json";
 import {
   useRollGesture,
@@ -14,7 +16,7 @@ import {
   type RollControlPayload,
 } from "@skald/sheet-sdk/modules/rolls/ui/dice/use-roll-gesture";
 
-vi.mock("sonner", () => ({ toast: vi.fn() }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn() }) }));
 
 const transformExpression = (expression: string) => `${expression}+2`;
 
@@ -33,8 +35,8 @@ const loadHint = vi.fn((locale: string) => Promise.resolve(`Hold for advantage (
 const loadModule = vi.fn((): Promise<CustomRollOptionsModule> => Promise.resolve({ default: SystemDialog, loadHint }));
 const load = () => loadModule();
 
-function Harness({ onRoll }: { onRoll: (payload: RollControlPayload) => void }) {
-  const { buttonProps, dialog } = useRollGesture({ onRoll, rollName: "Athletics", customOptions: { load, data: { note: "Exhaustion" } } });
+function Harness({ onRoll, from = load }: { onRoll: (payload: RollControlPayload) => void; from?: typeof load }) {
+  const { buttonProps, dialog } = useRollGesture({ onRoll, rollName: "Athletics", customOptions: { load: from, data: { note: "Exhaustion" } } });
   return (
     <>
       <button type="button" aria-label="Roll Athletics" {...buttonProps} />
@@ -43,11 +45,11 @@ function Harness({ onRoll }: { onRoll: (payload: RollControlPayload) => void }) 
   );
 }
 
-function mount() {
+function mount(from?: typeof load) {
   const onRoll = vi.fn();
   render(
     <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
-      <Harness onRoll={onRoll} />
+      <Harness onRoll={onRoll} from={from} />
     </NextIntlClientProvider>,
   );
   return { onRoll, button: screen.getByRole("button", { name: "Roll Athletics" }) };
@@ -105,5 +107,31 @@ describe("useRollGesture with a system's own options dialog", () => {
       macroArgs: { xn: 1, xd: 4 },
     });
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+// A dialog whose labels fail to load is not imported again until the toast's retry.
+describe("useRollGesture with a dialog whose labels fail to load", () => {
+  it("offers a retry in a toast, then opens the dialog with one more load", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const imports = vi.fn<() => Promise<string>>().mockRejectedValueOnce(new Error("chunk")).mockResolvedValue("labels loaded");
+    const labels = retryableLoad(imports);
+    function LabelsDialog() {
+      return <div role="dialog">{use(labels())}</div>;
+    }
+    const dialogModule = { default: LabelsDialog, loadHint };
+    // Its own loader: a lazy dialog is cached per loader.
+    const { button } = mount(() => Promise.resolve(dialogModule));
+    await act(async () => {
+      fireEvent.contextMenu(button);
+    });
+    await vi.waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(imports).toHaveBeenCalledTimes(1);
+    const [, options] = vi.mocked(toast.error).mock.calls[0];
+    await act(async () => {
+      (options!.action as unknown as { onClick: () => void }).onClick();
+    });
+    expect(await screen.findByRole("dialog")).toHaveTextContent("labels loaded");
+    expect(imports).toHaveBeenCalledTimes(2);
   });
 });

@@ -135,7 +135,7 @@ export function MoveSelectionDialog({
               {dialogTitle}
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col">
+          <DialogContent size="reading" className="flex flex-col overflow-hidden">
             <DialogHeader>
               <DialogTitle>{dialogTitle}</DialogTitle>
             </DialogHeader>

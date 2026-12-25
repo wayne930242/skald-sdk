@@ -14,7 +14,7 @@
     "rename": "Rename content pack",
     "delete": "Delete",
     "confirm": "Delete {name}? This cannot be undone.",
-    "usage": "{items} / 300 entries · {kb} / 1024 KB",
+    "usage": "{items} / 300 entries, {kb} / 1024 KB",
     "search": "Search entries",
     "add": "Add {field}",
     "remove": "Remove",

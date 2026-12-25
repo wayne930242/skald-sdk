@@ -1,0 +1,33 @@
+{
+  "system": "coc7e",
+  "data": {
+    "age": 44,
+    "customOccupationName": "電話接線員 / Switchboard operator",
+    "str": { "value": 45, "half": 22, "fifth": 9 },
+    "con": { "value": 55, "half": 27, "fifth": 11 },
+    "siz": { "value": 55, "half": 27, "fifth": 11 },
+    "int": { "value": 65, "half": 32, "fifth": 13 },
+    "pow": { "value": 65, "half": 32, "fifth": 13 },
+    "dex": { "value": 60, "half": 30, "fifth": 12 },
+    "app": { "value": 60, "half": 30, "fifth": 12 },
+    "edu": { "value": 55, "half": 27, "fifth": 11 },
+    "hp": { "current": 11, "max": 11 },
+    "mp": { "current": 13, "max": 13 },
+    "san": { "current": 65, "start": 65, "max": 99 },
+    "mov": 7,
+    "build": 0,
+    "damageBonus": "0",
+    "luck": { "value": 65, "half": 32, "fifth": 13, "current": 65 },
+    "skills": [
+      { "id": "dodge", "name": "dodge", "category": "combat", "baseValue": 30, "value": 30 },
+      { "id": "fighting:brawl", "name": "fighting:brawl", "category": "combat", "baseValue": 25, "value": 25, "isSpecialization": true },
+      { "id": "spot_hidden", "name": "spot_hidden", "category": "investigation", "baseValue": 25, "value": 25 },
+      { "id": "listen", "name": "listen", "category": "investigation", "baseValue": 20, "value": 75 },
+      { "id": "psychology", "name": "psychology", "category": "investigation", "baseValue": 10, "value": 60 }
+    ],
+    "weapons": [
+      { "id": "weapon_0", "name": "徒手 / Unarmed", "skill": "fighting:brawl", "damage": "1D3+@DB", "range": "接觸 / Touch", "attacks": "1", "ammo": "-", "malfunction": "-" }
+    ],
+    "gear": "總機 / Switchboard"
+  }
+}

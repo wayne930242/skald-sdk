@@ -1,0 +1,894 @@
+schema: skald/scenario-src/v1
+key: coc-in-a-different-light
+system: coc7e
+defaultLocale: zh-TW
+locales: [zh-TW, en]
+title:
+  zh-TW: 異樣的光
+  en: In A Different Light
+summary:
+  zh-TW: 一九二八年春天，阿卡姆。星期天快到中午，屋後有人撞翻了垃圾桶。你正要出門看看，就聽見警笛聲。一部適合三到四名調查員的《克蘇魯的呼喚》七版劇本，可分兩至三次跑完。涉及自傷及血腥場面。
+  en: Spring 1928, Arkham. Almost noon on Sunday. Someone has just overturned the bins behind your house. As you go to look, a police whistle blows. A Call of Cthulhu seventh edition investigation for three or four players over two or three sessions. Includes self-harm and gore.
+licence: cc-by-nc-sa-4.0
+derivedFrom:
+  title: In A Different Light
+  authors: [Dean Engelhardt]
+  publisher: Cthulhu Reborn
+  url: https://cthulhureborn.wordpress.com/wp-content/uploads/2011/04/in-a-different-light-release-1-0b.pdf
+  licence: cc-by-nc-sa-3.0
+  notice: >-
+    This scenario was written by Dean Engelhardt (dean@cs.adelaide.edu.au) and published in the Chaosium Digest, Volume 29, Number 12 (January 2000).
+    It was written in 1993, and revised in 1996. It is a copyrighted work, but released for free distribution under a Creative Commons license.
+    The PDF bears the CC BY-NC-SA mark without a version. The 3.0 source designation is inferred from the badge URL on https://cthulhureborn.wordpress.com/about/ (i.creativecommons.org/l/by-nc-sa/3.0/88x31.png).
+  changes:
+    zh-TW: Skald 繁體中文翻譯、英文改寫及七版轉換。依調查路線重編，補上預製調查員、人物數值、遭遇及主持裁定。講義按手稿重排，兩張地圖另繪，增繪街道示意圖。
+    en: Adapted by Skald for seventh edition and translated into Traditional Chinese. Reorganised by lead, with new investigators, additional statistics, encounters and Keeper rulings. Handouts reset from the props, both maps redrawn and a street plan added.
+credits:
+  zh-TW:
+    - Dean Engelhardt 原作《In A Different Light》，一九九三年寫成，一九九六年修訂，刊於 Chaosium Digest 第 29 卷第 12 期（二〇〇〇年一月）。本版依 Cthulhu Reborn 的 1.0b 版改編。
+    - 原作 PDF 標誌為 CC BY-NC-SA，未載版號。來源欄的 3.0 依出版方網站的授權圖示網址推定（https://cthulhureborn.wordpress.com/about/）。原文依原授權，詳見 https://creativecommons.org/licenses/by-nc-sa/3.0/ 。
+    - Skald 翻譯、改編及新圖採創用 CC 姓名標示－非商業性－相同方式分享 4.0 國際（https://creativecommons.org/licenses/by-nc-sa/4.0/）。
+    - 未沿用原版插畫、字型、圖版或地圖底圖。Call of Cthulhu 為 Chaosium Inc. 的商標，僅用於指明相容系統。授權不涵蓋第三方商標及規則書。
+  en:
+    - In A Different Light by Dean Engelhardt, written in 1993, revised in 1996 and published in Chaosium Digest, Volume 29, Number 12 (January 2000). Based on Cthulhu Reborn release 1.0b.
+    - The PDF shows CC BY-NC-SA without a version. The source version is inferred from the 3.0 badge URL at https://cthulhureborn.wordpress.com/about/ . Original text retains its source terms (https://creativecommons.org/licenses/by-nc-sa/3.0/).
+    - Translation, adaptation and new maps by Skald under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+    - No original artwork, fonts, facsimiles or base maps included. Call of Cthulhu is a trademark of Chaosium Inc., named for compatibility only. Third-party trademarks and rulebooks are not covered.
+sources:
+  - file: in-a-different-light-release-1-0b.pdf
+    sha256: fa3d9c361beda2e77942dab5d1158e6abc3a0efc2cb2e3beccf1d62286a1db47
+chapters: [sunday, walnut, boston, witnesses, rise, hill, reckoning]
+inventory:
+  - kind: pc
+    key: bell
+    sheet: bell
+    casting:
+      zh-TW:
+        label: 跑警局的記者
+        blurb: 沒登出來的報導，往往比頭版有意思。
+      en:
+        label: The police reporter
+        blurb: You save the stories that never make the front page.
+  - kind: pc
+    key: wells
+    sheet: wells
+    casting:
+      zh-TW:
+        label: 出診的醫師
+        blurb: 出門前有人敲門，醫藥箱就再提一趟。
+      en:
+        label: The visiting doctor
+        blurb: One last knock at the door and you pick up your bag again.
+  - kind: pc
+    key: cole
+    sheet: cole
+    casting:
+      zh-TW:
+        label: 開車來的電工
+        blurb: 車裡有工具箱。要修哪一戶？
+      en:
+        label: The electrician
+        blurb: Your tools are in the van. Which house needs a call?
+  - kind: pc
+    key: lane
+    sheet: lane
+    casting:
+      zh-TW:
+        label: 記故事的人
+        blurb: 一件往事，兩個人說得不一樣，你就想找第三個人來問。
+      en:
+        label: The collector of tales
+        blurb: Two versions of an old story send you looking for a third.
+  - kind: npc
+    key: farr
+    sheet: farr
+  - kind: npc
+    key: caruso
+    sheet: caruso
+  - kind: npc
+    key: herber
+    sheet: herber
+  - kind: npc
+    key: wojtek
+    sheet: wojtek
+  - kind: npc
+    key: jed
+    sheet: jed
+  - kind: npc
+    key: duncan
+    sheet: duncan
+  - kind: npc
+    key: cilauro
+    sheet: cilauro
+  - kind: npc
+    key: chris
+    sheet: chris
+  - kind: npc
+    key: slocum
+    sheet: slocum
+  - kind: npc
+    key: ruth
+    sheet: ruth
+  - kind: npc
+    key: sabatino
+    sheet: sabatino
+  - kind: npc
+    key: sapio
+    sheet: sapio
+  - kind: npc
+    key: hardstrom
+    sheet: hardstrom
+  - kind: npc
+    key: sprague
+    sheet: sprague
+  - kind: npc
+    key: endicott
+    sheet: endicott
+  - kind: npc
+    key: hayes
+    sheet: hayes
+  - kind: npc
+    key: secretary
+    sheet: secretary
+  - kind: npc
+    key: krister
+    sheet: krister
+  - kind: npc
+    key: eckermann
+    sheet: eckermann
+  - kind: npc
+    key: langford
+    sheet: langford
+  - kind: npc
+    key: kastelan
+    sheet: kastelan
+  - kind: npc
+    key: thomas
+    sheet: thomas
+  - kind: npc
+    key: violet
+    sheet: violet
+  - kind: npc
+    key: render-1
+    sheet: render-1
+  - kind: npc
+    key: render-2
+    sheet: render-2
+  - kind: npc
+    key: render-3
+    sheet: render-3
+  - kind: npc
+    key: render-4
+    sheet: render-4
+  - kind: npc
+    key: render-5
+    sheet: render-5
+  - kind: npc
+    key: render-6
+    sheet: render-6
+  - kind: npc
+    key: render-7
+    sheet: render-7
+  - kind: npc
+    key: render-8
+    sheet: render-8
+  - kind: npc
+    key: dissolver-1
+    sheet: dissolver-1
+  - kind: npc
+    key: dissolver-2
+    sheet: dissolver-2
+  - kind: npc
+    key: dissolver-3
+    sheet: dissolver-3
+  - kind: npc
+    key: sleeper
+    sheet: sleeper
+  - kind: npc
+    key: jelly
+    sheet: jelly
+  - kind: handout
+    key: paper-one
+    style: clipping
+    locales:
+      zh-TW:
+        title: 報紙剪報（一）
+        body: |-
+          Disturbance in Southside
+          Residents in the Simpson Apartments in Arkham's Southside were last night awakened by what witnesses describe as “horrid and unholy screeching.” The source of these deranged sounds of screaming was apparently Apartment 5, rented by a reclusive man in his mid twenties. Once police had been called, and a locksmith employed to open the fastened door, a horrible scene was discovered. While the specifics of the bloody scene are unsuitable for publication in a reputable newspaper, it is sufficient to say that the man had apparently lost control of his senses and hideously blinded and mutilated himself. He was taken into custody to protect him against further insane actions against his person.
+        back: |-
+          南區騷動
+          昨夜，阿卡姆南區辛普森公寓的住戶讓一陣尖叫聲驚醒。目擊者形容，那聲音「淒厲得邪門」。發狂似的尖叫聲，似乎出自五號房。房客是個二十五歲上下、深居簡出的男子。住戶報警後，請來鎖匠開了緊閉的房門，屋裡一片慘狀。現場血腥，細節不宜登在正派報紙上。只消說，那名男子顯然失了心智，弄瞎了自己的眼睛，還把自己傷得慘不忍睹。警方已將他帶走看管，以免他再發狂自殘。
+      en:
+        title: Newspaper clipping 1
+        body: |-
+          Disturbance in Southside
+          Residents in the Simpson Apartments in Arkham's Southside were last night awakened by what witnesses describe as “horrid and unholy screeching.” The source of these deranged sounds of screaming was apparently Apartment 5, rented by a reclusive man in his mid twenties. Once police had been called, and a locksmith employed to open the fastened door, a horrible scene was discovered. While the specifics of the bloody scene are unsuitable for publication in a reputable newspaper, it is sufficient to say that the man had apparently lost control of his senses and hideously blinded and mutilated himself. He was taken into custody to protect him against further insane actions against his person.
+  - kind: handout
+    key: stars
+    style: journal
+    locales:
+      zh-TW:
+        title: 天文觀測筆記末頁
+        body: |-
+          clouding over. Better skip looking at Pleiades, go straight to Saturn rings. I wish those lights would be switched off ... can’t see a damned thing with all that light streaming in. Wish to blazes they’d never put them in!
+          10:00 PM
+          Must be getting tired. Just saw strange geometric hallucination. Take a rest then resume, get some fresh air! Must be working too hard .. ha ha!
+          12:00 AM
+          Still looking at those beautiful rings -- God, I fall in love every time I see the blasted things! Saw a shadow of a moon across the rings.
+          12:15 AM
+          Another wretched hallucination ... really, what’s wrong with me tonight. Must remember to buy a new brand of cocoa next time
+          NOOOOOOOO!
+          After me!
+          Coming ... now
+          STOP!!
+          Evil putty jelly
+          Close my eyes!
+          Yes!
+          Yellow! Yellow! But Red in the middle! GO AWAY!
+          [unintelligible scrawl]
+          THERE IS ONLY ONE WAY!
+          NO!!
+        back: |-
+          雲多起來了。昴宿星團就算了，直接看土星環。真希望有人關掉那些燈……光全照進來了，什麼鬼都看不見。沒裝過那堆該死的燈就好了！
+          晚上十點
+          我大概累了。剛才看見奇怪的幾何圖形，是幻覺。歇一歇再繼續，出去透透氣！一定是工作太累了……哈哈！
+          午夜十二點
+          還在看那些漂亮的環。老天，我每看一回就愛上這些鬼東西一回！看見一顆衛星的影子掠過光環。
+          凌晨十二點十五分
+          又來了，該死的幻覺……今晚我到底怎麼了。下次記得換個牌子的可可粉。
+          不不不不不不不！
+          衝著我來的！
+          來了……現在
+          停下來！！
+          邪惡的油灰果凍
+          閉上眼睛！
+          對！
+          黃色！黃色！可是中間是紅的！滾開！
+          〔字跡難辨〕
+          只剩一個辦法！
+          不！！
+      en:
+        title: Last page of an observing book
+        body: |-
+          clouding over. Better skip looking at Pleiades, go straight to Saturn rings. I wish those lights would be switched off ... can’t see a damned thing with all that light streaming in. Wish to blazes they’d never put them in!
+          10:00 PM
+          Must be getting tired. Just saw strange geometric hallucination. Take a rest then resume, get some fresh air! Must be working too hard .. ha ha!
+          12:00 AM
+          Still looking at those beautiful rings -- God, I fall in love every time I see the blasted things! Saw a shadow of a moon across the rings.
+          12:15 AM
+          Another wretched hallucination ... really, what’s wrong with me tonight. Must remember to buy a new brand of cocoa next time
+          NOOOOOOOO!
+          After me!
+          Coming ... now
+          STOP!!
+          Evil putty jelly
+          Close my eyes!
+          Yes!
+          Yellow! Yellow! But Red in the middle! GO AWAY!
+          [unintelligible scrawl]
+          THERE IS ONLY ONE WAY!
+          NO!!
+  - kind: handout
+    key: paper-two
+    style: clipping
+    locales:
+      zh-TW:
+        title: 報紙剪報（二）
+        body: |-
+          Man Hideously Murdered in Arkham Street
+          Mutilated Corpse Found in Southside
+          Street Bathed in Blood
+          In the early hours of this morning, police were called to investigate an unholy shrieking and wailing heard by residents of Walnut Street in Arkham’s sleepy Southside. The racket apparently was coming from the street. But, by the time the police had arrived on the scene the clamor had ceased. Casual investigations lead them to discover the horribly mutilated body of a man in his early forties.
+          The man, respected Southsider Georgio Caruso, was found decapitated, with hundreds of deep slashes covering more than half his body. His skull had been cloven in two, surgical incisions made into the brain within. Walnut Street was bathed in his blood.
+          The disgusting extent of the mutilations inflicted upon the corpse has lead police to suspect the involvement of some form of obscene cult. As yet, however, the police have not formally announced any suspicions as to the motive for the slaying. It is understood that they are awaiting the findings of an autopsy to be performed today. As yet no eye witnesses to the grisly murder have come forward.
+          A local resident told this reporter that the prevalent mood among the community in Walnut Street is one of shock. “Peoples just don't want to believe that a monster of the type that could do this could be roaming our street.”
+          Readers of the Advertiser will recall that last week we reported the finding of mutilated animal carcasses in the neighborhood. Today’s occurrence seems to cast an altogether more sinister light on this earlier discovery.
+          While it is not our intention to panic residents of the area, we respectfully suggest that people take care when visiting the streets of Southside at night.
+        back: |-
+          阿卡姆街頭男子慘遭殺害
+          南區發現殘屍
+          血染長街
+          今天凌晨，阿卡姆一向寧靜的南區傳來異常淒厲的尖叫哀號，胡桃街居民報請警方查察。聲音似乎是從街上傳來的。警方趕到時，街上已恢復平靜。員警略加搜索，便發現一具慘遭肢解的男屍，年約四十出頭。
+          死者喬治歐．卡魯索在南區頗受敬重。警方發現他身首異處，半身以上遍布數百道深深的割痕。頭顱劈成兩半，腦內留有手術般的切口。他的血染紅了胡桃街。
+          凶手毀屍手段令人髮指，警方懷疑有某種淫邪教派涉案，但至今尚未正式說明他們懷疑的行凶動機。據悉，警方正等候今天的驗屍結果。這樁慘案尚無目擊者出面。
+          一名居民告訴本報記者，整條胡桃街都嚇壞了。「大夥兒就是不願相信，能幹出這種事來的怪物，說不定就在咱們街上走動。」
+          《廣告報》讀者想必還記得，上週本報曾報導這一帶發現多具殘缺不全的動物屍體。今天的命案，使先前的發現更顯凶險。
+          本報無意引起當地居民恐慌，仍請各位夜間行經南區街道時多加小心。
+      en:
+        title: Newspaper clipping 2
+        body: |-
+          Man Hideously Murdered in Arkham Street
+          Mutilated Corpse Found in Southside
+          Street Bathed in Blood
+          In the early hours of this morning, police were called to investigate an unholy shrieking and wailing heard by residents of Walnut Street in Arkham’s sleepy Southside. The racket apparently was coming from the street. But, by the time the police had arrived on the scene the clamor had ceased. Casual investigations lead them to discover the horribly mutilated body of a man in his early forties.
+          The man, respected Southsider Georgio Caruso, was found decapitated, with hundreds of deep slashes covering more than half his body. His skull had been cloven in two, surgical incisions made into the brain within. Walnut Street was bathed in his blood.
+          The disgusting extent of the mutilations inflicted upon the corpse has lead police to suspect the involvement of some form of obscene cult. As yet, however, the police have not formally announced any suspicions as to the motive for the slaying. It is understood that they are awaiting the findings of an autopsy to be performed today. As yet no eye witnesses to the grisly murder have come forward.
+          A local resident told this reporter that the prevalent mood among the community in Walnut Street is one of shock. “Peoples just don't want to believe that a monster of the type that could do this could be roaming our street.”
+          Readers of the Advertiser will recall that last week we reported the finding of mutilated animal carcasses in the neighborhood. Today’s occurrence seems to cast an altogether more sinister light on this earlier discovery.
+          While it is not our intention to panic residents of the area, we respectfully suggest that people take care when visiting the streets of Southside at night.
+  - kind: handout
+    key: paper-three
+    style: clipping
+    locales:
+      zh-TW:
+        title: 報紙剪報（三）
+        body: |-
+          MAYOR ANNOUNCES PUBLIC WORKS IN SOUTHSIDE
+          BY JACK CARLTON
+          Mayor Peabody today announced a program of “radical upgrade” for public facilities in Arkham’s Southside. This region of the city, says Peabody, is “sadly neglected – a situation we plan to remedy immediately.” As the initial phase of the upgrade plan, Arkham’s Council of Selectmen last night approved a small budget for a pilot plan to replace the street lights along a small stretch of Walnut Street. The new lights will incorporate “the very latest in illuminating technology” said City Engineer Basil Endicott.
+          Cynics might be forgiven for thinking that the Mayor’s sudden announcement of proposed works is merely a promise to please the public. Reports from undisclosed sources suggest Mayor Peabody is highly nervous with regard the upcoming Mayoral election. This generous promise of reform long called for can only serve to boost the Mayor's popularity.
+        back: |-
+          市長宣布南區公共工程計畫
+          傑克．卡爾頓報導
+          皮博迪市長今天宣布，將「大幅改善」阿卡姆南區的公共設施。皮博迪表示，市府「實在太疏於照顧」這一區，「我們打算立刻補救。」改善計畫的第一步，是在胡桃街選一小段試換路燈。阿卡姆市政委員會昨晚已通過一筆小額預算。市府工程師巴西爾．恩迪科特說，新燈將採用「最先進的照明技術」。
+          市長突然宣布要辦工程，難免有人冷眼看待，認為這不過是討好民眾的口頭支票。據不願具名的人士透露，市長選舉即將到來，皮博迪市長為此十分緊張。民眾盼了這麼久的改革，市長如今慷慨應允，對他的聲望只有好處。
+      en:
+        title: Newspaper clipping 3
+        body: |-
+          MAYOR ANNOUNCES PUBLIC WORKS IN SOUTHSIDE
+          BY JACK CARLTON
+          Mayor Peabody today announced a program of “radical upgrade” for public facilities in Arkham’s Southside. This region of the city, says Peabody, is “sadly neglected – a situation we plan to remedy immediately.” As the initial phase of the upgrade plan, Arkham’s Council of Selectmen last night approved a small budget for a pilot plan to replace the street lights along a small stretch of Walnut Street. The new lights will incorporate “the very latest in illuminating technology” said City Engineer Basil Endicott.
+          Cynics might be forgiven for thinking that the Mayor’s sudden announcement of proposed works is merely a promise to please the public. Reports from undisclosed sources suggest Mayor Peabody is highly nervous with regard the upcoming Mayoral election. This generous promise of reform long called for can only serve to boost the Mayor's popularity.
+  - kind: handout
+    key: may-four
+    style: journal
+    locales:
+      zh-TW:
+        title: 日記．五月四日
+        body: |-
+          Wed. May 4, 1927
+          Today I saw the most amazing thing. I was walking through the Bazaar near campus when I came upon a stall I had never seen there before. Some new trinket shop I believe. Anyway, I was just about ready to walk straight past the place when I spied some curious desk lamps the foreign gentleman was selling. I'm still not sure how to describe the qualities of this light, even though I can see the desk lamp I bought from him as I write. There's some kind of opalescence about it which I've never seen from any electric light. Also its brightness and strength are better than anything I've seen running on domestic voltage! I took the lamp down to the workroom and did some experimenting with it. God! Even with half the normal voltage its light is as clear and illuminating as a normal desk lamp. How could that be? I must seek out the foreign gentleman who sold it to me and find out more.
+        back: |-
+          一九二七年五月四日，星期三
+          今天見到一樣了不得的東西。我逛校園附近的市集，遇上一個從沒見過的攤子。想是新來賣小玩意兒的。我正要走過去，忽然瞥見那位外國先生在賣幾盞奇特的檯燈。我向他買了一盞，寫這幾行字時抬眼就能看見，卻還是不知怎麼形容這種光。那光有點像蛋白石的光澤，我在電燈上從來沒見過。用家裡的電，我還沒見過哪盞燈能照得這麼亮、這麼強！我把燈拿到樓下工作間，做了幾個實驗。老天！電壓只給平常的一半，它照起來還跟普通檯燈一樣清楚明亮。怎麼可能？我非得去找賣燈給我的那位外國先生，問個明白。
+      en:
+        title: Diary · May 4
+        body: |-
+          Wed. May 4, 1927
+          Today I saw the most amazing thing. I was walking through the Bazaar near campus when I came upon a stall I had never seen there before. Some new trinket shop I believe. Anyway, I was just about ready to walk straight past the place when I spied some curious desk lamps the foreign gentleman was selling. I'm still not sure how to describe the qualities of this light, even though I can see the desk lamp I bought from him as I write. There's some kind of opalescence about it which I've never seen from any electric light. Also its brightness and strength are better than anything I've seen running on domestic voltage! I took the lamp down to the workroom and did some experimenting with it. God! Even with half the normal voltage its light is as clear and illuminating as a normal desk lamp. How could that be? I must seek out the foreign gentleman who sold it to me and find out more.
+  - kind: handout
+    key: may-five
+    style: journal
+    locales:
+      zh-TW:
+        title: 日記．五月五日
+        body: |-
+          Thu. May 5, 1927
+          The dark skinned foreigner claims he makes the lamps himself! He says he takes normal electric lights and coats them with some 'secret' powder he alone knows of and they take on the properties I observed. Sounds like a bunch of mumbo-jumbo to me. How could some powder coating improve the efficiency of the lamp? I challenged the shopkeep to show me this highly improbable process in action so I could judge the veracity of his claim. Amazingly enough, he agreed: the day after tomorrow he's going to show me not only how the lamps are made, but also his source of this 'miracle' ingredient. I am, of course, highly skeptical. We shall see ...
+        back: |-
+          一九二七年五月五日，星期四
+          那個深膚色的外國人說，燈是他自己做的！他說只要拿普通電燈，塗上一種只有他才知道的「祕密」粉末，就會有我觀察到的那些特性。我聽來簡直是胡說八道。塗了層粉，怎麼就能提高燈的效率？我激那攤主當場做給我看，讓我自己判斷這套荒唐之至的說法有幾分真。想不到他竟答應了。後天他不但要示範怎麼做燈，還要帶我去看這種「神奇」原料的出處。我當然大有疑問。且看吧……
+      en:
+        title: Diary · May 5
+        body: |-
+          Thu. May 5, 1927
+          The dark skinned foreigner claims he makes the lamps himself! He says he takes normal electric lights and coats them with some 'secret' powder he alone knows of and they take on the properties I observed. Sounds like a bunch of mumbo-jumbo to me. How could some powder coating improve the efficiency of the lamp? I challenged the shopkeep to show me this highly improbable process in action so I could judge the veracity of his claim. Amazingly enough, he agreed: the day after tomorrow he's going to show me not only how the lamps are made, but also his source of this 'miracle' ingredient. I am, of course, highly skeptical. We shall see ...
+  - kind: handout
+    key: may-seven
+    style: journal
+    locales:
+      zh-TW:
+        title: 日記．五月七日
+        body: |-
+          Sat. May 7, 1927
+          It's true! Incredible, but true! Everything that weird, dark-skinned man said was right. I saw it with my own eyes — he took a cheap common desk lamp of the kind one might buy anywhere, added the weirdly textured grayish powder and ... presto ... the light from the thing was at least twice as bright as it originally was, and considerably more opalescent. My scientific mind is at a loss to explain it, but it recognizes how important this phenomenon could be! And it could be I that introduce it to the academic world! But I skip ahead of myself ... after the demonstration I was more than eager to take the man up on his offer to see the place he knew where this amazing powder could be found. He told me the place was a cave in a hill not far from Arkham. I drove, he directed ... I could tell some of the directions he was giving were designed to make it difficult for me to later replicate the trip, but I think I managed to keep my head straight enough to keep track of where we went. I shall set down ...
+        back: |-
+          一九二七年五月七日，星期六
+          是真的！難以置信，可是真的！那個古怪的深膚色男人說的話全都對。我親眼看著他拿了一盞隨處買得到的廉價普通檯燈，加了些質地奇異的灰白色粉末，然後……瞧……燈光至少亮了一倍，蛋白石似的光澤也強得多了。憑我的科學頭腦，實在解釋不了，卻看得出這現象可能有多重要！而把它介紹給學術界的，說不定就是我！不過我扯遠了……看完示範，我巴不得立刻接受他的邀請，去瞧瞧他知道的那個地方，這神奇的粉末就是在那裡找到的。他說是阿卡姆附近一座山丘裡的洞穴。我開車，他指路……我看得出來，有幾段路是他故意那樣指的，為的是叫我日後沒法再走一遍。不過我想自己一路上還算清醒，記得走過哪些地方。這就記下……
+      en:
+        title: Diary · May 7
+        body: |-
+          Sat. May 7, 1927
+          It's true! Incredible, but true! Everything that weird, dark-skinned man said was right. I saw it with my own eyes — he took a cheap common desk lamp of the kind one might buy anywhere, added the weirdly textured grayish powder and ... presto ... the light from the thing was at least twice as bright as it originally was, and considerably more opalescent. My scientific mind is at a loss to explain it, but it recognizes how important this phenomenon could be! And it could be I that introduce it to the academic world! But I skip ahead of myself ... after the demonstration I was more than eager to take the man up on his offer to see the place he knew where this amazing powder could be found. He told me the place was a cave in a hill not far from Arkham. I drove, he directed ... I could tell some of the directions he was giving were designed to make it difficult for me to later replicate the trip, but I think I managed to keep my head straight enough to keep track of where we went. I shall set down ...
+  - kind: handout
+    key: nov-thirteen
+    style: journal
+    locales:
+      zh-TW:
+        title: 日記．十一月十三日
+        body: |-
+          Sun. Nov. 13, 1927
+          Another long day of travel ... but at least the enthusiastic reception I received when speaking at Harvard makes the tiresome travelling worthwhile.
+        back: |-
+          一九二七年十一月十三日，星期日
+          又趕了一整天的路……好在我去哈佛演講時，聽眾反應熱烈，這一路奔波總算值得。
+      en:
+        title: Diary · November 13
+        body: |-
+          Sun. Nov. 13, 1927
+          Another long day of travel ... but at least the enthusiastic reception I received when speaking at Harvard makes the tiresome travelling worthwhile.
+  - kind: handout
+    key: nov-fourteen
+    style: journal
+    locales:
+      zh-TW:
+        title: 日記．十一月十四日
+        body: |-
+          Mon. Nov. 14, 1927
+          He's out to steal my ideas, I know it. That wretched German! Anyway, it's too late ... my paper will be published soon, and nobody will be able to deny it was I who revolutionized the face of Engineering! I received a letter today from Arkham Edison — they want to trial my lamps for street lighting. They want 12, ready within four months. Methinks I will be busy, but I know I can do it! But the scum at the Uni who want to steal my glory mustn't know about this. I can do all the work in my workshop, with plenty of time to spare!
+        back: |-
+          一九二七年十一月十四日，星期一
+          他想偷我的點子，我知道。那個該死的德國人！反正已經太遲了……我的論文很快就要刊出，到時誰也不能否認，徹底改變工程學面貌的人就是我！今天收到阿卡姆愛迪生公司的信，他們要拿我的燈試作路燈。要十二盞，四個月內交貨。看來有得忙了，可我知道自己辦得到！絕不能讓大學裡那幫想搶我風頭的混帳知道這件事。我在自己的工作間就能全部做完，時間還綽綽有餘！
+      en:
+        title: Diary · November 14
+        body: |-
+          Mon. Nov. 14, 1927
+          He's out to steal my ideas, I know it. That wretched German! Anyway, it's too late ... my paper will be published soon, and nobody will be able to deny it was I who revolutionized the face of Engineering! I received a letter today from Arkham Edison — they want to trial my lamps for street lighting. They want 12, ready within four months. Methinks I will be busy, but I know I can do it! But the scum at the Uni who want to steal my glory mustn't know about this. I can do all the work in my workshop, with plenty of time to spare!
+  - kind: handout
+    key: march-five
+    style: journal
+    locales:
+      zh-TW:
+        title: 日記．三月五日
+        body: |-
+          Mon. Mar. 5, 1928
+          Yet another hallucination ... at least that's what I think it was.
+          Annoying given how busy
+        back: |-
+          一九二八年三月五日，星期一
+          又是幻覺……至少我想是吧。
+          真煩人，偏偏我又這麼忙
+      en:
+        title: Diary · March 5
+        body: |-
+          Mon. Mar. 5, 1928
+          Yet another hallucination ... at least that's what I think it was.
+          Annoying given how busy
+  - kind: handout
+    key: march-six
+    style: journal
+    locales:
+      zh-TW:
+        title: 日記．三月六日
+        body: |-
+          Tue. Mar. 6, 1928
+          Krister thinks I need a rest does he? Ha! Let him t̶h̶i̶n̶g̶ think what he wants. This temporary leave of absence should mean I can finish off the t̶h̶e̶ lamps for Arkham Edison within the week. And at least with all my equipment here at home, I K̲n̲o̲w̲ nobody is using it at nights. Let's see Eckermann steal my work now!
+        back: |-
+          一九二八年三月六日，星期二
+          克里斯特覺得我需要休息，是嗎？哈！他愛怎麼相̶想，就讓他怎麼想。這回暫時休假，我應該能在一週內把那那̶批給阿卡姆愛迪生公司的燈做完。再說器材全在我家，至少我知̲道̲晚上沒人在用。這下看艾克曼怎麼偷我的成果！
+      en:
+        title: Diary · March 6
+        body: |-
+          Tue. Mar. 6, 1928
+          Krister thinks I need a rest does he? Ha! Let him t̶h̶i̶n̶g̶ think what he wants. This temporary leave of absence should mean I can finish off the t̶h̶e̶ lamps for Arkham Edison within the week. And at least with all my equipment here at home, I K̲n̲o̲w̲ nobody is using it at nights. Let's see Eckermann steal my work now!
+  - kind: handout
+    key: torn
+    style: journal
+    locales:
+      zh-TW:
+        title: 撕下來的一頁
+        body: |-
+          Sun. May 8, 1927
+          Sudbury
+          Abandoned Village
+          Miskatonic
+          Wayland
+          Arkham
+        back: |-
+          一九二七年五月八日，星期日
+          薩德伯里
+          廢村
+          米斯卡塔尼克
+          韋蘭
+          阿卡姆
+      en:
+        title: Loose diary leaf
+        body: |-
+          Sun. May 8, 1927
+          Sudbury
+          Abandoned Village
+          Miskatonic
+          Wayland
+          Arkham
+  - kind: handout
+    key: letter
+    style: letter
+    locales:
+      zh-TW:
+        title: 沒有郵票的信
+        body: |-
+          From the Darkness, you follow the same Path. Can it be. Can it be. Or have I been tricked again, I wonder. But oh, how could I resist so great a light — a different light, a light of my invention. Now I live forever in its hell.
+          But I digress, I ask for no forgiveness for mine own weakness. Each man has his Grand Failure on the spiral path downwards, I suppose. All that I wish is the chance to fix what I have been tricked into inflicting upon those innocents. Walnut Street, you suffer so. Can I help you?
+          I write to you because I think that perchance we both desire the same thing. That is the cessation of that influence which I have brought here. I have a plan -- the mountain must fall, and perhaps you can aid me. I will contact you again soon to instruct you further.
+          In the meantime, I am yours in the cult of one
+          Lucifer.
+          PS: watch carefully around you. There are agents working for them everywhere. Destroy this note once you have read it and tell no-one of the secrets I have entrusted you.
+        back: |-
+          你們從黑暗中走來，走的是同一條路。會是真的嗎。會是真的嗎。還是我又上當了呢。可是啊，這麼了不起的光，我哪裡抗拒得了？一種不同的光，我發明的光。如今我永遠活在它的地獄裡。
+          不過我扯遠了。我自己的軟弱，我不求寬恕。人一路盤旋而下，想必誰都有過一回大敗。我只求有機會補救。我受人矇騙，加害了那些無辜的人。胡桃街，你受了好多苦。我能幫你嗎？
+          我寫信給你們，是想我們所求的或許相同。就是讓我帶來的那股力量不再作祟。我有個計畫，山非倒下不可，也許你們能助我一臂之力。我很快會再聯絡，告訴你們下一步該怎麼做。
+          在此之前，謹以一人教派同道的身分向你們致意
+          路西法。
+          附言：仔細留意四周。到處都有人替他們辦事。讀完就毀掉這張紙。我託付給你們的祕密，對誰都不能說。
+      en:
+        title: An unstamped letter
+        body: |-
+          From the Darkness, you follow the same Path. Can it be. Can it be. Or have I been tricked again, I wonder. But oh, how could I resist so great a light — a different light, a light of my invention. Now I live forever in its hell.
+          But I digress, I ask for no forgiveness for mine own weakness. Each man has his Grand Failure on the spiral path downwards, I suppose. All that I wish is the chance to fix what I have been tricked into inflicting upon those innocents. Walnut Street, you suffer so. Can I help you?
+          I write to you because I think that perchance we both desire the same thing. That is the cessation of that influence which I have brought here. I have a plan -- the mountain must fall, and perhaps you can aid me. I will contact you again soon to instruct you further.
+          In the meantime, I am yours in the cult of one
+          Lucifer.
+          PS: watch carefully around you. There are agents working for them everywhere. Destroy this note once you have read it and tell no-one of the secrets I have entrusted you.
+  - kind: handout
+    key: county
+    style: book
+    locales:
+      zh-TW:
+        title: 郡地圖集的一頁
+        body: |-
+          Page from Essex County Atlas, 1872 showing Crawford’s Rise (center)
+        back: |-
+          一八七二年《艾塞克斯郡地圖集》所載克勞福高地（圖中央）
+      en:
+        title: A page from a county atlas
+        body: Page from Essex County Atlas, 1872 showing Crawford’s Rise (center)
+  - kind: map
+    key: street
+    image: images/street.png
+    locales:
+      zh-TW:
+        title: 胡桃街
+      en:
+        title: Walnut Street
+  - kind: map
+    key: sketch
+    image: images/sketch.png
+    locales:
+      zh-TW:
+        title: 日記上的草圖
+      en:
+        title: Sketch on the loose leaf
+  - kind: map
+    key: district
+    image: images/district.png
+    locales:
+      zh-TW:
+        title: 郡地圖集
+      en:
+        title: County atlas
+  - kind: encounter
+    key: night-walk
+    mode: initiative
+    locales:
+      zh-TW:
+        title: 撕裂者靠近
+        publicTitle: 夜路
+        gmNote: 第二、三階段的人逗留超過一分鐘才出手。只有觸手實體化才讓旁人看見。
+      en:
+        title: A Render closes in
+        publicTitle: Night walk
+        gmNote: Attack after a minute with active sight. Bystanders see only solid tentacles.
+    participants:
+      - npc: render-1
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 1
+          en:
+            name: Figure 1
+  - kind: encounter
+    key: columns
+    mode: initiative
+    locales:
+      zh-TW:
+        title: 柱林守衛
+        publicTitle: 往裡走
+        gmNote: 越過柱林邊界且感官已啟動才攻擊。記下死傷，後面不補滿。
+      en:
+        title: Shrine guards
+        publicTitle: Further in
+        gmNote: Attack only those with active sight beyond the edge. Carry casualties forward.
+    participants:
+      - npc: render-1
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 1
+          en:
+            name: Figure 1
+      - npc: render-2
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 2
+          en:
+            name: Figure 2
+      - npc: render-3
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 3
+          en:
+            name: Figure 3
+      - npc: render-4
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 4
+          en:
+            name: Figure 4
+      - npc: render-5
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 5
+          en:
+            name: Figure 5
+      - npc: render-6
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 6
+          en:
+            name: Figure 6
+      - npc: render-7
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 7
+          en:
+            name: Figure 7
+      - npc: render-8
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 8
+          en:
+            name: Figure 8
+      - npc: dissolver-1
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 9
+          en:
+            name: Figure 9
+      - npc: dissolver-2
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 10
+          en:
+            name: Figure 10
+      - npc: dissolver-3
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 11
+          en:
+            name: Figure 11
+  - kind: encounter
+    key: lorry
+    mode: initiative
+    locales:
+      zh-TW:
+        title: 鄧肯撞破倉庫門
+        publicTitle: 七點之約
+        gmNote: 擋在門前才擲閃避。被撞受 1D10 傷害。
+      en:
+        title: Duncan breaks out
+        publicTitle: The appointment
+        gmNote: Dodge only for those in front of the doors. A collision costs 1D10 HP.
+    participants:
+      - npc: duncan
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 男子
+          en:
+            name: Man
+  - kind: encounter
+    key: slope
+    mode: initiative
+    locales:
+      zh-TW:
+        title: 搶救鄧肯與最後一餐
+        publicTitle: 山坡上
+        gmNote: 先移除已死者。鄧肯剩 5 HP，六人輪挖出。每次兩隻來襲。身影 9 僅在街燈未全毀時於第十五輪抵達。
+      en:
+        title: Rescue and the last meal
+        publicTitle: On the slope
+        gmNote: Remove casualties. Duncan has 5 HP. Six person-rounds to dig him out. Send two hunters at once. Figure 9 arrives on round 15 only if a street lamp remains.
+    participants:
+      - npc: duncan
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 男子
+          en:
+            name: Man
+      - npc: render-1
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 1
+          en:
+            name: Figure 1
+      - npc: render-2
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 2
+          en:
+            name: Figure 2
+      - npc: render-3
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 3
+          en:
+            name: Figure 3
+      - npc: render-4
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 4
+          en:
+            name: Figure 4
+      - npc: render-5
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 5
+          en:
+            name: Figure 5
+      - npc: render-6
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 6
+          en:
+            name: Figure 6
+      - npc: dissolver-1
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 7
+          en:
+            name: Figure 7
+      - npc: dissolver-2
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 8
+          en:
+            name: Figure 8
+      - npc: dissolver-3
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 9
+          en:
+            name: Figure 9
+  - kind: encounter
+    key: threshold
+    mode: initiative
+    locales:
+      zh-TW:
+        title: 沉睡者受傷，僕從反攻
+        publicTitle: 門檻
+        gmNote: 等牠受傷才讓存活的僕從出來。若沒人動武，讓詠唱繼續。
+      en:
+        title: The wounded Sleeper calls its guards
+        publicTitle: At the threshold
+        gmNote: Only surviving guards emerge, and only after damage. Let an unopposed chant continue.
+    participants:
+      - npc: sleeper
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 輪廓
+          en:
+            name: Outline
+      - npc: render-1
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 1
+          en:
+            name: Figure 1
+      - npc: render-2
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 2
+          en:
+            name: Figure 2
+      - npc: render-3
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 3
+          en:
+            name: Figure 3
+      - npc: render-4
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 4
+          en:
+            name: Figure 4
+      - npc: render-5
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 5
+          en:
+            name: Figure 5
+      - npc: render-6
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 6
+          en:
+            name: Figure 6
+      - npc: render-7
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 7
+          en:
+            name: Figure 7
+      - npc: render-8
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 8
+          en:
+            name: Figure 8
+      - npc: dissolver-1
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 9
+          en:
+            name: Figure 9
+      - npc: dissolver-2
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 10
+          en:
+            name: Figure 10
+      - npc: dissolver-3
+        count: 1
+        hidden: true
+        locales:
+          zh-TW:
+            name: 身影 11
+          en:
+            name: Figure 11

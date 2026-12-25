@@ -155,12 +155,12 @@ function bodyOf(found: PrintText | undefined, labels: PrintLabels): string[] {
 function entryMeta(entry: PrintTextRow, found: PrintText | undefined, model: DndPrintModel, labels: PrintLabels): string {
   const { line } = entry;
   const lineage = found?.lineage ? model.lists.speciesTraits.find((trait) => trait.line.key === found.lineage)?.line.name : "";
-  return [
+  return labels.list([
     line.level !== undefined ? labels.print("level", { level: line.level }) : "",
     line.category ? labels.sheet(`option.featCategory.${line.category}`) : "",
     lineage ?? "",
     line.origin === "pack" || line.origin === "custom" ? labels.print(`origin.${line.origin}`) : "",
-  ].filter(Boolean).join(" · ");
+  ].filter(Boolean));
 }
 
 function entries(rows: readonly PrintTextRow[], input: ContentInput, keep: (found: PrintText | undefined) => boolean = () => true): EntryContent[] {

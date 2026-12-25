@@ -19,6 +19,7 @@ export type ZhFile =
   | "messages/print/zh-TW.json"
   | "messages/reference/zh-TW.json"
   | "messages/roll/zh-TW.json"
+  | "messages/sheet-snapshot/zh-TW.json"
   | `corpus/zh-TW/${string}.json`
   | `corpus/index/zh-TW/${string}.json`;
 

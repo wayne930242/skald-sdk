@@ -84,7 +84,7 @@
       "properties": {
         "type": { "const": "poolHighest" },
         "dice": { "const": "d6" },
-        "kind": { "enum": ["action", "fortune", "resistance", "engagement", "indulgeVice", "threat"] },
+        "kind": { "enum": ["action", "fortune", "resistance", "engagement", "indulgeVice", "threat", "push"] },
         "postRollActions": { "type": "array", "items": { "$ref": "#/definitions/postRollAction" } }
       }
     },

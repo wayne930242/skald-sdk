@@ -1,13 +1,14 @@
 "use client";
 
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Button } from "@skald/sheet-sdk/components/ui/button";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { SlidersHorizontal } from "lucide-react";
-import { TEXT_BUTTON } from "../play/card-styles";
 import { useFatePlay } from "../play/play-context";
 import { FateFeatureScope, type FateFeatureResources } from "./feature-scope";
+import { retryableLazy } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
 
-const PresetDialog = lazy(() => import("./preset-dialog").then(module => ({ default: module.FatePresetDialog })));
+const PresetDialog = retryableLazy(() => import("./preset-dialog").then(module => ({ default: module.FatePresetDialog })));
 
 /** F9 presets slot: play and read-only never mount either the entry or its editor. */
 export function FatePresetsEntry() {
@@ -41,13 +42,13 @@ function Entry(resources: FateFeatureResources) {
     [chipOpener.current, opener.current, trigger.current].find((element) => element?.isConnected)?.focus();
   };
   return <>
-    <button ref={trigger} type="button" className={TEXT_BUTTON} onClick={() => {
+    <Button ref={trigger} type="button" variant="outline" onClick={() => {
       opener.current = null;
       chipOpener.current = null;
       setOpen({});
     }}>
-      <SlidersHorizontal size={16} aria-hidden />{t("open")}
-    </button>
+      <SlidersHorizontal aria-hidden />{t("open")}
+    </Button>
     {open && <Suspense fallback={null}>
       <PresetDialog {...resources} focusSkill={open.skillId} close={() => setOpen(null)} restoreFocus={restoreFocus} />
     </Suspense>}

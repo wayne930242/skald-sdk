@@ -1,0 +1,124 @@
+{
+  "sources": [
+    "corpus/en/chapter-playing-the-game.json#chapter:srd/playing-the-game/exploration (Travel Pace, Vehicles)",
+    "corpus/en/chapter-gameplay-toolbox.json#chapter:srd/gameplay-toolbox/travel-pace (Extended Travel, Special Movement)",
+    "corpus/en/table.json#table:travel-pace",
+    "corpus/en/table.json#table:airborne-and-waterborne-vehicles"
+  ],
+  "attribution": {
+    "text": {
+      "en": "Includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. Traditional Chinese translation by Skald.",
+      "zh-TW": "旅程規則包含《系統參考文件》5.2.1 版（SRD 5.2.1）的內容。原文由 Wizards of the Coast LLC 發布於 https://www.dndbeyond.com/srd，繁體中文由 Skald 翻譯。"
+    },
+    "licence": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  "normalMilesPerDay": 24,
+  "paces": [
+    {
+      "id": "fast",
+      "label": { "en": "Fast", "zh-TW": "快速" },
+      "milesPerHour": 4,
+      "milesPerDay": 30,
+      "summary": {
+        "en": "4 miles an hour, 30 miles a day. Disadvantage on Wisdom (Perception or Survival) and Dexterity (Stealth) checks.",
+        "zh-TW": "每小時 4 英里，每天 30 英里。睿知（感知或生存）檢定與敏捷（隱匿）檢定具有劣勢。"
+      }
+    },
+    {
+      "id": "normal",
+      "label": { "en": "Normal", "zh-TW": "普通" },
+      "milesPerHour": 3,
+      "milesPerDay": 24,
+      "summary": {
+        "en": "3 miles an hour, 24 miles a day. Disadvantage on Dexterity (Stealth) checks.",
+        "zh-TW": "每小時 3 英里，每天 24 英里。敏捷（隱匿）檢定具有劣勢。"
+      }
+    },
+    {
+      "id": "slow",
+      "label": { "en": "Slow", "zh-TW": "慢速" },
+      "milesPerHour": 2,
+      "milesPerDay": 18,
+      "summary": {
+        "en": "2 miles an hour, 18 miles a day. Advantage on Wisdom (Perception or Survival) checks.",
+        "zh-TW": "每小時 2 英里，每天 18 英里。睿知（感知或生存）檢定具有優勢。"
+      }
+    }
+  ],
+  "defaultPace": "normal",
+  "modes": [
+    {
+      "id": "onFoot", "group": "land", "milesPerHour": 3, "hoursPerDay": 8, "overnight": true, "usesPace": true,
+      "label": { "en": "On foot", "zh-TW": "徒步" }
+    },
+    {
+      "id": "mount", "group": "land", "milesPerHour": 3, "hoursPerDay": 8, "overnight": true, "usesPace": true,
+      "label": { "en": "Mount", "zh-TW": "騎乘坐騎" },
+      "note": {
+        "en": "Mounts can move twice the distance for 1 hour, then need a Short or Long Rest before doing so again. The estimate leaves this out.",
+        "zh-TW": "坐騎可在 1 小時內行進兩倍距離，之後須完成短休或長休才能再次加快。本估算不計入這一小時。"
+      }
+    },
+    {
+      "id": "landVehicle", "group": "vehicle", "milesPerHour": 3, "hoursPerDay": 8, "overnight": true, "usesPace": true,
+      "label": { "en": "Wagon, carriage or other land vehicle", "zh-TW": "貨車、馬車或其他陸上載具" },
+      "note": { "en": "Travelers in land vehicles choose a pace as normal.", "zh-TW": "搭乘陸上載具旅行時，仍按一般規則選擇步調。" }
+    },
+    {
+      "id": "galley", "group": "water", "milesPerHour": 4, "hoursPerDay": 24, "overnight": false, "usesPace": false,
+      "label": { "en": "Galley", "zh-TW": "大型槳船" }, "crewed": true
+    },
+    {
+      "id": "keelboat", "group": "water", "milesPerHour": 1, "hoursPerDay": 8, "overnight": true, "usesPace": false,
+      "label": { "en": "Keelboat", "zh-TW": "龍骨船" }, "crewed": false
+    },
+    {
+      "id": "longship", "group": "water", "milesPerHour": 3, "hoursPerDay": 24, "overnight": false, "usesPace": false,
+      "label": { "en": "Longship", "zh-TW": "長船" }, "crewed": true
+    },
+    {
+      "id": "rowboat", "group": "water", "milesPerHour": 1.5, "hoursPerDay": 8, "overnight": true, "usesPace": false,
+      "label": { "en": "Rowboat", "zh-TW": "划艇" }, "crewed": false
+    },
+    {
+      "id": "sailingShip", "group": "water", "milesPerHour": 2, "hoursPerDay": 24, "overnight": false, "usesPace": false,
+      "label": { "en": "Sailing ship", "zh-TW": "帆船" }, "crewed": true
+    },
+    {
+      "id": "warship", "group": "water", "milesPerHour": 2.5, "hoursPerDay": 24, "overnight": false, "usesPace": false,
+      "label": { "en": "Warship", "zh-TW": "戰船" }, "crewed": true
+    },
+    {
+      "id": "airship", "group": "air", "milesPerHour": 8, "hoursPerDay": 24, "overnight": false, "usesPace": false,
+      "label": { "en": "Airship", "zh-TW": "飛空艇" }, "crewed": true
+    },
+    {
+      "id": "specialMovement", "group": "air", "milesPerHourPerSpeed": 0.1, "hoursPerDay": 8, "overnight": true, "usesPace": true,
+      "dailyMilePaceRatios": { "fast": [4, 3], "slow": [2, 3] },
+      "label": { "en": "Special movement (such as a fly Speed)", "zh-TW": "特殊移動（例如飛行速度）" },
+      "speedInput": { "label": { "en": "Speed (ft)", "zh-TW": "速度（呎）" }, "max": 1000 },
+      "note": {
+        "en": "Miles per hour = Speed ÷ 10. Flying travelers can move at a Fast pace regardless of the terrain.",
+        "zh-TW": "每小時英里數＝速度 ÷ 10。正在飛行的角色不論地形皆可採快速步調。"
+      }
+    }
+  ],
+  "vesselNotes": {
+    "crewed": {
+      "en": "Vessels don't choose a pace. Depending on the vessel and the size of the crew, ships might travel for up to 24 hours per day.",
+      "zh-TW": "不必為船隻選擇步調。一天能航行多久，取決於船的種類和船員有多少人，最長可達 24 小時。"
+    },
+    "small": {
+      "en": "Vessels don't choose a pace. A one-person crew is counted at 8 hours a day; change the hours to fit.",
+      "zh-TW": "搭乘船隻不選擇步調。只有一名船員的小船以每天 8 小時估算，可自行調整每天行進時數。"
+    }
+  },
+  "extended": {
+    "maxExtraHours": 4,
+    "summary": {
+      "en": "Extended Travel: at the end of each hour of travel beyond 8 hours, each character makes a Constitution saving throw (DC 10 plus 1 for each hour past 8 hours) or gains 1 Exhaustion level.",
+      "zh-TW": "延長行程：每天旅行超過 8 小時後，每多走滿 1 小時，每名角色進行一次體質豁免（DC 為 10，超過 8 小時的部分每小時再加 1），失敗則增加 1 級力竭。"
+    }
+  }
+}

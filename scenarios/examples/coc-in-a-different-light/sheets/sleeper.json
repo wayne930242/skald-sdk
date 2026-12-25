@@ -1,0 +1,29 @@
+{
+  "system": "coc7e",
+  "data": {
+    "customOccupationName": "沉睡者 / The Sleeper",
+    "str": { "value": 160, "half": 80, "fifth": 32 },
+    "con": { "value": 250, "half": 125, "fifth": 50 },
+    "siz": { "value": 200, "half": 100, "fifth": 40 },
+    "int": { "value": 130, "half": 65, "fifth": 26 },
+    "pow": { "value": 125, "half": 62, "fifth": 25 },
+    "dex": { "value": 55, "half": 27, "fifth": 11 },
+    "hp": { "current": 45, "max": 45 },
+    "mp": { "current": 25, "max": 25 },
+    "mov": 8,
+    "build": 4,
+    "damageBonus": "+3D6",
+    "gear": "MOV 8 · Build 4 · DB +3D6\n黑觸手上的紅毛也在蠕動。沉睡時理智損失 1D3/1D10，甦醒時 1D6/1D20。 能感知所有人。觸手分擊不同目標。物理攻擊取最低傷害，每輪回復 2 HP，斷肢不再生。會所有召喚與接觸咒。\nThe red fur on its black tentacles moves. SAN 1D3/1D10 asleep, 1D6/1D20 awake. Senses everyone. Strike different targets. Physical hits do minimum damage. Regain 2 HP per round except severed limbs. Knows all Call and Contact spells.",
+    "skills": [],
+    "weapons": [
+      { "id": "attack_0", "name": "觸手 / Tentacle", "skill": "", "skillValue": 80, "damage": "6D6", "range": "接觸 / Touch", "attacks": "16", "ammo": "-", "malfunction": "-" },
+      { "id": "attack_1", "name": "腐蝕 / Corrosion", "skill": "", "skillValue": 100, "damage": "1D3", "range": "接觸 / Touch", "attacks": "1", "ammo": "-", "malfunction": "-" },
+      { "id": "attack_2", "name": "壓碎 / Crush", "skill": "", "skillValue": 100, "damage": "8D6", "range": "接觸 / Touch", "attacks": "1", "ammo": "-", "malfunction": "-" },
+      { "id": "attack_3", "name": "腐蝕雲 / Caustic cloud", "skill": "", "skillValue": 75, "damage": "3D3", "range": "10 ft", "attacks": "1", "ammo": "-", "malfunction": "-" }
+    ],
+    "armor": {
+      "armorType": "實體 / Material",
+      "armorValue": "0"
+    }
+  }
+}

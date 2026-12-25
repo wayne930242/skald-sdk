@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import type { Template, Schema, SheetMode } from "@skald/types/schema";
+import { sheetHeaderOf } from "../portrait/portrait-field";
 import { PageRenderer } from "./page-renderer";
 import { SheetModeProvider, useSheetMode } from "./sheet-mode";
 import { WebViewRenderer } from "./web-view-renderer";
@@ -79,6 +80,7 @@ export interface TemplateRendererProps {
   ) => void;
   /** 以此刻的文件資料計算再寫入（見 SchemaStaticContextValue.updateData） */
   updateData?: SchemaStaticContextValue["updateData"];
+  commitData?: SchemaStaticContextValue["commitData"];
   /** 欄位 handlers */
   handlers?: FieldHandlers;
   /** 動態選項來源（用於 select 欄位的 optionModule） */
@@ -96,7 +98,7 @@ export interface TemplateRendererProps {
    * 省略時沿用宿主以 SheetModeProvider 提供的值，再沒有就是 play。
    */
   mode?: SheetMode;
-  /** 角色 ID（用於擲骰） */
+  /** 畫面上這張卡的角色 ID。只有宿主沒提供擲骰身分時才用它擲骰。 */
   characterId?: string;
   /** 角色名稱（用於擲骰） */
   characterName?: string;
@@ -131,6 +133,8 @@ export interface TemplateRendererProps {
    * 角色資料裡送到瀏覽器。省略＝不知道，不提供 SheetViewerContext（樹與以前相同）。
    */
   viewer?: SheetViewer;
+  /** Supplied by character hosts only; never shown in print. */
+  nameAction?: React.ReactNode;
 }
 
 export function TemplateRenderer({
@@ -140,6 +144,7 @@ export function TemplateRenderer({
   onChange,
   setData,
   updateData,
+  commitData,
   handlers,
   optionSources,
   editable = false,
@@ -160,6 +165,7 @@ export function TemplateRenderer({
   renderCanvasDropZone,
   formulaRuntime: hostFormulaRuntime,
   viewer,
+  nameAction,
 }: TemplateRendererProps) {
   // 以角色值記憶，宿主每次 render 傳新物件也不會讓讀者重新渲染
   const hasViewer = viewer !== undefined;
@@ -220,12 +226,17 @@ export function TemplateRenderer({
     return vars as React.CSSProperties;
   }, [compiledStyle?.variables]);
 
+  const headerPortraitId = sheetHeaderOf(template)?.portrait;
   const staticContextValue = useMemo<SchemaStaticContextValue>(
     () => ({
       schema,
+      headerPortraitId,
+      nameAction: editable && viewMode === "web" && !printMode ? nameAction : null,
+      characterId,
       onChange,
       setData,
       updateData,
+      commitData,
       handlers,
       optionSources,
       editable,
@@ -242,9 +253,13 @@ export function TemplateRenderer({
     }),
     [
       schema,
+      headerPortraitId,
+      nameAction,
+      characterId,
       onChange,
       setData,
       updateData,
+      commitData,
       handlers,
       optionSources,
       editable,

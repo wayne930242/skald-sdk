@@ -18,19 +18,21 @@ function Tick() {
 /** A section heading: `rule` underlined, `band` on a grey band, `solid` a black banner. */
 export function SectionBanner({
   tone = "rule",
+  vertical,
   note,
   as: Tag = "h2",
   className,
   children,
 }: {
   tone?: "rule" | "band" | "solid";
+  vertical?: boolean;
   note?: ReactNode;
   as?: "h2" | "h3";
   className?: string;
   children: ReactNode;
 }) {
   return (
-    <Tag className={cn("pk-banner", className)} data-tone={tone}>
+    <Tag className={cn("pk-banner", className)} data-tone={tone} data-vertical={vertical || undefined}>
       {children}
       {note && <small className="pk-banner-note">{note}</small>}
     </Tag>

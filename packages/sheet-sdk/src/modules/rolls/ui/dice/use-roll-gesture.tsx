@@ -4,15 +4,16 @@ import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import type { DeclaredDifficulty, DiceVisibility } from "@skald/dice";
+import { useLongPress } from "@skald/sheet-sdk/components/ui/use-long-press";
 import { useRollInteractionMode } from "@skald/sheet-sdk/modules/rolls/ui/context/interaction-mode";
 import { LoadFailureBoundary } from "./load-failure-boundary";
 import { RollOptionsDialog } from "./roll-options-dialog";
-import { useLongPress } from "./use-long-press";
 import {
   markRollOptionsHintSeen,
   rollOptionsHintSeen,
   showRollOptionsHintOnce,
 } from "./roll-options-hint";
+import { renewFailedLoads } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
 
 export interface RollControlPayload {
   bonusDice: number;
@@ -129,7 +130,7 @@ export function useRollGesture({ onRoll, rollName, targetValue, controls, limits
   // 系統自己的視窗：載入模組與它的文字，回傳提示文字
   const prepare = () => customOptions?.load().then((module) => module.loadHint(locale));
   const openOptions = React.useCallback(() => (openForm ? openForm() : setDialogOpen(true)), [openForm]);
-  const longPress = useLongPress(openOptions, hasOptions);
+  const longPress = useLongPress(openOptions, { enabled: hasOptions, mouse: true });
 
   const rollNow = async () => {
     await onRoll(REGULAR_ROLL);
@@ -179,17 +180,23 @@ export function useRollGesture({ onRoll, rollName, targetValue, controls, limits
     if (hasOptions && (event.key === "ContextMenu" || (event.key === "Enter" && event.shiftKey))) {
       event.preventDefault();
       event.stopPropagation();
-      openOptions();
+      if (!event.repeat) openOptions();
       return;
     }
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
+    if (event.repeat) return;
     await rollNow();
   };
 
   return {
     hasOptions,
     editing,
+    // A shortcut can ask the original control to open its options, in the sheet's context.
+    openOptions: hasOptions ? openOptions : undefined,
+    // A host replacing a held target must also consume the click on its release.
+    cancelPress: longPress.takeOverPress,
+    isPressHandled: longPress.isPressHandled,
     buttonProps: {
       onClick,
       onContextMenu,
@@ -217,7 +224,13 @@ export function useRollGesture({ onRoll, rollName, targetValue, controls, limits
             lazyDialogs.delete(customOptions.load);
             setDialogOpen(false);
             toast.error(t("rollOptions.loadFailed"), {
-              action: { label: t("rollOptions.retry"), onClick: () => setDialogOpen(true) },
+              action: {
+                label: t("rollOptions.retry"),
+                onClick: () => {
+                  renewFailedLoads();
+                  setDialogOpen(true);
+                },
+              },
             });
           }}
         />

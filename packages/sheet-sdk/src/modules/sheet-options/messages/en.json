@@ -1,0 +1,41 @@
+{
+  "sheetOptions": {
+    "on": "On",
+    "off": "Off",
+    "symbol": "Symbol",
+    "position": "Position",
+    "prefix": "Before the amount",
+    "suffix": "After the amount",
+    "addItem": "Add item",
+    "item": "Item {index}",
+    "removeItem": "Remove item {index}",
+    "addRow": "Add row",
+    "row": "Row {index}",
+    "removeRow": "Remove row {index}",
+    "editorLoading": "Loading the form…",
+    "editorFailed": "This item's form could not load",
+    "errors": {
+      "number": "Enter a number",
+      "between": "Between {min} and {max}",
+      "atLeast": "At least {min}",
+      "atMost": "At most {max}",
+      "integer": "Enter a whole number",
+      "tooLong": "At most {max} characters",
+      "symbol": "Enter a symbol of up to {max} characters",
+      "required": "Fill this in",
+      "range": "A number, or a band such as 5-9 (low to high)"
+    },
+    "presets": {
+      "label": "Start from",
+      "placeholder": "Choose a preset",
+      "applied": "Loaded {name}: edit it below"
+    },
+    "summary": {
+      "separator": ", ",
+      "on": "On",
+      "off": "Off",
+      "rowsOne": "{count} row",
+      "rowsOther": "{count} rows"
+    }
+  }
+}

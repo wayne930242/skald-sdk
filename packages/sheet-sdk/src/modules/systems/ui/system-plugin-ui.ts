@@ -3,6 +3,8 @@ import type { Field } from "@skald/types/schema";
 import type { LoadedSystem } from "@skald/types/system";
 import type { DeclaredDifficulty, DiceVisibility } from "@skald/dice";
 import type { EditorHandlers, OptionSource, RowSelector } from "@skald/sheet-sdk/modules/sheet-schema";
+import type { AppKept } from "@skald/sheet-sdk/modules/systems";
+import type { StoredWordsLoader } from "./stored-words";
 
 export interface SheetAdapterInput {
   system: LoadedSystem;
@@ -35,6 +37,15 @@ export interface SheetAdapterOutput {
    * 同一個 `playView`（在 `SheetModeProvider mode="edit"` 裡，由它自己解鎖結構欄位）。
    */
   playViewModes?: PlayViewModes;
+  /** Names for what the sheet stores where the schema has no label; loaded only when the host needs one. */
+  loadStoredWords?: StoredWordsLoader;
+  /** What the System's app keeps on the card for itself; the same list on every render. */
+  appKept?: readonly AppKept[];
+  /**
+   * The whole card as this sheet stores it now: an older card brought up to date and every copy of
+   * another value redone. Twice is once; the same function on every render.
+   */
+  currentForm?: (data: Record<string, unknown>) => Record<string, unknown>;
 }
 
 export type PlayViewModes = "play" | "both";
@@ -153,6 +164,8 @@ interface LegacySheetConventions {
  */
 export interface SystemPluginRenderUi {
   readonly fieldRenderers?: readonly FieldRendererRegistration[];
+  /** By System slug: mixed numeric fields in published schemas that predate integerArrows. */
+  readonly integerTextFields?: Readonly<Record<string, (field: Field) => boolean>>;
   readonly rowSelectors?: readonly RowSelectorRegistration[];
   /** Specialty controls keyed by dice rule (not by System slug). */
   readonly rollControls?: Readonly<Record<string, ComponentType<SheetRollControlProps>>>;
@@ -182,6 +195,7 @@ export interface LazySystemPluginUi<T> {
 
 export interface SystemPluginRenderUiCatalog {
   readonly fieldRenderers: ReadonlyMap<string, FieldRendererComponent>;
+  readonly integerTextFields?: ReadonlyMap<string, (field: Field) => boolean>;
   readonly rowSelectors: ReadonlyMap<string, RowSelector>;
   readonly rollControls: ReadonlyMap<string, ComponentType<SheetRollControlProps>>;
   readonly rollOptions: ReadonlyMap<string, RuleRollOptions>;
@@ -217,6 +231,7 @@ export function buildSystemPluginRenderUiCatalog(
   lazyRenderUi: readonly LazySystemPluginUi<SystemPluginRenderUi>[] = [],
 ): SystemPluginRenderUiCatalog {
   const fieldRenderers = new Map<string, FieldRendererComponent>();
+  const integerTextFields = new Map<string, (field: Field) => boolean>();
   const rowSelectors = new Map<string, RowSelector>();
   const rollControls = new Map<string, ComponentType<SheetRollControlProps>>();
   const rollOptions = new Map<string, RuleRollOptions>();
@@ -225,6 +240,7 @@ export function buildSystemPluginRenderUiCatalog(
     register(fieldRenderers, "field renderer", (plugin.fieldRenderers ?? []).map(
       ({ type, renderer, scope }) => [fieldRendererKey(type, scope), renderer] as const,
     ));
+    register(integerTextFields, "integer text fields", Object.entries(plugin.integerTextFields ?? {}));
     register(rowSelectors, "row selector", (plugin.rowSelectors ?? []).map(({ type, selector }) => [type, selector] as const));
     register(rollControls, "roll control", Object.entries(plugin.rollControls ?? {}));
     register(rollOptions, "roll options", Object.entries(plugin.rollOptions ?? {}));
@@ -233,7 +249,7 @@ export function buildSystemPluginRenderUiCatalog(
       legacySheet = plugin.legacySheet;
     }
   }
-  return { fieldRenderers, rowSelectors, rollControls, rollOptions, legacySheet, lazyRenderUi };
+  return { fieldRenderers, integerTextFields, rowSelectors, rollControls, rollOptions, legacySheet, lazyRenderUi };
 }
 
 /** A loaded catalog's capabilities over the enclosing ones; a key both define must be the same capability. */
@@ -256,6 +272,7 @@ export function extendSystemPluginUiCatalog(
   }
   return {
     fieldRenderers: merge("field renderer", parent.fieldRenderers, render?.fieldRenderers),
+    integerTextFields: merge("integer text fields", parent.integerTextFields ?? new Map(), render?.integerTextFields),
     rowSelectors: merge("row selector", parent.rowSelectors, render?.rowSelectors),
     rollControls: merge("roll control", parent.rollControls, render?.rollControls),
     rollOptions: merge("roll options", parent.rollOptions, render?.rollOptions),

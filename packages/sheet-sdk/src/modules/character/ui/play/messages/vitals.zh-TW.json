@@ -1,0 +1,14 @@
+{
+  "label": "數值",
+  "value": "{name} {current} / {max}",
+  "valueNoMax": "{name} {current}",
+  "decrease": "{name}減 1",
+  "increase": "{name}加 1",
+  "edit": "輸入{name}",
+  "overridden": "已覆寫",
+  "dot": "、",
+  "status": "狀態",
+  "mark": "標記",
+  "markTitle": "狀態標記",
+  "noStatus": "無"
+}

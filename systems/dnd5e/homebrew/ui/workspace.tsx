@@ -1,5 +1,7 @@
 "use client";
 
+import { copyClauseSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
+import { PanelSkeleton } from "@skald/sheet-sdk/components/skeletons/panel-skeleton";
 import { useEffect, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import type { ReactNode } from "react";
@@ -70,6 +72,7 @@ function AccountWorkspace({
   store: DndHomebrewStore;
   signInLink?: ReactNode;
 }) {
+  const copyClausePunctuation = copyClauseSeparator(useLocale());
   const t = useTranslations("homebrew");
   const zh = useLocale() === "zh-TW";
   const [data, setData] = useState<Awaited<ReturnType<typeof load>> | null>(
@@ -140,7 +143,7 @@ function AccountWorkspace({
       setBusy(false);
     }
   }
-  if (!data) return <p role="status">{t("loading")}</p>;
+  if (!data) return <PanelSkeleton label={t("loading")} />;
   if (data.error === "signIn")
     return (
       <p>
@@ -288,7 +291,7 @@ function AccountWorkspace({
           items: data.usage.items,
           kb: Math.ceil(data.usage.bytes / 1024),
         })}
-        {allRows.some((r) => r.kind === "class" || r.kind === "subclass") && <> · {t("usageNote")}</>}
+        {allRows.some((r) => r.kind === "class" || r.kind === "subclass") && <>{copyClausePunctuation}{t("usageNote")}</>}
       </p>
       <TransferSlot pack={pack} onImported={async (id) => {
         open(id);

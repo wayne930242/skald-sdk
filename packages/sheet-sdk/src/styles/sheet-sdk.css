@@ -15,6 +15,12 @@
 /* 觸控放大只給螢幕：列印媒體下 (pointer: coarse) 仍可能成立，但紙上不需要 44px 點擊區 */
 @custom-variant touch (@media screen and (pointer: coarse));
 
+/* Use with the screen-only `touch:` variant. Real boxes keep adjacent targets distinct. */
+@utility target-44 {
+  min-width: 44px;
+  min-height: 44px;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -43,6 +49,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
@@ -155,6 +162,7 @@
   --accent: oklch(0.52 0.15 38);
   --accent-foreground: oklch(0.99 0.004 80);
   --destructive: oklch(0.50 0.18 25);
+  --destructive-foreground: oklch(1 0 0);
   --border: oklch(0.89 0.012 80);
   --border-strong: oklch(0.22 0.015 60);
   --input: oklch(0.58 0.02 70);
@@ -228,6 +236,7 @@
   --accent: oklch(0.76 0.13 45);
   --accent-foreground: oklch(0.2 0.02 50);
   --destructive: oklch(0.7 0.17 25);
+  --destructive-foreground: oklch(0.17 0.02 260);
   --border: oklch(0.33 0.015 60);
   --border-strong: oklch(0.95 0.01 80);
   --input: oklch(0.56 0.02 60);
@@ -371,6 +380,8 @@
     align-self: center;
     display: flex;
     justify-content: center;
+    /* A coarse pointer needs room for both the value and its 44px reset button. */
+    min-inline-size: min-content;
   }
 }
 
@@ -483,7 +494,19 @@
   }
 }
 
+/* Keep the toolbar stationary when a sheet needs horizontal scrolling. On paper the
+   wrapper has no box, so it cannot clip content or change page breaks. */
+@media screen {
+  .skald-print-paper-viewport {
+    overflow-x: auto;
+  }
+}
+
 @media print {
+  .skald-print-paper-viewport {
+    display: contents;
+  }
+
   * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
@@ -585,6 +608,7 @@
     --secondary: oklch(0.93 0.012 80) !important;
     --secondary-foreground: oklch(0.26 0.02 60) !important;
     --destructive: oklch(0.50 0.18 25) !important;
+    --destructive-foreground: oklch(1 0 0) !important;
     --accent: oklch(0.52 0.15 38) !important;
     --accent-foreground: oklch(0.99 0 0) !important;
     --ring: oklch(0.24 0.02 60) !important;

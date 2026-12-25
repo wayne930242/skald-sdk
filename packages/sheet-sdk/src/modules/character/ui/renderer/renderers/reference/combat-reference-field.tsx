@@ -1,17 +1,17 @@
 "use client";
 
 import * as React from "react";
+import { Dices } from "lucide-react";
+import { Badge } from "@skald/sheet-sdk/components/ui/badge";
 import { cn } from "@skald/sheet-sdk/lib/utils";
+import { useRollInteractionMode } from "@skald/sheet-sdk/modules/rolls/ui/context/interaction-mode";
 import type { CombatReferenceField } from "@skald/types/schema";
 import { registerFieldRenderer, type FieldRendererProps } from "../../registry";
-import { useSchema } from "../../schema-context";
+import { MoveStatBadge } from "../lists/moves-list/move-stat-badge";
+import { useMoveStatRoll, type RollCondition } from "../lists/moves-list/use-move-stat-roll";
 import { EmptyReference } from "./empty-reference";
 import { useSystemOptional } from "@skald/sheet-sdk/components/providers/system-provider";
-import { Badge } from "@skald/sheet-sdk/components/ui/badge";
-import { Dices } from "lucide-react";
 import { useSchemaI18n } from "@skald/sheet-sdk/lib/i18n/use-schema-i18n";
-import { useRollOptional } from "@skald/sheet-sdk/modules/rolls/ui/context/roll-context";
-import { buildRollExpression } from "@skald/sheet-sdk/modules/rolls";
 
 interface Technique {
   id: string;
@@ -43,12 +43,12 @@ function getLocalizedText(
 }
 
 export function CombatReferenceFieldRenderer({
-  field,
-}: FieldRendererProps<CombatReferenceField>) {
+  field, rollConditions,
+}: FieldRendererProps<CombatReferenceField> & { rollConditions?: readonly RollCondition[] }) {
   const { locale, resolveI18n, t } = useSchemaI18n();
   const system = useSystemOptional();
-  const { data } = useSchema();
-  const rollContext = useRollOptional();
+  const { rollContext, handleStatRoll } = useMoveStatRoll(rollConditions ?? []);
+  const inert = useRollInteractionMode() === "edit";
 
   const combatData = React.useMemo(() => {
     const gameData = system?.gameData?.gameData as {
@@ -70,23 +70,25 @@ export function CombatReferenceFieldRenderer({
     return i18nLabel;
   };
 
-  // Handle stat badge roll
-  const handleStatRoll = async (
-    stat: string,
-    stanceName: string,
-    e: React.MouseEvent,
-  ) => {
-    e.stopPropagation();
-    if (!rollContext) return;
-
-    const statValue = (data[stat] as number) ?? 0;
-    const context: Record<string, number> = { [stat]: statValue };
-
-    // PbtA roll: 2d6 + stat
-    const expression = buildRollExpression(`2d6+{{@${stat}}}`);
-
-    await rollContext.executeRoll({ expression }, context, stanceName);
-  };
+  function stanceChip(stance: CombatStance) {
+    const name = getLocalizedText(stance.name, locale);
+    const compact = field.displayStyle !== "full";
+    const className = compact ? "text-2xs px-1 py-0 shrink-0" : "text-xs";
+    const iconClassName = compact ? "h-2.5 w-2.5 mr-0.5" : "h-3 w-3 mr-1";
+    const statLabel = getStatLabel(stance.stat);
+    if (rollConditions) return <MoveStatBadge moveName={name} statLabel={statLabel} canRoll={!!rollContext}
+      onRoll={transform => handleStatRoll(stance.stat, stance.id, name, transform)}
+      className={className} iconClassName={iconClassName} />;
+    // Keep the existing reference chip for templates without character-specific stance rules.
+    return <Badge variant="outline" className={cn(className, rollContext && "cursor-pointer hover:bg-primary/10")}
+      onClick={event => {
+        event.stopPropagation();
+        if (!inert && rollContext) void handleStatRoll(stance.stat, stance.id, name);
+      }}>
+      {rollContext && <Dices className={iconClassName} />}
+      {statLabel}
+    </Badge>;
+  }
 
   if (combatData.stances.length === 0) {
     return <EmptyReference>{t("combatReference.noData")}</EmptyReference>;
@@ -128,24 +130,7 @@ export function CombatReferenceFieldRenderer({
           >
             <div className="font-medium flex items-center justify-between gap-1 mb-1">
               <span>{getLocalizedText(stance.name, locale)}</span>
-              <Badge
-                variant="outline"
-                className={cn(
-                  "text-2xs px-1 py-0 shrink-0",
-                  rollContext && "cursor-pointer hover:bg-primary/10",
-                )}
-                onClick={(e) =>
-                  rollContext &&
-                  handleStatRoll(
-                    stance.stat,
-                    getLocalizedText(stance.name, locale),
-                    e,
-                  )
-                }
-              >
-                {rollContext && <Dices className="h-2.5 w-2.5 mr-0.5" />}
-                {getStatLabel(stance.stat)}
-              </Badge>
+              {stanceChip(stance)}
             </div>
             <div className="space-y-1">
               {stance.techniques.map((tech) => (
@@ -197,24 +182,7 @@ export function CombatReferenceFieldRenderer({
         <div key={stance.id} className="border rounded-lg p-3">
           <div className="font-medium flex items-center gap-2 mb-2">
             {getLocalizedText(stance.name, locale)}
-            <Badge
-              variant="outline"
-              className={cn(
-                "text-xs",
-                rollContext && "cursor-pointer hover:bg-primary/10",
-              )}
-              onClick={(e) =>
-                rollContext &&
-                handleStatRoll(
-                  stance.stat,
-                  getLocalizedText(stance.name, locale),
-                  e,
-                )
-              }
-            >
-              {rollContext && <Dices className="h-3 w-3 mr-1" />}
-              {getStatLabel(stance.stat)}
-            </Badge>
+            {stanceChip(stance)}
           </div>
           <p className="text-sm text-muted-foreground mb-2">
             {getLocalizedText(stance.description, locale)}

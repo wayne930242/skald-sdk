@@ -10,7 +10,7 @@ import { choiceOf, taglineOf } from "../options";
 import { levelUpPlan, offeredFeatures, type ClassInfo, type LevelUpPlan } from "../plan";
 import { builtinClassInfo, sheet } from "./class-info";
 
-/** Features that are a choice among options (UAT M4): a radio group, only the picked option added. */
+/** Features that are a choice among options: a radio group, only the picked option added. */
 
 let buildRow: LevelUpRowBuilder;
 const info: Record<string, ClassInfo> = {};
@@ -42,7 +42,7 @@ describe("choiceOf", () => {
     expect(choiceOf(["Pick one of the following options of your choice now.", { type: "entries", entries: [
       { type: "entries", name: "Colossus Slayer", entries: ["…"] }, { type: "entries", name: "Horde Breaker", entries: ["…"] },
     ] }])).toEqual({ kind: "named", options: ["Colossus Slayer", "Horde Breaker"], block: 1 });
-    // A Fighting Style feat or the option the feature names instead (Ranger, Paladin: UAT F006).
+    // A Fighting Style feat or the option the feature names instead (Ranger, Paladin).
     expect(choiceOf(["Take any {@filter style|feats|category=FS} you like, or take the option below.", { type: "entries", entries: [
       { type: "entries", name: "Made-up Warrior", entries: ["…"] },
     ] }])).toEqual({ kind: "feat", category: "fightingStyle", alternatives: { options: ["Made-up Warrior"], block: 1 } });
@@ -91,7 +91,7 @@ describe("choice features in the level-up offer", () => {
   it.each([
     ["ranger", "Druidic Warrior"],
     ["paladin", "Blessed Warrior"],
-  ])("%s 1→2 offers a Fighting Style feat or %s; each pick writes its own row (UAT F006)", (classId, alternative) => {
+  ])("%s 1→2 offers a Fighting Style feat or %s; each pick writes its own row", (classId, alternative) => {
     const data = sheet(classId, 1, { hitDieFaces: 10, slot1Total: 2 });
     const ref = `classFeature:${classId}/fighting-style-l2`;
     const offer = levelUpPlan({ data, classInfo: info[classId] })!;
@@ -137,12 +137,12 @@ describe("choice features in the level-up offer", () => {
       options: { [prey.ref]: { name: "Horde Breaker" } },
       optionRowName: (feature, option) => `${feature} (${option})`,
     }, buildRow));
-    // The pick is also on the row as fields (UAT F005): the sheet names a built-in row from the catalog.
+    // The pick is also on the row as fields: the sheet names a built-in row from the catalog.
     expect(rows(after, "features").find((row) => row.ref === prey.ref)).toMatchObject({ name: "Hunter's Prey (Horde Breaker)", option: "Horde Breaker", optionName: "Horde Breaker" });
     expect(offer.subclass.options.find((option) => option.ref === "subclass:ranger/hunter")?.summary).toBe("Protect Nature and People from Destruction");
   });
 
-  it("a localized pick keeps the English option as the row's stable id (UAT F005)", async () => {
+  it("a localized pick keeps the English option as the row's stable id", async () => {
     const data = sheet("ranger", 2, { hitDieFaces: 10 });
     // Its own copy: the loader localizes the options in place.
     const offer = levelUpPlan({ data, classInfo: await builtinClassInfo("ranger") })!;

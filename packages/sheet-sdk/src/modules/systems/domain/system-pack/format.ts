@@ -5,27 +5,15 @@
  * compiles it from an authoring folder; `parseSystemPack` checks it, in the SDK and on the site.
  */
 import type { Schema, Template } from "@skald/types/schema";
-import type { DSLConfig, SystemMappings } from "@skald/types/system";
+import { SYSTEM_CATEGORIES, type DSLConfig, type SystemCategory, type SystemMappings } from "@skald/types/system";
 import type { SystemPackLimit } from "./limits";
 import type { RuleNode } from "./rule-nodes";
 
 export const SYSTEM_PACK_SCHEMA_ID = "skald/system-pack/v1";
 
 /** The values the `systems.category` column accepts. */
-export const SYSTEM_PACK_CATEGORIES = [
-  "neo-classic",
-  "classic",
-  "osr",
-  "pbta",
-  "fate",
-  "bitd",
-  "year-zero",
-  "d20",
-  "storyteller",
-  "other",
-] as const;
-
-export type SystemPackCategory = (typeof SYSTEM_PACK_CATEGORIES)[number];
+export const SYSTEM_PACK_CATEGORIES = SYSTEM_CATEGORIES;
+export type SystemPackCategory = SystemCategory;
 
 /** The content language: one locale per pack. */
 export const SYSTEM_PACK_LOCALES = ["zh-TW", "en"] as const;

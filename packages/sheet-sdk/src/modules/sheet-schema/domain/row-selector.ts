@@ -68,6 +68,8 @@ export interface RowSelector<F extends Field = Field> {
     rowId: string,
     patch: RowPatch,
   ): Record<string, unknown>;
+  /** A source may distinguish unknown history keys from removed rows with the same name. */
+  shortcutNameFallback?(master: SkillsMaster | undefined): (unmatchedKey: string) => boolean;
   /** Optional display name for a wizard List Entry using this selector. */
   entryLabel?(entry: Record<string, unknown>, t: RowEntryTranslator): string | undefined;
   /** stat-list 沒有設定 rowRoll 時的預設 */

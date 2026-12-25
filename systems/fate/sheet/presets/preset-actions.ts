@@ -1,22 +1,35 @@
 import type { FateCharacterData } from "../../domain/character";
 import { checkFateHarmSwitch } from "../../domain/harm";
 import { fateRecord } from "../../domain/normalize";
-import { diffFatePresetSelection, type FatePresetCatalog, type FatePresetSelection } from "../../domain/presets";
+import { FATE_CUSTOM_OPTION, sameFateOption } from "../../domain/custom";
+import { diffFatePresetSelection, FATE_PRESET_AXES, type FatePresetAxis, type FatePresetCatalog, type FatePresetSelection } from "../../domain/presets";
 import { projectFateSheet, readFateSheetPreset } from "./sheet-state";
 
 export interface FatePresetDraft {
   selection: FatePresetSelection;
   overrides: Record<string, unknown>;
+  /** Definitions for axes the draft sets to `custom` (ADR 0031); the card's own stay for the others. */
+  custom?: Partial<Record<FatePresetAxis, unknown>>;
+}
+
+/** The card's preset with the draft over it; a draft's definitions join the card's own. */
+function draftPreset(data: FateCharacterData, draft: FatePresetDraft) {
+  const stored = readFateSheetPreset(data);
+  return { ...stored, ...draft, custom: { ...stored.custom, ...draft.custom } };
 }
 
 export function previewFatePresetDraft(data: FateCharacterData, catalog: FatePresetCatalog, draft: FatePresetDraft) {
   const current = projectFateSheet(data, catalog);
-  const next = projectFateSheet(data, catalog, { ...readFateSheetPreset(data), ...draft });
-  const changes = diffFatePresetSelection(current.rules.selection, next.rules.selection);
+  const next = projectFateSheet(data, catalog, draftPreset(data, draft));
+  // A custom axis whose definition changes counts as a change too.
+  const changes = FATE_PRESET_AXES
+    .filter(axis => current.rules.selection[axis] !== next.rules.selection[axis]
+      || (next.rules.selection[axis] === FATE_CUSTOM_OPTION && !sameFateOption(current.rules[axis], next.rules[axis])))
+    .map(axis => ({ axis, from: current.rules.selection[axis], to: next.rules.selection[axis] }));
   const guard = checkFateHarmSwitch(current.harm, next.harm);
   const harm = [...current.harm.active, ...current.harm.inactive];
-  const occupiedStress = current.rules.stress.id !== next.rules.stress.id && harm.some(item => item.kind === "stress");
-  const occupiedInjuries = current.rules.injuries.id !== next.rules.injuries.id &&
+  const occupiedStress = !sameFateOption(current.rules.stress, next.rules.stress) && harm.some(item => item.kind === "stress");
+  const occupiedInjuries = !sameFateOption(current.rules.injuries, next.rules.injuries) &&
     (harm.some(item => item.kind !== "stress") || current.harm.legacyExtraMild !== undefined);
   const currentIds = new Set(current.roster.active.map(s => s.id));
   const nextIds = new Set(next.roster.active.map(s => s.id));
@@ -39,10 +52,16 @@ export function applyFatePresetDraft(
   if (!preview.allowed || diffFatePresetSelection(expectedSelection, preview.current.rules.selection).length) return data;
   const previous = fateRecord(v2.preset);
   const { rules } = preview.next;
-  return { ...data, fateV2: { ...v2, preset: {
+  // Only the axes set to `custom` keep a definition: the one the rules now read (not with point overrides in).
+  const definitions = draftPreset(data, draft).custom;
+  const custom = Object.fromEntries(FATE_PRESET_AXES.filter(axis => rules.selection[axis] === FATE_CUSTOM_OPTION).map(axis => [axis, definitions[axis]]));
+  const preset: Record<string, unknown> = {
     ...previous, id: rules.presetId, version: rules.presetVersion,
     selection: { ...fateRecord(previous.selection), ...rules.selection }, overrides: { ...fateRecord(previous.overrides), ...draft.overrides },
-  } } };
+  };
+  if (Object.keys(custom).length > 0) preset.custom = custom;
+  else delete preset.custom;
+  return { ...data, fateV2: { ...v2, preset } };
 }
 
 export type FateRosterEdit =

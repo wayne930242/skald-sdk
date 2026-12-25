@@ -1,0 +1,14 @@
+{
+  "label": "Vitals",
+  "value": "{name} {current} / {max}",
+  "valueNoMax": "{name} {current}",
+  "decrease": "{name} −1",
+  "increase": "{name} +1",
+  "edit": "Enter {name}",
+  "overridden": "Overridden",
+  "dot": ", ",
+  "status": "Status",
+  "mark": "Mark",
+  "markTitle": "Status",
+  "noStatus": "None"
+}

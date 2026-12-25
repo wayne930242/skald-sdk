@@ -74,8 +74,13 @@ function toGroups(
 }
 
 export function ToggleableReferenceFieldRenderer({
-  field,
-}: FieldRendererProps<ToggleableReferenceField>) {
+  field, items, disabledIds, onToggle,
+}: FieldRendererProps<ToggleableReferenceField> & {
+  /** A system may supply a character-specific reference list and enforce its write rules. */
+  items?: readonly { id: string }[];
+  disabledIds?: readonly string[];
+  onToggle?: (id: string, active: boolean) => void;
+}) {
   const { locale, t } = useSchemaI18n();
   const system = useSystemOptional();
   const { editable } = useSchema();
@@ -87,11 +92,11 @@ export function ToggleableReferenceFieldRenderer({
   const groups = React.useMemo(
     () =>
       toGroups(
-        resolvePath(system?.gameData, field.source),
+        items ?? resolvePath(system?.gameData, field.source),
         field.sourceShape,
         field.filter,
       ),
-    [system, field.source, field.sourceShape, field.filter],
+    [items, system, field.source, field.sourceShape, field.filter],
   );
 
   const isArrayStorage = field.storage === "array";
@@ -108,10 +113,11 @@ export function ToggleableReferenceFieldRenderer({
   );
 
   const isActive = (id: string) =>
-    isArrayStorage ? activeList.includes(id) : Boolean(activeMap[id]);
+    !disabledIds?.includes(id) && (isArrayStorage ? activeList.includes(id) : Boolean(activeMap[id]));
 
   const handleToggle = (id: string) => {
-    if (!editable) return;
+    if (!editable || disabledIds?.includes(id)) return;
+    if (onToggle) return onToggle(id, !isActive(id));
 
     if (isArrayStorage) {
       setValue(
@@ -142,18 +148,20 @@ export function ToggleableReferenceFieldRenderer({
 
   const renderItem = (item: ReferenceItem) => {
     const active = isActive(item.id);
+    const disabled = disabledIds?.includes(item.id);
     const trigger = (
       <label
         className={cn(
           "flex items-center cursor-pointer",
           isFull ? "gap-1.5 text-sm" : "gap-1",
-          !editable && "cursor-default",
+          (!editable || disabled) && "cursor-default",
+          disabled && "line-through opacity-50",
         )}
       >
         <Checkbox
           checked={active}
           onCheckedChange={() => handleToggle(item.id)}
-          disabled={!editable}
+          disabled={!editable || disabled}
           className={isFull ? "h-4 w-4" : "h-3 w-3"}
         />
         <span className={cn(active && "font-medium")}>

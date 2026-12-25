@@ -2,6 +2,7 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { copyListSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
 import { choiceOf, namedOptionsIn } from "../sheet/level-up/options";
 import type { GameWeapon } from "../sheet/play/play-model";
 
@@ -18,7 +19,7 @@ for (const locale of ["en", "zh-TW"]) {
   const attacks = Object.fromEntries(weapons.map((weapon) => [weapon.ref, {
     name: label(weapon.ref), damageType: damageType[weapon.damage?.type ?? ""] ?? "",
     mastery: weapon.mastery?.[0] ? label(weapon.mastery[0]) : "",
-    notes: [...(weapon.properties ?? []).map(label), weapon.range].filter(Boolean).join(" · "),
+    notes: [...(weapon.properties ?? []).map(label), weapon.range].filter(Boolean).join(locale === "zh-TW" ? copyListSeparator(locale) : " · "),
   }]));
   const options: Record<string, Record<string, string>> = {};
   for (const part of parts) {

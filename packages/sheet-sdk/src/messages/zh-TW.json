@@ -54,6 +54,17 @@
     "tileEmptyValue": "—"
   },
   "dice": {
+    "successPool": {
+      "pushed": "強推",
+      "dice": "成功骰池",
+      "success": "{face}：{count} 個成功",
+      "bane": "{face}：一點",
+      "blank": "{face}：沒有成功",
+      "kept": "{label}，強推時保留",
+      "uncounted": "{face}：不計入成功，另外計算",
+      "summary": "{successes} 個成功、{banes} 個一點",
+      "successes": "成功"
+    },
     "droppedDie": "捨棄的骰子：{face}",
     "roll": "擲骰",
     "dice": "骰子",
@@ -83,7 +94,8 @@
     "visibility": {
       "label": "擲骰對象",
       "all": "所有人",
-      "gm": "暗骰"
+      "gm": "暗骰",
+      "gmShort": "暗骰"
     },
     "half": "半值",
     "fifth": "五分之一",
@@ -116,7 +128,7 @@
       "penaltyCountLabel": "{count} 顆懲罰骰"
     },
     "custom": "自訂",
-    "customPlaceholder": "例如 2d6+3, 4d10...",
+    "customPlaceholder": "例如 2d6+3、4d10",
     "quickShortcuts": {
       "title": "快捷骰組",
       "editAll": "編輯快捷清單",
@@ -155,11 +167,11 @@
             {
               "syntax": "NdM",
               "desc": "擲 N 顆 M 面骰",
-              "example": "2d6, 1d20"
+              "example": "2d6、1d20"
             },
             {
               "syntax": "NdF",
-              "desc": "擲 N 顆命運骰（-1, 0, +1）",
+              "desc": "擲 N 顆命運骰（-1、0、+1）",
               "example": "4dF"
             },
             {
@@ -272,7 +284,7 @@
       "accept": "接受"
     },
     "followUp": {
-      "pushed": "孤注一擲",
+      "pushed": "強推",
       "luckSpent": "花 {cost} 點幸運：{skill} {target} → {level}"
     },
     "ruleLabel": {
@@ -291,7 +303,7 @@
     }
   },
   "roll": {
-    "pushAlreadyDone": "這一擲已經在別處孤注一擲過了。",
+    "pushAlreadyDone": "這一擲已經在別處強推過了。",
     "luckAlreadyDone": "這一擲已經接續過了。",
     "error": {
       "title": "擲骰失敗",
@@ -335,7 +347,7 @@
         "group": "聊天裡誰看得到你的擲骰",
         "all": "所有人",
         "gm": "暗骰",
-        "gmHint": "暗骰：只有你和 GM 看得到"
+        "gmHint": "暗骰：只有你和 GM 看得到結果，其他人只知道有人擲了骰"
       },
       "result": {
         "target": "{label} {target}",
@@ -348,14 +360,21 @@
         "bonus": "獎勵骰 {count}",
         "penalty": "懲罰骰 {count}",
         "dice": "骰子",
-        "sentAll": "已送到聊天・所有人看得到",
-        "sentGm": "已送到聊天・只有你和 GM 看得到",
-        "notSent": "只顯示在這裡・沒有送到聊天",
-        "pushed": "孤注一擲",
+        "sentAll": "已送到聊天，所有人都看得到",
+        "sentGm": "已送到聊天，只有你和 GM 看得到",
+        "notSent": "只顯示在這裡，未送到聊天",
+        "sending": "送往聊天中…",
+        "pushed": "強推",
         "improveTicked": "已勾選可成長",
         "improveUndone": "已撤銷可成長",
         "improveBlindWithheld": "暗骰不自動勾可成長，結算時請自行勾選",
+        "resend": "重新送出",
+        "resending": "送出中…",
+        "resendFailed": "仍未送出。這一擲維持原樣，可以再試一次。",
+        "followUpElsewhere": "沒有送出：桌上已有那一擲的推進（另一個分頁或 Discord）。",
         "improveUndo": "撤銷",
+        "original": "原本 {total}（{level}）",
+        "originalPlain": "原本 {total}",
         "luckSpent": "已花 {count} 點幸運：{from} → {to}"
       },
       "history": {
@@ -363,15 +382,14 @@
         "inChat": "也在聊天裡",
         "localOnly": "只在本頁"
       },
-      "empty": "擲一次骰，結果會停在這裡。",
       "open": "展開擲骰台",
       "openWith": "展開擲骰台，{summary}",
       "announce": "{label}：{total}",
       "announceLevel": "{label}：{total}，{level}",
       "actions": {
-        "push": "孤注一擲",
-        "pushHint": "重擲同一個目標；再失敗要承擔更糟的後果。每次檢定只能一次。",
-        "pushedFinal": "已孤注一擲：這一擲不能再重擲，也不能花幸運。",
+        "push": "強推",
+        "pushHint": "再失敗，後果會更糟。每次檢定只能一次。",
+        "pushedFinal": "已強推：這一擲不能再重擲，也不能花幸運。",
         "luck": {
           "title": "花幸運",
           "have": "幸運 {value}",
@@ -385,6 +403,16 @@
     }
   },
   "common": {
+    "pending": {
+      "steps": "載入進度",
+      "done": "已完成",
+      "current": "進行中",
+      "upcoming": "尚未開始",
+      "syncing": "同步中…",
+      "saved": "已儲存",
+      "offline": "離線",
+      "panelError": "無法顯示這個面板。"
+    },
     "closeToast": "關閉通知",
     "appName": "Skald",
     "loading": "載入中...",
@@ -405,7 +433,36 @@
     "addSkill": "新增技能",
     "addSkillDescription": "選擇要新增到角色卡的技能",
     "aiTranslatedNotice": "此語言由 AI 翻譯，可能存在錯誤",
-    "errorRetry": "發生錯誤，請稍後再試"
+    "errorRetry": "發生錯誤，請稍後再試",
+    "drawer": {
+      "resize": "調整面板高度",
+      "snap": {
+        "peek": "露出",
+        "half": "半開",
+        "full": "全開"
+      }
+    },
+    "policy": {
+      "free": "自選",
+      "default": "預設",
+      "locked": "鎖定",
+      "rowLabel": "「{item}」的規則",
+      "unsaved": "未儲存"
+    },
+    "switchRow": {
+      "alwaysOn": "一律開啟",
+      "alwaysOff": "一律關閉"
+    },
+    "saveBar": {
+      "unsaved": "{count} 項未儲存",
+      "invalid": "{count} 項要修正",
+      "saving": "儲存中…",
+      "saved": "已儲存",
+      "failed": "沒有存到，變更還在表單裡",
+      "reset": "還原",
+      "save": "儲存設定",
+      "retry": "重試"
+    }
   },
   "packRules": {
     "title": "系統擴充包規則",
@@ -459,16 +516,17 @@
       "modePlay": "遊玩",
       "modeEdit": "編輯",
       "untitled": "未命名角色",
-      "portraitAlt": "肖像",
-      "portraitView": "查看{name}的肖像",
-      "portraitUpload": "上傳肖像",
-      "portraitReplace": "更換肖像",
-      "portraitRemove": "移除肖像",
+      "portraitAlt": "頭像",
+      "portraitView": "查看{name}的頭像",
+      "portraitUpload": "上傳頭像",
+      "portraitReplace": "更換頭像",
+      "portraitRemove": "移除頭像",
       "portraitUploading": "上傳中…",
-      "portraitUploadFailed": "肖像上傳失敗，請再試一次。",
+      "portraitUploadFailed": "頭像上傳失敗，請再試一次。",
+      "portraitConflict": "這張角色卡的 portrait 欄位另有用途，無法更換頭像。",
       "portraitNotImage": "請選擇圖片檔。",
-      "portraitDialogTitle": "肖像",
-      "portraitEmpty": "還沒有肖像",
+      "portraitDialogTitle": "頭像",
+      "portraitEmpty": "還沒有頭像",
       "portraitUnnamed": "這個角色",
       "advancedSettings": "進階設定",
       "copyShareLink": "複製分享連結",
@@ -479,34 +537,72 @@
   "tables": {
     "session": {
       "createNpc": {
-        "title": "建立 NPC",
-        "description": "新 NPC 預設只有 GM 和 GM 助手看得到。你可以在角色卡分頁向全桌公開。",
+        "title": "新增角色",
+        "addCreature": "加入怪物",
+        "description": "預設只有主持人和助理看得到怪物卡。",
         "name": "名稱",
         "system": "遊戲系統",
-        "chooseSystem": "選擇遊戲系統",
+        "creatureLoadFailed": "無法載入怪物卡，請關閉視窗後再試。",
         "template": "角色卡範本",
         "loading": "正在載入遊戲系統與範本…",
         "noTemplates": "沒有可用的已發布角色卡範本。",
         "loadFailed": "無法載入角色卡範本，請關閉視窗後再試。",
-        "createFailed": "無法建立 NPC。",
+        "createFailed": "無法建立怪物卡。",
         "openFailed": "NPC 已建立，但無法開啟角色卡。請重新整理桌次。",
-        "visibilityFailed": "無法變更角色卡的可見範圍。"
+        "creatureOpenFailed": "怪物卡已建立，但無法打開。請重新整理桌次。",
+        "switchFailed": "NPC 已建立。目前的角色卡儲存失敗，畫面仍停在原來的卡片。",
+        "visibilityFailed": "無法變更角色卡的可見範圍。",
+        "joinParty": "加入隊伍",
+        "joinPartyNeedsTable": "先給玩家看才能加入隊伍",
+        "partyFailed": "無法變更 NPC 是否在隊伍裡。",
+        "entry": "怪物",
+        "chooseEntry": "選擇怪物",
+        "fromBestiary": "從圖鑑挑選…"
+      },
+      "bestiary": {
+        "open": "圖鑑",
+        "title": "圖鑑",
+        "description": "放上桌的 NPC 預設只有 GM 和 GM 助手看得到。",
+        "search": "搜尋名稱",
+        "filters": "篩選怪物",
+        "any": "{facet}：全部",
+        "count": "{count} 種怪物",
+        "empty": "沒有符合的怪物。",
+        "loading": "正在載入圖鑑…",
+        "loadFailed": "無法載入圖鑑，請關閉視窗後再試。",
+        "detail": "怪物詳情",
+        "back": "回到清單",
+        "noPreview": "這個怪物沒有預覽。",
+        "name": "名稱",
+        "quantity": "數量",
+        "decrease": "減少一隻",
+        "increase": "增加一隻",
+        "add": "放上桌",
+        "adding": "正在放上桌…",
+        "added": "已放上 {count} 隻",
+        "again": "再放 1 隻",
+        "againNamed": "再放 1 隻「{name}」",
+        "refreshFailed": "怪物已放上桌，但畫面未更新。請先儲存變更，再重新整理頁面。",
+        "addFailed": "無法放上桌。",
+        "forbidden": "只有桌主和 GM 助手能從圖鑑加入 NPC。",
+        "unknownEntry": "圖鑑裡找不到這個怪物。"
       },
       "inProgress": "進行中的遊戲",
       "noCharacter": "尚未選擇角色",
       "selectCharacter": "選擇要扮演的角色",
-      "selectCharacterDesc": "選一個你在這桌扮演的角色，或帶一份角色卡的複本進來。桌上發生的事只留在這份複本，不會改到原本的角色卡。",
+      "manageCharacters": "我的角色卡",
+      "selectCharacterDesc": "桌上的變動只留在複本，不會改到你原本的角色卡。",
       "noCharactersForSystem": "你還沒有「{system}」的角色卡，建立一張後就能在這張桌次使用。",
       "viewExternalSheet": "查看外部角色卡連結",
       "externalSheetLink": "外部角色卡連結",
-      "externalSheetLinkDesc": "沒有正式角色卡也可以貼一個外部連結（例如 Google Sheet）讓其他人查看",
+      "externalSheetLinkDesc": "其他人可以開啟這個連結，例如 Google Sheet。",
       "externalSheetLinkPlaceholder": "https://docs.google.com/...",
       "externalSheetLinkSave": "儲存連結",
       "externalSheetLinkClear": "清除連結",
       "externalSheetLinkInvalid": "請輸入以 http:// 或 https:// 開頭的網址",
       "externalSheetLinkOpen": "開啟外部角色卡",
       "memberAvatar": "桌次頭像",
-      "memberAvatarDesc": "沒有正式角色卡也可以上傳一張頭像，作為你在這桌的顯示圖片",
+      "memberAvatarDesc": "你在這桌的顯示圖片。",
       "memberAvatarUpload": "上傳頭像",
       "memberAvatarClear": "清除頭像",
       "startSession": "開始遊戲",
@@ -521,70 +617,14 @@
       "addCharacters": "新增角色卡",
       "backToHome": "返回首頁",
       "settingsMenu": {
-        "genreTheme": "類型主題",
-        "genreThemeGmOverride": "GM 已指定這桌的主題，此開關暫不生效",
-        "gmGenre": "桌次主題",
-        "genreAuto": "自動（依遊戲系統）",
-        "genre": {
-          "neutral": "中性",
-          "hardboiled": "硬派推理",
-          "cozy": "溫馨推理",
-          "eastern": "東方"
-        },
-        "diceAnimation": "骰子動畫",
-        "diceColor": "骰子顏色",
-        "chatNotifications": "聊天通知",
-        "messageStacking": "訊息堆疊",
-        "resetPanels": "重置面板佈局",
-        "copyInviteCode": "複製邀請碼",
-        "leaveTable": "離開遊戲桌",
-        "gmSettings": "GM 設定",
-        "enableChat": "啟用聊天功能",
-        "enableMedia": "啟用媒體播放器",
-        "discordIntegration": "Discord 整合",
-        "deleteTable": "刪除遊戲桌",
-        "deleteTableConfirmTitle": "確定要刪除這個遊戲桌嗎？",
-        "deleteTableConfirmDescription": "此操作無法復原,將永久刪除這個遊戲桌,以及所有訊息、角色連結與筆記本。",
-        "deleteTableError": "刪除遊戲桌失敗",
-        "comingSoon": "即將推出",
-        "inviteCodeCopied": "已複製邀請碼！",
-        "leaveTableError": "離開遊戲桌失敗",
-        "settings": "遊戲設定",
-        "messageStackingTutorial": {
-          "title": "訊息堆疊操作說明",
-          "description": "開啟後，聊天輸入框的 Enter／方向鍵行為會改變：",
-          "stepEnter": "Enter：把目前輸入的內容存成一則待發送草稿，並清空輸入框",
-          "stepDoubleEnter": "輸入框清空後立刻再按一次 Enter：直接送出剛剛那則草稿",
-          "stepArrows": "游標在輸入框最開頭時按「上」：切換到瀏覽草稿佇列，繼續按上／下移動、Enter 把選到的草稿帶回輸入框編輯",
-          "stepEscape": "Esc：取消瀏覽草稿佇列，回到原本輸入框",
-          "close": "了解"
-        },
-        "aiAssistant": "AI 助理（MCP）",
-        "characterEditPreset": "誰能改桌上的角色卡",
-        "characterEditPresetHint": "只影響這桌的複本，玩家原本的角色卡不會被改到。",
-        "characterEditPresetOptions": {
-          "owner_and_gm": "卡主與 GM",
-          "owner_only": "只有卡主",
-          "all_members": "桌上所有人"
-        },
-        "characterEditPresetDescriptions": {
-          "owner_and_gm": "玩家改自己的複本，你可以改桌上每一份。",
-          "owner_only": "只有帶卡進來的玩家能改，你只能看。",
-          "all_members": "已加入的玩家都能改桌上有人在玩的卡。"
-        },
-        "characterEditPresetError": "無法變更誰能改桌上的角色卡",
-        "leaveTableConfirmTitle": "確定要離開這張遊戲桌？",
-        "leaveTableConfirmDescription": "你的角色複本會留在這張桌上。之後仍可以在「我的角色卡 → 桌上的複本」開啟，並存回你的角色卡。",
-        "deleteTableCopiesNote": "角色複本不會被刪除：每位玩家都能在「我的角色卡 → 桌上的複本」找到自己的複本，並存回角色卡。",
-        "tableCopies": "桌上的角色複本",
-        "tableSetup": "開團設定"
+        "enableChat": "啟用聊天功能"
       },
       "editMode": "編輯",
       "viewMode": "檢視",
       "playMode": "遊玩",
       "sheetMode": "角色卡模式",
       "fullEditor": "完整編輯",
-      "tableUnavailable": "這個遊戲桌已無法使用",
+      "tableUnavailable": "這張桌已被刪除，或你已不在這張桌上",
       "syncFailed": "同步變更失敗",
       "characterTab": "角色卡",
       "notesTab": "筆記",
@@ -597,87 +637,247 @@
         "hide": "隱藏"
       },
       "tableRules": {
-        "title": "系統規則",
-        "back": "返回遊戲桌",
-        "loading": "正在載入系統規則…",
-        "unavailable": "無法載入系統規則，你仍可使用遊戲桌。",
+        "loading": "載入中…",
+        "unavailable": "這裡無法載入，你仍可使用遊戲桌。",
         "retry": "重試"
+      },
+      "partyEmpty": {
+        "none": "隊伍裡還沒有角色。",
+        "add": "隊伍裡還沒有角色。在角色卡的「⋯」選單選「加入隊伍」，角色就會出現在這裡。"
       },
       "partyStrip": {
         "title": "全隊總覽",
-        "summary": "{count} 張角色卡・點卡片切換下方角色卡",
+        "aspects": "形象",
+        "sheet": "角色卡",
+        "screen": "屏幕",
+        "mode": "隊伍檢視方式",
+        "add": "加入角色",
+        "addMenu": "新增",
+        "addOrganization": "新增組織",
+        "character": "角色",
+        "organization": "組織",
+        "mine": "我的角色卡",
+        "sharedEdit": "共同編輯",
+        "manage": "管理成員",
+        "contacts": "人脈",
+        "artifacts": "典籍",
+        "signs": "徵兆",
+        "changeOrganization": "切換組織",
+        "summary": "共 {count} 張角色卡，點選卡片可在下方查看。",
         "unavailable": "無法載入隊伍摘要，角色卡仍可切換。",
         "retry": "重試",
         "hidden": "對玩家隱藏"
       },
       "topBar": {
+        "nextSession": "下次開團 {when}",
         "breadcrumb": "導覽路徑",
         "tables": "遊戲桌",
         "onlyYou": "只有你在線",
-        "online": "{count} 人在線",
+        "online": "{count} 人在線"
+      },
+      "characterDrawer": {
         "chat": "聊天",
-        "chatUnread": "{count} 則未讀訊息",
-        "chatUnreadMany": "超過 99 則未讀訊息"
+        "backToChat": "回到聊天",
+        "collapse": "收合角色卡",
+        "backToChatUnread": "回到聊天，{count} 則新訊息",
+        "expand": "打開整張角色卡",
+        "noCharacter": "你在這桌還沒有角色",
+        "attributes": "屬性",
+        "skills": "常用技能",
+        "roll": "擲{name}"
       },
-      "chatHandle": {
-        "label": "調整聊天欄寬度",
-        "valueText": "寬 {width} 像素",
-        "preview": "{width}px",
-        "hint": "←→ 切換・Enter 還原"
+      "tabOrder": {
+        "up": "上移",
+        "down": "下移",
+        "left": "左移",
+        "right": "右移",
+        "first": "移到最前",
+        "reset": "重設分頁順序",
+        "drag": "拖曳調整分頁順序"
       },
-      "sheetOwner": {
-        "label": "看誰的卡",
-        "readOnly": "唯讀・{name} 的卡"
+      "phoneMenu": {
+        "open": "開啟桌務選單",
+        "openPending": "開啟桌務選單（有待處理的事）",
+        "gmTag": "GM",
+        "preferences": "我的偏好",
+        "settings": "桌設定",
+        "settingsPending": "{count} 人待批准",
+        "feedback": "回饋給 Skald"
       },
-      "party": {
-        "label": "隊伍",
-        "empty": "還沒有隊友。",
-        "online": "在線",
-        "noCharacter": "沒有角色",
-        "viewSheet": "看卡（唯讀）",
-        "externalSheet": "外部角色卡"
+      "tabsPage": {
+        "title": "分頁配置",
+        "back": "返回",
+        "shown": "顯示中",
+        "hidden": "收起",
+        "hint": "拖曳調整你自己的順序，開關對全桌生效",
+        "hintPhone": "開關對全桌生效",
+        "always": "一律顯示",
+        "gmOnly": "只有 GM 看得到",
+        "inSheet": "在角色卡分頁裡",
+        "reset": "重設順序",
+        "recommended": "套用系統建議",
+        "move": "移動{tab}",
+        "failed": "沒有存到，分頁維持原樣。"
       },
-      "nav": {
-        "label": "遊戲桌頁面",
-        "myCard": "我的卡",
+      "phonePages": {
+        "more": "更多",
+        "moreCurrent": "目前在{page}",
+        "moreNews": "其他分頁有新內容",
+        "title": "全部分頁",
+        "arrange": "調整順序",
+        "done": "完成",
+        "onBar": "底列",
+        "earlier": "把{page}往前移",
+        "later": "把{page}往後移",
+        "moved": "{page}移到第 {place} 個"
+      },
+      "panel": {
+        "openMention": "在地圖上打開{name}",
+        "character": "角色卡",
+        "moves": "動作",
         "party": "隊伍",
-        "chat": "聊天",
-        "pending": "{count} 件待審核申請",
-        "chatUnread": "{count} 則未讀訊息",
-        "chatUnreadMany": "超過 99 則未讀訊息",
-        "rules": "速查",
+        "shelf": "筆記",
+        "clocks": "時鐘",
+        "calendar": "月曆",
+        "turns": "行動順序",
+        "map": "地圖",
+        "cases": "案件",
+        "casesNew": "{count} 條新線索",
+        "rules": "規則書",
         "scenario": "劇本",
-        "clocks": "時鐘"
+        "info": "資訊"
       },
       "chatDrawer": {
         "label": "聊天欄",
         "title": "聊天",
         "close": "關閉聊天"
       },
-      "emptyTable": {
-        "title": "這桌還沒有玩家",
-        "description": "把邀請碼或連結傳給玩家。他們送出申請後會出現在這裡等你批准。",
-        "codeLabel": "邀請碼",
-        "copyLink": "複製邀請連結",
-        "copyCode": "只複製代碼",
-        "linkCopied": "已複製邀請連結",
-        "codeCopied": "已複製邀請碼",
-        "copyFailed": "無法複製，請手動選取邀請碼",
-        "prepareHandbook": "先去準備 GM 手冊"
+      "info": {
+        "playerCount": "{count} 位玩家",
+        "factSystem": "遊戲系統",
+        "factGm": "GM",
+        "nextSession": "下次開團",
+        "noNextSession": "GM 還沒排下一場",
+        "addToCalendar": "加入行事曆",
+        "gmNote": "GM：「{note}」",
+        "houseRules": "房規",
+        "houseRulesUpdated": "最後更新 {date}",
+        "setupLoading": "正在載入這張桌的建卡規則…",
+        "youPlay": "你扮演",
+        "noCharacter": "還沒有角色",
+        "changeCharacter": "換角色",
+        "pickCharacter": "選角色",
+        "unknownMember": "未知成員",
+        "deletedGuest": "已刪除的訪客",
+        "members": "成員"
+      },
+      "noCharacterActions": {
+        "title": "你在這桌還沒有角色",
+        "description": "GM 和隊友會在隊伍裡看到你的角色。",
+        "create": "在桌上建角色",
+        "bring": "帶一張角色卡",
+        "systemOnly": "只列出{system}的卡。",
+        "systemWithConversion": "可帶入「{system}」角色卡，或轉換「{sources}」的卡。"
+      },
+      "chatHandle": {
+        "label": "調整聊天欄寬度",
+        "valueText": "寬 {width} 像素",
+        "preview": "{width}px",
+        "hint": "按 ← → 切換，按 Enter 還原"
+      },
+      "sheetOwner": {
+        "hidden": "對玩家隱藏中",
+        "label": "看誰的卡",
+        "readOnly": "{name} 的角色卡（唯讀）",
+        "sharedEdit": "{name} 的角色卡（全員可編輯）",
+        "scrollBack": "前面的角色",
+        "scrollForward": "更多角色",
+        "toolbar": "角色卡工具"
+      },
+      "party": {
+        "label": "隊伍",
+        "empty": "還沒有隊友。",
+        "you": "你",
+        "online": "在線",
+        "noCharacter": "沒有角色",
+        "organizations": "所屬組織",
+        "viewSheet": "看卡",
+        "cardActions": "隊伍卡動作",
+        "viewSheetReadOnly": "看卡（唯讀）",
+        "externalSheet": "外部角色卡",
+        "npc": "NPC"
+      },
+      "partyOverview": {
+        "label": "全隊一覽",
+        "loading": "正在讀取全隊角色卡",
+        "empty": "這桌還沒有角色卡。",
+        "groupVersion": "{system}（卡片格式 {index}）",
+        "count": "{count} 張卡",
+        "readOnly": "唯讀",
+        "columns": {
+          "name": "角色",
+          "main": "主要數值",
+          "status": "狀態",
+          "resource": "資源",
+          "other": "其他",
+          "actions": "操作"
+        },
+        "npc": "NPC",
+        "pinned": "在隊伍中",
+        "hidden": "對玩家隱藏",
+        "none": "無",
+        "on": "開",
+        "edit": "調整{name}的{column}",
+        "openSheet": "開啟{name}的角色卡",
+        "noSpec": "這個版本沒有可顯示的狀態。",
+        "more": "其他數值",
+        "moreEdit": "其他數值與調整",
+        "panelTitle": "{name}的狀態"
+      },
+      "partyControls": {
+        "notice": "你的角色卡剛有已儲存的更新。",
+        "adjust": "調整狀態",
+        "close": "收合",
+        "set": "設定",
+        "decrease": "減少 {label}",
+        "increase": "增加 {label}",
+        "value": "{label} 的數值",
+        "saved": "已儲存",
+        "unchanged": "沒有變更",
+        "conflict": "值已變更，請確認後再送出。",
+        "rejected": "無法修改這個狀態。",
+        "error": "儲存失敗，請稍後再試。",
+        "pending": "儲存中…",
+        "on": "開",
+        "off": "關"
+      },
+      "nav": {
+        "label": "遊戲桌頁面",
+        "chat": "聊天",
+        "chatUnread": "{count} 則未讀訊息",
+        "chatUnreadMany": "超過 99 則未讀訊息"
       },
       "noPlayerCharacters": {
         "title": "還沒有玩家角色",
-        "description": "玩家加入並選好角色後，會出現在這裡。",
-        "goCrew": "到團務邀請玩家"
+        "description": {
+          "recruiting": "玩家選好角色後，會出現在這裡。",
+          "closed": "這張桌不再招募，要先變更招募模式才能讓新玩家加入。",
+          "resource": "資源桌的成員都是旁觀者。你建立的 NPC 會出現在這裡。"
+        },
+        "invite": "邀請玩家",
+        "joinMode": "變更招募模式"
+      },
+      "readOnlySheet": {
+        "spectatorTitle": "你是這張桌的旁觀者",
+        "spectatorDescription": "你可以閱讀隊伍的角色卡、筆記與桌上的其他資料。",
+        "resourceTitle": "這是資源桌",
+        "resourceDescription": "只有 GM 和 GM 助手能修改內容，其他人只能閱讀。"
       },
       "characterPicker": {
-        "description": "這桌使用「{system}」。選一張相同系統的角色卡，桌上會放一份複本，原本的角色卡不變。GM 和隊友會在隊伍裡看到這份複本。",
-        "descriptionAnySystem": "選一張角色卡，桌上會放一份複本，原本的角色卡不變。GM 和隊友會在隊伍裡看到這份複本。",
-        "listLabel": "可以扮演的角色卡",
-        "lastUpdated": "最後更新 {date}",
-        "use": "帶一份複本進這桌",
-        "create": "建立角色卡",
-        "hint": "沒有角色也能聊天和擲骰；之後隨時可以在這裡選。"
+        "convertsTo": "會轉成{system}",
+        "convert": "轉成{system}再帶進這桌",
+        "importSheet": "從 Google 試算表匯入",
+        "pickOrImport": "選擇或匯入角色卡"
       },
       "pending": {
         "details": "申請資訊",
@@ -685,11 +885,11 @@
         "gm": "GM",
         "system": "系統",
         "appliedAt": "申請時間",
-        "autoEnter": "這個頁面會自動進入桌次，不用重新整理",
+        "autoEnter": "通過後會自動進桌，不用重新整理",
         "back": "回到遊戲桌列表",
         "cancel": "取消申請",
         "cancelTitle": "取消加入申請？",
-        "cancelDescription": "取消後會從「{table}」的審核名單中移除；之後想加入，要再用邀請碼重新申請。",
+        "cancelDescription": "你會從「{table}」的審核名單中移除；要加入得再用邀請碼申請。",
         "cancelConfirm": "取消申請",
         "cancelKeep": "保留申請",
         "cancelled": "已取消加入申請",
@@ -697,9 +897,17 @@
       },
       "tableCopiesHeading": "在這桌扮演",
       "vaultSheetsHeading": "帶一份我的角色卡進來",
+      "convertibleSheetsHeading": "轉換後帶進來",
+      "convertBadge": "轉成{system}",
+      "bring": {
+        "title": "帶角色卡進遊戲桌",
+        "working": "正在把角色卡帶進遊戲桌…",
+        "failed": "角色卡沒能帶進遊戲桌，但已存在你的角色庫。請回到遊戲桌再選一次。",
+        "back": "回到遊戲桌"
+      },
       "tableCopy": {
         "label": "這桌的複本",
-        "description": "這裡的變動只留在這桌，不會改到玩家原本的角色卡。",
+        "description": "這裡的變動只留在這桌，不會改到原本的角色卡。",
         "openSource": "開啟我原本的角色卡",
         "saveToVault": "存回我的角色卡…"
       },
@@ -707,13 +915,14 @@
       "playAgain": "再次使用",
       "removeCopy": {
         "title": "把「{name}」移出遊玩？",
-        "description": "複本會連同進度留在這張桌上，只是不再遊玩。之後再帶同一張角色卡進來，就會接著用這份複本；也可以先把它存回你的角色卡。",
+        "npcDescription": "NPC 會連同進度留在桌上，之後可以再加入遊玩。",
+        "description": "複本會連同進度留在這張桌上。之後帶同一張角色卡進來就會接著用；也可以先存回你的角色卡。",
         "saveFirst": "先存回我的角色卡",
         "confirm": "移出遊玩"
       },
       "tableCopies": {
         "title": "桌上的角色複本",
-        "description": "這桌所有的角色複本，包括玩家離開時留下的。沒有人在玩的可以封存；你自己的複本（預建角色、NPC）可以交給一位玩家。",
+        "description": "這桌所有的角色複本，包括玩家離開時留下的。",
         "empty": "這桌還沒有角色複本。",
         "you": "你",
         "formerPlayer": "已離開的玩家",
@@ -730,19 +939,23 @@
         "cancelOffer": "收回",
         "offeredToast": "已送出，玩家會在遊戲桌內看到",
         "cancelledToast": "已收回",
-        "handOffHint": "玩家同意後，這張複本就是玩家的卡；你仍可依這桌的編輯權限設定修改它。",
+        "handOffHint": "玩家接受後，交出的複本就是玩家的卡；你能否修改，依這桌的編輯權限。",
         "failed": "操作失敗，請再試一次。",
         "gmOnly": "僅 GM 可見",
         "hide": "對玩家隱藏",
         "show": "給玩家看",
         "hiddenToast": "玩家已看不到這張複本",
         "shownToast": "玩家現在看得到這張複本",
-        "visibilityHint": "僅 GM 可見的複本，玩家看不到也改不了；GM 助手仍然可以。在桌內建立的角色一開始是僅 GM 可見。"
+        "visibilityHint": "僅 GM 可見的複本，只有 GM 和 GM 助手看得到、改得了。GM 建立的 NPC 一開始就是這樣；玩家在桌上建的角色，隊友看得到。"
+      },
+      "resourceTable": {
+        "title": "資源桌",
+        "description": "沒有聊天和擲骰。從 ☰ 選單打開其他分頁。"
       },
       "handoffOffer": {
         "label": "角色轉交",
         "title": "GM 想把「{name}」交給你",
-        "body": "接受後，它就是你在這桌的角色；之後也可以存回你的角色卡。",
+        "body": "接受後，它就是你在這桌的角色。",
         "accept": "接受",
         "decline": "婉拒",
         "accepted": "這張角色卡現在是你的了",
@@ -806,6 +1019,111 @@
       "retry": "重試",
       "home": "回首頁",
       "reference": "錯誤代碼：{digest}"
+    }
+  },
+  "tableClocks": {
+    "a11y": {
+      "pie": "「{name}」：{value}/{segments}",
+      "pieHidden": "「{name}」：共 {segments} 格，進度未公開",
+      "bar": "「{name}」：{sideA} 對 {sideB}，目前 {value}",
+      "barHidden": "「{name}」：{sideA} 對 {sideB}，位置未公開",
+      "tickHint": "點一下推進；按右鍵或長按倒退。",
+      "barHint": "點哪一邊就往那邊推。",
+      "segmentNote": "第 {index} 格：{note}"
+    }
+  },
+  "coc7e": {
+    "ageAdjustment": {
+      "title": "年齡調整",
+      "description": "套用 {minAge} 至 {maxAge} 歲的年齡調整",
+      "cancel": "取消",
+      "apply": "套用調整",
+      "noImprovement": "未成長",
+      "physicalReduction": {
+        "title": "體能減值",
+        "instructions": "從 STR、CON、DEX 中共減去 {total} 點",
+        "youthDescription": "從 STR 或 SIZ 擇一減去 {points} 點",
+        "allocated": "已分配",
+        "remaining": "還需分配 {points} 點",
+        "excess": "超出 {points} 點",
+        "chooseAttribute": "選擇要減值的屬性",
+        "reduceStr": "減少 STR",
+        "reduceSiz": "減少 SIZ"
+      },
+      "appReduction": {
+        "title": "外貌減值",
+        "automatic": "自動套用"
+      },
+      "eduReduction": {
+        "title": "教育減值",
+        "automatic": "自動套用"
+      },
+      "eduImprovement": {
+        "title": "EDU 成長擲骰",
+        "instructions": "進行 {checks} 次 EDU 成長擲骰",
+        "roll": "擲骰",
+        "remaining": "次剩餘",
+        "complete": "所有擲骰已完成",
+        "totalGain": "總成長：+{total} EDU",
+        "result": "第 {index} 次：{roll}",
+        "improved": "成功！EDU +{gain}",
+        "notImproved": "未成長",
+        "currentEdu": "目前 EDU：{value}"
+      },
+      "movModifier": {
+        "title": "移動力調整",
+        "automatic": "自動套用"
+      },
+      "luckBonus": {
+        "title": "幸運加成",
+        "rollTwice": "決定幸運值時可擲兩次取高"
+      },
+      "error": {
+        "valueTooLow": "{attr} 減值後會小於或等於 0，無法套用",
+        "youthSingleAttribute": "青年期只能從 STR 或 SIZ 擇一減去點數",
+        "youthNotBoth": "青年期只能從 STR 或 SIZ 擇一減去點數，不能同時減兩者"
+      },
+      "bracketSummary": {
+        "separator": "、",
+        "strOrSiz": "從 STR 或 SIZ 擇一減去 {points} 點",
+        "physicalSpread": "從 STR、CON、DEX 中共減去 {points} 點",
+        "eduReduction": "EDU 減去 {points} 點",
+        "appReduction": "APP 減去 {points} 點",
+        "eduChecks": "進行 {count} 次 EDU 成長擲骰",
+        "mov": "MOV {value}",
+        "luck": "LUCK 可擲兩次取高"
+      }
+    }
+  },
+  "notebooks": {
+    "renderers": {
+      "front": "正面",
+      "back": "背面",
+      "flip": "翻面"
+    }
+  },
+  "tableCalendar": {
+    "civilDate": "{era} {year}年{segment}{day}日",
+    "relativeDay": "第{day}天",
+    "numberedMonth": "第{month}月",
+    "period": {
+      "dawn": "黎明",
+      "day": "白天",
+      "dusk": "黃昏",
+      "night": "夜晚"
+    },
+    "phase": {
+      "new": "新月",
+      "first-quarter": "上弦月",
+      "full": "滿月",
+      "last-quarter": "下弦月"
+    },
+    "lunarDay": "農曆第{day}天",
+    "notFromBook": "非書中資料",
+    "preset": {
+      "relative": "相對天數",
+      "gregorian": "西曆",
+      "generic-fantasy": "通用奇幻曆"
     }
   }
 }

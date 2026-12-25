@@ -1,0 +1,33 @@
+{
+  "system": "coc7e",
+  "data": {
+    "age": 27,
+    "customOccupationName": "裁縫師 / Seamstress",
+    "str": { "value": 50, "half": 25, "fifth": 10 },
+    "con": { "value": 55, "half": 27, "fifth": 11 },
+    "siz": { "value": 65, "half": 32, "fifth": 13 },
+    "int": { "value": 60, "half": 30, "fifth": 12 },
+    "pow": { "value": 55, "half": 27, "fifth": 11 },
+    "dex": { "value": 75, "half": 37, "fifth": 15 },
+    "app": { "value": 75, "half": 37, "fifth": 15 },
+    "edu": { "value": 50, "half": 25, "fifth": 10 },
+    "hp": { "current": 12, "max": 12 },
+    "mp": { "current": 11, "max": 11 },
+    "san": { "current": 55, "start": 55, "max": 99 },
+    "mov": 8,
+    "build": 0,
+    "damageBonus": "0",
+    "luck": { "value": 55, "half": 27, "fifth": 11, "current": 55 },
+    "skills": [
+      { "id": "dodge", "name": "dodge", "category": "combat", "baseValue": 37, "value": 37 },
+      { "id": "fighting:brawl", "name": "fighting:brawl", "category": "combat", "baseValue": 25, "value": 25, "isSpecialization": true },
+      { "id": "spot_hidden", "name": "spot_hidden", "category": "investigation", "baseValue": 25, "value": 55 },
+      { "id": "listen", "name": "listen", "category": "investigation", "baseValue": 20, "value": 20 },
+      { "id": "custom_sew", "name": "裁縫 / Tailoring", "category": "custom", "baseValue": 1, "value": 70 }
+    ],
+    "weapons": [
+      { "id": "weapon_0", "name": "徒手 / Unarmed", "skill": "fighting:brawl", "damage": "1D3+@DB", "range": "接觸 / Touch", "attacks": "1", "ammo": "-", "malfunction": "-" }
+    ],
+    "gear": "裁縫尺 / Tape measure"
+  }
+}

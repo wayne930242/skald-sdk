@@ -1,3 +1,4 @@
+import { chooseFieldValue } from "@skald/sheet-sdk/testing/field-select";
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
@@ -13,7 +14,9 @@ const m = messages.homebrew;
 const s = m.subclass;
 const slow = { timeout: 20_000 };
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
-const fill = (input: Element, value: string) => fireEvent.change(input, { target: { value } });
+const fill = (input: Element, value: string) => input.getAttribute("role") === "combobox" && input.tagName === "BUTTON"
+  ? chooseFieldValue(input as HTMLElement, value)
+  : fireEvent.change(input, { target: { value } });
 const keys = (store: MemoryHomebrewStore) => store.snapshot().items.map((r) => r.key).sort();
 const level = (n: number) => within(document.querySelector(`[data-subclass-level="${n}"]`) as HTMLElement);
 
@@ -251,7 +254,7 @@ it("opens a subclass whose parent class was deleted in the form, to be re-parent
   await open(store);
   fireEvent.click(await screen.findByRole("button", { name: "Circle of Cinders" }, slow));
   const parent = await screen.findByLabelText(s.parent, undefined, slow);
-  expect(parent).toHaveProperty("value", "");
+  expect(parent).toHaveTextContent(s.pickParent);
   expect(parent.getAttribute("aria-invalid")).toBe("true");
   expect(parent).not.toBeDisabled();
   expect(screen.getByRole("alert").textContent).toBe(s.reparent);
@@ -293,7 +296,7 @@ it("moves a draft to a class that does not fit only once confirmed, and gives th
   expect(glowAt(10)).toBe(true);
   fireEvent.click(move.getByRole("button", { name: m.cancel }));
   expect(screen.queryByRole("alertdialog")).toBeNull();
-  expect(parent).toHaveProperty("value", "fighter");
+  expect(parent).toHaveTextContent("Fighter");
 
   fill(parent, "paladin");
   fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: s.move.confirm }));

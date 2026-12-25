@@ -2,6 +2,7 @@ import type {
   FormulaFunction,
   FormulaOperator,
 } from "./policy";
+import type { FormulaLookupOverrides } from "./lookup-overrides";
 import type {
   FORMULA_COMPILER_VERSION,
   FORMULA_LANGUAGE,
@@ -139,6 +140,11 @@ export interface CompiledFormulaArtifact {
   programs: CompiledFormula[];
   graph: FormulaDependencyGraph;
   lookups?: FormulaLookupTables;
+  /**
+   * Tables an option slot may override, and where the card keeps its copy (`resolveLookups`).
+   * Absent when the template declares none, so earlier artifacts read unchanged.
+   */
+  lookupOverrides?: FormulaLookupOverrides;
 }
 
 export type FormulaLookupTables = Record<

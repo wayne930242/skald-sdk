@@ -55,7 +55,7 @@ describe("multiclass casting on print (CLASS-IMPL §7.5 M5)", () => {
       <Page2 model={multiclassModel()} labels={labels} paper="A4" frames={{}} portrait={null} attribution="" carry="" />,
     );
     const lines = [...html.matchAll(/data-print-casting-line[^>]*>(.*?)<\/div>/g)].map((match) => match[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
-    expect(lines).toEqual(["法師 · 智力 +4 DC 15 · +7", "牧師 · 睿知 +1 DC 12 · +4"]);
+    expect(lines).toEqual(["法師, 智力 +4 DC 15, +7", "牧師, 睿知 +1 DC 12, +4"]);
   });
 });
 

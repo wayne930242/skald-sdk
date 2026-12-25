@@ -29,9 +29,35 @@ function Tooltip({
 }
 
 function TooltipTrigger({
+  className,
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
-  return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />;
+  return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" className={cn("touch:target-44", className)} {...props} />;
+}
+
+/** An information-only button. Tooltips attached to links or actions never intercept their click. */
+function TooltipNote({ label, children, className, ...props }: Pick<React.ComponentProps<"button">, "children" | "className"> & { label: string }) {
+  const [open, setOpen] = React.useState(false);
+  const openAtPointerDown = React.useRef(false);
+  return (
+    <Tooltip open={open} onOpenChange={setOpen}>
+      <TooltipTrigger
+        {...props}
+        type="button"
+        aria-label={label}
+        className={cn("inline-flex items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-ring", className)}
+        onPointerDown={() => { openAtPointerDown.current = open; }}
+        onClick={(event) => {
+          // Radix closes on pointerdown and click. Toggle from before the press, not from that close.
+          event.preventDefault();
+          setOpen(!(event.detail === 0 ? open : openAtPointerDown.current));
+        }}
+      >
+        {children}
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
 }
 
 function TooltipContent({
@@ -58,4 +84,4 @@ function TooltipContent({
   );
 }
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };
+export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, TooltipNote };

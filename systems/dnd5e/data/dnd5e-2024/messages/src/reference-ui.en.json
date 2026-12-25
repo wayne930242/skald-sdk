@@ -31,6 +31,8 @@
       "initiative": "Initiative",
       "hp": "HP",
       "speed": "Speed",
+      "abilityLabel": "Ability",
+      "score": "Score",
       "mod": "Mod",
       "save": "Save",
       "skills": "Skills",
@@ -144,7 +146,6 @@
       },
       "subtitle": "{type}, {alignment}",
       "sizedType": "{size} {type}",
-      "sep": ", ",
       "modeSpeed": "{mode} {speed}",
       "ability": {
         "str": "Str",

@@ -9,11 +9,11 @@ import { presentRefs, spellCastersFor, type CompendiumStart } from "../compendiu
 import { sortClassFilter } from "../compendium-choices";
 import type { ReferenceContextValue } from "../use-reference-context";
 
-/** UAT M5 (a spell's class), M6 (已加入, no second add) and m11 (class filter order). */
+/** A spell's class, 已加入 (no second add) and the class filter order. */
 
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 vi.mock("../../reference/load-corpus", async () => ({
-  loadReferenceMessages: async () => (await import("@skald/system-dnd5e/data/dnd5e-2024/messages/reference/zh-TW.json")).default,
+  loadReferenceMessages: Object.assign(async () => (await import("@skald/system-dnd5e/data/dnd5e-2024/messages/reference/zh-TW.json")).default, { retry: () => {} }),
   loadEnglishCorpus: async () => ({}),
 }));
 vi.mock("../play/edit-messages", async (importOriginal) => ({
@@ -91,7 +91,7 @@ const row = (ref: string) => document.querySelector(`[data-compendium-ref="${ref
 const addButton = (ref: string) => [...row(ref).querySelectorAll("button")].find((button) => button.textContent?.includes("加入"));
 const spellRows = (data: Record<string, unknown>) => (data.spells as Array<Record<string, unknown>>).map((spell) => [spell.ref, spell.castingClass]);
 
-describe("a multiclass sheet's spell class (UAT M5)", () => {
+describe("a multiclass sheet's spell class", () => {
   it("picks the class whose list holds the spell, or offers the choice when several do", () => {
     expect(spellCastersFor(RANGER_CLERIC, ["cleric"])).toEqual([{ castingClass: "cleric", list: "cleric", name: "牧師" }]);
     expect(spellCastersFor(RANGER_CLERIC, ["cleric", "ranger"]).map((caster) => caster.castingClass)).toEqual(["", "cleric"]);
@@ -131,7 +131,7 @@ describe("a multiclass sheet's spell class (UAT M5)", () => {
   });
 });
 
-describe("already on the sheet (UAT M6)", () => {
+describe("already on the sheet", () => {
   it.skipIf(zhWithheld("messages/zh-TW.json"))("a spell on the sheet shows 已加入 and has no 加入", async () => {
     await open(RANGER_CLERIC, { spells: [{ id: "s1", ref: "spell:sacred-flame", name: "聖焰", castingClass: "cleric" }] });
     expect(row("spell:sacred-flame").querySelector("[data-compendium-present]")).toHaveTextContent("已加入");
@@ -192,7 +192,7 @@ describe("a spell is taken once per caster (F003)", () => {
   });
 });
 
-describe("class filter order (UAT m11)", () => {
+describe("class filter order", () => {
   it("built-in classes by their name in the viewer's locale, then pack and homebrew classes", () => {
     const en = { ranger: "Ranger", cleric: "Cleric", wizard: "Wizard", "hb-ash": "Ash Warden", bard: "Bard" };
     const sorted = sortClassFilter(Object.keys(en), {

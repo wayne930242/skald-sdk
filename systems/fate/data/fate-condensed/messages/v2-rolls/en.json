@@ -2,7 +2,7 @@
   "fateRolls": {
     "chat": {
       "root": "{skill} #{tag}",
-      "followUp": "{skill} · {effect} · #{tag}",
+      "followUp": "{skill}, {effect}, #{tag}",
       "effect": {
         "plus2": "Invoke +2",
         "reroll": "Invoke reroll"
@@ -105,7 +105,7 @@
       "paidCost": "−1 fate point each",
       "noAspects": "No aspects to invoke yet.",
       "hidden": "Secret aspect",
-      "boostNote": "Boost · gone once used",
+      "boostNote": "Boost, gone once used",
       "freeCount": "{count} free {count, plural, one {invoke} other {invokes}}",
       "refusal": {
         "readOnly": "A read-only sheet cannot invoke.",
@@ -124,7 +124,7 @@
         "editMode": "Switch to play mode to invoke."
       },
       "original": "Original roll",
-      "originalLine": "Original roll · {skill} {rating}",
+      "originalLine": "Original roll, {skill} {rating}",
       "total": "Total {total}",
       "opposition": "Opposition {opposition}",
       "effect": "Invoke for",
@@ -156,7 +156,7 @@
     "tray": {
       "title": "Dice tray",
       "rules": "Outcome rules",
-      "last": "Last roll · {skill} {rating}",
+      "last": "Last roll, {skill} {rating}",
       "empty": "No roll yet.",
       "noRoller": "Rolling is not available here.",
       "gestures": "Long-press a skill for options.",
@@ -255,7 +255,7 @@
       },
       "hostile": "Hostile invoke: they get a fate point when the scene ends",
       "remaining": "{count} left",
-      "boost": "Boost · gone after one use",
+      "boost": "Boost, gone after one use",
       "paidRepeat": "This roll already paid for this aspect.",
       "noPoints": "Not enough fate points.",
       "gmAudience": "A GM-only roll: payments others would notice and public free invokes cannot be used.",
@@ -263,7 +263,7 @@
       "unknownAspect": "An aspect you cannot read",
       "delivery": "This roll is at the table: invokes are settled there with their payment.",
       "revisionPosted": "The table settled this invoke and posted it.",
-      "noClaim": "At the table, the GM hands out boosts and free invokes on the scene board.",
+      "noClaim": "At the table, the GM hands out boosts and free invokes on the Aspects page.",
       "scaleSkipped": "The table totals the roll as rolled; an after-roll scale effect is not included.",
       "confirmAgain": "Confirm again (resends the same operation; never charges twice)",
       "failure": {

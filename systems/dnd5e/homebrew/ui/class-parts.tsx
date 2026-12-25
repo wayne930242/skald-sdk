@@ -1,3 +1,5 @@
+import { FieldSelect, FieldSelectItem, FieldSelectTrigger } from "@skald/sheet-sdk/components/ui/field-select";
+import { SelectValue, SelectContent } from "@skald/sheet-sdk/components/ui/select";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@skald/sheet-sdk/components/ui/button";
 import { Input } from "@skald/sheet-sdk/components/ui/input";
@@ -36,13 +38,18 @@ function Pick({ label, value, options, change }: { label: string; value: string;
   return (
     <label className="block min-w-0 space-y-1 text-sm">
       <span>{label}</span>
-      <select className={select} value={value} onChange={(e) => change(e.target.value)}>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
+      <FieldSelect value={value} onValueChange={(selectedValue) => change(selectedValue)}>
+        <FieldSelectTrigger className={select}>
+          <SelectValue />
+        </FieldSelectTrigger>
+        <SelectContent>
+          {options.map((o) => (
+            <FieldSelectItem key={o.value} value={o.value}>
+              {o.label}
+            </FieldSelectItem>
+          ))}
+        </SelectContent>
+      </FieldSelect>
     </label>
   );
 }

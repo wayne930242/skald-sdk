@@ -1,6 +1,11 @@
 // modules/character/ui/renderer/renderers/display/image-field.tsx
 "use client";
 
+import { toast } from "sonner";
+import { portraitChanges, readPortrait } from "@skald/sheet-sdk/modules/character/ui/portrait/portrait-field";
+import { Button } from "@skald/sheet-sdk/components/ui/button";
+import { PendingSpinner } from "@skald/sheet-sdk/components/ui/inline-pending";
+import { usePortraitActions, usePortraitUpload, type PortraitActionsInput } from "@skald/sheet-sdk/modules/character/ui/portrait/portrait-actions";
 import * as React from "react";
 import Image from "next/image";
 import type { ImageField } from "@skald/types/schema";
@@ -16,16 +21,45 @@ import { useRollOptional } from "@skald/sheet-sdk/modules/rolls/ui/context/roll-
 import { registerFieldRenderer, type FieldRendererProps } from "../../registry";
 import { useSchemaI18n } from "@skald/sheet-sdk/lib/i18n/use-schema-i18n";
 
+function PortraitFieldActions({ children, ...input }: PortraitActionsInput & { children: React.ReactNode }) {
+  const portrait = usePortraitActions(input);
+  return (
+    <>
+      <Button
+        type="button"
+        variant="ghost"
+        className="absolute inset-0 h-full w-full rounded-none p-0 hover:bg-transparent focus-visible:ring-inset print:hidden"
+        aria-label={portrait.label}
+        pending={portrait.uploading}
+        onClick={portrait.activate}
+      />
+      {!portrait.uploading && children}
+      {portrait.elements}
+    </>
+  );
+}
+
 export function ImageFieldRenderer({ field }: FieldRendererProps<ImageField>) {
-  const value = useFieldValue<string>(field.id);
+  const fieldValue = useFieldValue<string>(field.id);
   const setValue = useFieldSetter();
-  const { editable, viewMode } = useSchema();
+  const { editable, viewMode, printMode, onChange, headerPortraitId, data, schema } = useSchema();
+  const showsPortrait = field.id === "portrait" || field.id === headerPortraitId;
+  const isPortrait = !printMode && viewMode === "web" && showsPortrait;
+  const blocked = showsPortrait && !!schema?.fields?.portrait && schema.fields.portrait.type !== "image";
+  const value = showsPortrait && data ? readPortrait(headerPortraitId, data) : fieldValue;
+  function changeImage(url: string) {
+    if (blocked || printMode || viewMode !== "web") return;
+    if (!isPortrait) return setValue(field.id, url);
+    for (const [key, value] of Object.entries(portraitChanges(url, headerPortraitId))) setValue(key, value);
+  }
   const { t } = useSchemaI18n();
-  const characterId = useRollOptional()?.characterId;
+  const { characterId, characterName } = useRollOptional() ?? {};
   const uploader = useHostPort(corePorts.portraitUpload);
-  const offersUpload = editable && field.allowUpload !== false;
+  const offersUpload = editable && !blocked && !field.readonly && field.allowUpload !== false;
   // A host without uploads (the local previewer) shows the field as not uploadable
   const uploadable = offersUpload && !!uploader;
+  const signedIn = usePortraitUpload();
+  const offerEditor = isPortrait && uploadable && !!onChange && !!signedIn?.Editor && !!characterId;
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const [isProcessing, setIsProcessing] = React.useState(false);
   const [isMobileViewport, setIsMobileViewport] = React.useState(false);
@@ -46,30 +80,29 @@ export function ImageFieldRenderer({ field }: FieldRendererProps<ImageField>) {
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    e.currentTarget.value = "";
+    if (!file || !offersUpload) return;
 
     if (!file.type.startsWith("image/")) {
-      alert(t("sheetUi.selectImageFile"));
+      toast.error(t("characters.chrome.portraitNotImage"));
       return;
     }
 
     if (!characterId || !uploader) {
-      alert(t("sheetUi.imageProcessingFailed"));
+      toast.error(t("characters.chrome.portraitUploadFailed"));
       return;
     }
 
     setIsProcessing(true);
     try {
       const publicUrl = await uploader.upload(characterId, file);
-      setValue(field.id, publicUrl);
+      if (publicUrl) changeImage(publicUrl);
+      else toast.error(t("characters.chrome.portraitUploadFailed"));
     } catch (error) {
       console.error("Failed to upload image:", error);
-      alert(t("sheetUi.imageProcessingFailed"));
+      toast.error(t("characters.chrome.portraitUploadFailed"));
     } finally {
       setIsProcessing(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
     }
   };
 
@@ -81,12 +114,23 @@ export function ImageFieldRenderer({ field }: FieldRendererProps<ImageField>) {
 
   const handleRemove = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setValue(field.id, "");
+    changeImage("");
   };
 
   const isPortraitMobileWeb =
-    field.id === "portrait" && viewMode === "web" && isMobileViewport;
+    isPortrait && isMobileViewport;
   const resolvedAspectRatio = field.aspectRatio?.replace(":", " / ");
+  const remove = value && editable && !blocked && !field.readonly && (
+    <button
+      type="button"
+      onClick={handleRemove}
+      className="absolute top-1 right-1 flex size-8 items-center justify-center rounded-full bg-destructive text-white print:hidden"
+      aria-label={t(isPortrait ? "characters.chrome.portraitRemove" : "sheetUi.removeImage")}
+      title={t(isPortrait ? "characters.chrome.portraitRemove" : "sheetUi.removeImage")}
+    >
+      ×
+    </button>
+  );
 
   return (
     <div
@@ -106,41 +150,25 @@ export function ImageFieldRenderer({ field }: FieldRendererProps<ImageField>) {
         marginInline: isPortraitMobileWeb ? "auto" : undefined,
         aspectRatio: resolvedAspectRatio,
       }}
-      onClick={handleClick}
+      onClick={offerEditor ? undefined : handleClick}
       aria-disabled={offersUpload && !uploader ? true : undefined}
       title={offersUpload && !uploader ? t("sheetUi.uploadUnavailable") : undefined}
       data-upload-unavailable={offersUpload && !uploader ? "" : undefined}
     >
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*"
-        onChange={handleFileChange}
-        className="hidden"
-        disabled={isProcessing}
-      />
+      {!offerEditor && (
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleFileChange}
+          className="hidden"
+          disabled={isProcessing}
+        />
+      )}
 
       {isProcessing ? (
-        <div className="flex flex-col items-center gap-0.5">
-          <svg
-            className="w-4 h-4 animate-spin text-muted-foreground"
-            fill="none"
-            viewBox="0 0 24 24"
-          >
-            <circle
-              className="opacity-25"
-              cx="12"
-              cy="12"
-              r="10"
-              stroke="currentColor"
-              strokeWidth="4"
-            />
-            <path
-              className="opacity-75"
-              fill="currentColor"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-            />
-          </svg>
+        <div role="status" className="flex flex-col items-center gap-0.5">
+          <PendingSpinner />
           <span>{t("sheetUi.processing")}</span>
         </div>
       ) : value ? (
@@ -152,15 +180,7 @@ export function ImageFieldRenderer({ field }: FieldRendererProps<ImageField>) {
             unoptimized
             style={{ objectFit: "cover" }}
           />
-          {editable && (
-            <button
-              onClick={handleRemove}
-              className="absolute top-0.5 right-0.5 w-4 h-4 bg-red-500 text-white rounded-full flex items-center justify-center text-2xs opacity-0 group-hover:opacity-100 transition-opacity print:hidden"
-              title={t("sheetUi.removeImage")}
-            >
-              ×
-            </button>
-          )}
+          {!offerEditor && remove}
         </>
       ) : (
         <div className="flex flex-col items-center gap-0.5">
@@ -179,8 +199,19 @@ export function ImageFieldRenderer({ field }: FieldRendererProps<ImageField>) {
               />
             </svg>
           )}
-          <span>{field.placeholder || t("sheetUi.photo")}</span>
+          <span>{isPortrait && uploader ? t("characters.chrome.portraitAlt") : field.placeholder || t("sheetUi.photo")}</span>
         </div>
+      )}
+      {offerEditor && (
+        <PortraitFieldActions
+          src={value || null}
+          name={characterName ?? ""}
+          characterId={characterId}
+          editable={editable}
+          onChange={changeImage}
+        >
+          {remove}
+        </PortraitFieldActions>
       )}
     </div>
   );

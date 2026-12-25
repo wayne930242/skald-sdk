@@ -6,6 +6,7 @@ import type {
   FormulaLookupTables,
   FormulaValue,
 } from "./types";
+import type { FormulaLookupOverrides } from "./lookup-overrides";
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -31,6 +32,22 @@ function readLookups(value: unknown): FormulaLookupTables | null {
     lookups[lookupId] = entries;
   }
   return lookups;
+}
+
+function readLookupOverrides(value: unknown): FormulaLookupOverrides | null {
+  if (!isObject(value)) return null;
+  const overrides: FormulaLookupOverrides = {};
+  for (const [lookupId, raw] of Object.entries(value)) {
+    if (
+      !isObject(raw) ||
+      typeof raw.data !== "string" ||
+      (raw.valueType !== "number" && raw.valueType !== "string" && raw.valueType !== "boolean")
+    ) {
+      return null;
+    }
+    overrides[lookupId] = { data: raw.data, valueType: raw.valueType };
+  }
+  return overrides;
 }
 
 function isFormulaValue(value: unknown): value is FormulaValue {
@@ -96,12 +113,16 @@ export function readCompiledFormulaArtifact(
   if (!graph) return null;
   const lookups = value.lookups === undefined ? undefined : readLookups(value.lookups);
   if (value.lookups !== undefined && !lookups) return null;
+  const lookupOverrides =
+    value.lookupOverrides === undefined ? undefined : readLookupOverrides(value.lookupOverrides);
+  if (value.lookupOverrides !== undefined && !lookupOverrides) return null;
   return {
     language: FORMULA_LANGUAGE,
     compilerVersion: FORMULA_COMPILER_VERSION,
     programs: value.programs,
     graph,
     ...(lookups ? { lookups } : {}),
+    ...(lookupOverrides ? { lookupOverrides } : {}),
   };
 }
 

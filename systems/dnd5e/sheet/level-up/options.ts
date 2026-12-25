@@ -1,7 +1,7 @@
 import { parseTags, tokensToText } from "../../reference/tags";
 
 /**
- * Features that are a choice among options (UAT M4), read from a feature's English blocks:
+ * Features that are a choice among options, read from a feature's English blocks:
  * - `feature`: an `options` block of other class or subclass features (Divine Order: Protector or
  *   Thaumaturge); only the picked option's row is added.
  * - `feat`: a Fighting Style feat of the player's choice (`{@filter …|feats|category=FS}`), or an
@@ -20,7 +20,7 @@ export interface RawNamed {
 /** A choice as the blocks state it: option features by English name and level, before they are matched to refs. */
 export type RawChoice =
   | { kind: "feature"; options: Array<{ name: string; level: number }> }
-  /** `alternatives`: options the feature names instead of a feat (Ranger's Druidic Warrior, UAT F006). */
+  /** `alternatives`: options the feature names instead of a feat (Ranger's Druidic Warrior). */
   | { kind: "feat"; category: "fightingStyle"; alternatives?: RawNamed }
   | ({ kind: "named" } & RawNamed);
 

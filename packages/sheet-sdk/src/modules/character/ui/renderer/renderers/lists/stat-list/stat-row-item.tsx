@@ -5,6 +5,7 @@ import { Check, Dices, Pencil, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { StatListColumn, StatListField } from "@skald/types/schema";
 import { ImeTextInput } from "@skald/sheet-sdk/components/shared/ime-text-input";
+import { useSystemOptional } from "@skald/sheet-sdk/components/providers";
 import { useRollShortcuts } from "@skald/sheet-sdk/modules/rolls/ui/context/roll-shortcuts";
 import { useFieldRollGesture } from "@skald/sheet-sdk/modules/rolls/ui/field/use-field-roll-gesture";
 import { useFieldInputTarget } from "@skald/sheet-sdk/modules/rolls/ui/field/rollable-field";
@@ -49,7 +50,6 @@ export function StatRowItem({
   const { rollKey, improveTarget } = useRowImproveTarget(row, editable, onWriteLatest);
   const action = useRollAction(roll, label, { rollKey, improveTarget });
   const { canRoll, trigger, dialog } = action;
-  const rollNow = () => void trigger(0);
   // B-023：編輯模式下點名稱或骰子鈕是編輯這一列的現值；沒有可編輯的輸入框時什麼都不做
   const rowRef = React.useRef<HTMLLIElement>(null);
   const editMode = useRollInteractionMode() === "edit";
@@ -59,18 +59,11 @@ export function StatRowItem({
   const gesture = useFieldRollGesture(action, label, { onEdit: editMode ? (editValue ?? doNothing) : undefined });
 
   // 聊天欄的常用技能 chip：和名稱、骰子鈕同一個擲骰函式；點了會先開表單的列要在卡上填，不登記
-  const rollNowRef = React.useRef(rollNow);
-  React.useEffect(() => {
-    rollNowRef.current = rollNow;
-  });
-  const shortcuts = React.useMemo(
-    () =>
-      canRoll && !action.tapOpensForm
-        ? [{ label, key: rollKey, value: row.value, roll: () => rollNowRef.current() }]
-        : null,
-    [canRoll, action.tapOpensForm, label, rollKey, row.value],
-  );
-  useRollShortcuts(shortcuts);
+  const system = useSystemOptional();
+  const acceptsFallbackKey = React.useMemo(() => selector.shortcutNameFallback?.(system?.getSkillsMaster()), [selector, system]);
+  useRollShortcuts(canRoll && !action.tapOpensForm
+    ? [{ label, key: rollKey, value: row.value, acceptsFallbackKey, roll: () => void trigger(0), adjust: gesture.openOptions }]
+    : null);
 
   const improveCell = columns.includes("improve") ? (
     row.improvable ? (

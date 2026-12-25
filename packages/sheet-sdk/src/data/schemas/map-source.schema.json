@@ -1,0 +1,292 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "skald/map-source/v1",
+  "title": "Skald map source",
+  "description": "One interactive map as data (ADR 0023): base art, frame, layers, kinds of place, places, entries per locale, turf holder catalogue and links. Coordinates are normalized to the frame, u and v in [0, 1] from the top left. The validator in modules/table-maps/domain/source.ts also checks what JSON Schema cannot: place kinds and parents, links to known places, svg geometry only on svg art, ordered home and geographic bounds, projection span and frame aspect.",
+  "type": "object",
+  "required": ["format", "id", "title", "attribution", "asset", "kinds", "places"],
+  "additionalProperties": false,
+  "not": { "required": ["scale", "projection"] },
+  "definitions": {
+    "httpsUrl": { "type": "string", "maxLength": 2000, "pattern": "^https://[^\\s/@]+(/[^\\s]*)?$" },
+    "segment": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 80 },
+    "placeId": {
+      "type": "string",
+      "description": "<namespace>.<kind>.<slug>; the middle segment is the place's kind",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*\\.[a-z0-9]+(-[a-z0-9]+)*\\.[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 80
+    },
+    "assetName": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*(\\.[a-z0-9_-]+)+$", "maxLength": 120 },
+    "unit": { "type": "number", "minimum": 0, "maximum": 1 },
+    "point": { "type": "array", "items": { "$ref": "#/definitions/unit" }, "minItems": 2, "maxItems": 2 },
+    "localized": {
+      "type": "object",
+      "required": ["en", "zh-TW"],
+      "additionalProperties": false,
+      "properties": {
+        "en": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "zh-TW": { "type": "string", "minLength": 1, "maxLength": 80 }
+      }
+    },
+    "side": { "type": "integer", "minimum": 1, "maximum": 16384 },
+    "rasterSize": {
+      "type": "object", "required": ["name", "width", "height"], "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/definitions/assetName" },
+        "width": { "$ref": "#/definitions/side" },
+        "height": { "$ref": "#/definitions/side" }
+      }
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "skald/map-source/v1" },
+    "catalogue": { "const": "world" },
+    "id": {
+      "type": "string",
+      "description": "<namespace>.<slug>, fixed once tables use it",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*\\.[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 80
+    },
+    "title": { "$ref": "#/definitions/localized" },
+    "scale": {
+      "type": "object", "required": ["unit", "perWidth"], "additionalProperties": false,
+      "properties": {
+        "unit": { "enum": ["ft", "m", "km", "mi"] },
+        "perWidth": { "type": "number", "exclusiveMinimum": 0 },
+        "note": { "$ref": "#/definitions/localized" }
+      }
+    },
+    "projection": {
+      "type": "object", "required": ["kind", "west", "east", "north", "south", "radiusKm"], "additionalProperties": false,
+      "description": "Geographic bounds in degrees: west < east <= west + 360, south < north. The projected aspect must match the art to within 0.5%.",
+      "properties": {
+        "kind": { "const": "web-mercator" },
+        "west": { "type": "number", "minimum": -180 },
+        "east": { "type": "number", "exclusiveMinimum": -180 },
+        "north": { "type": "number", "exclusiveMinimum": -85.0511, "maximum": 85.0511 },
+        "south": { "type": "number", "minimum": -85.0511, "exclusiveMaximum": 85.0511 },
+        "radiusKm": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "home": {
+      "description": "Opening rectangle [u0, v0, u1, v1], top-left to bottom-right.",
+      "type": "array", "minItems": 4, "maxItems": 4, "items": { "$ref": "#/definitions/unit" }
+    },
+    "attribution": {
+      "type": "object",
+      "description": "Required. A source exported in public must carry a licence that allows it (a Creative Commons licence or Skald's own work).",
+      "required": ["text", "licence"],
+      "additionalProperties": false,
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "licence": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "url": { "type": "string", "pattern": "^https://\\S+$" },
+        "notice": { "type": "string", "pattern": "\\S", "maxLength": 4000, "description": "Plain text; line breaks are preserved." }
+      }
+    },
+    "asset": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "name", "frame"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "svg" },
+            "name": { "$ref": "#/definitions/assetName" },
+            "frame": {
+              "description": "The SVG viewBox: x, y, width, height",
+              "type": "array",
+              "items": { "type": "number" },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "name", "width", "height"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "raster" },
+            "name": { "$ref": "#/definitions/assetName" },
+            "width": { "$ref": "#/definitions/side" },
+            "height": { "$ref": "#/definitions/side" },
+            "variants": {
+              "type": "array",
+              "maxItems": 8,
+              "items": { "$ref": "#/definitions/rasterSize" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "description": "Contract only in v1: the viewer shows that this kind of map is not supported yet.",
+          "required": ["kind", "template", "tileSize", "width", "height", "maxZoom"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "tiles" },
+            "template": { "type": "string", "description": "For example tiles/{z}/{x}/{y}.webp" },
+            "tileSize": { "type": "integer", "minimum": 64, "maximum": 4096 },
+            "width": { "type": "integer", "minimum": 1 },
+            "height": { "type": "integer", "minimum": 1 },
+            "maxZoom": { "type": "integer", "minimum": 0, "maximum": 24 },
+            "preview": { "$ref": "#/definitions/rasterSize" }
+          }
+        },
+        {
+          "type": "object",
+          "description": "A street map drawn from a PMTiles vector archive on an https host (ADR 0038); needs a web-mercator projection. Name the archive (url) or a JSON pointer to the current one (pointer), not both.",
+          "required": ["kind", "format", "style", "width", "height", "dataMaxZoom", "displayMaxZoom"],
+          "additionalProperties": false,
+          "oneOf": [{ "required": ["pointer"] }, { "required": ["url"] }],
+          "properties": {
+            "kind": { "const": "vector" },
+            "format": { "const": "pmtiles" },
+            "style": { "const": "protomaps-v4" },
+            "pointer": { "$ref": "#/definitions/httpsUrl" },
+            "url": { "$ref": "#/definitions/httpsUrl" },
+            "width": { "type": "integer", "minimum": 1 },
+            "height": { "type": "integer", "minimum": 1 },
+            "dataMaxZoom": { "type": "integer", "minimum": 0, "maximum": 24 },
+            "displayMaxZoom": { "type": "integer", "minimum": 0, "maximum": 24, "description": "The deepest zoom a viewer may reach; at least dataMaxZoom" },
+            "preview": { "$ref": "#/definitions/rasterSize" }
+          }
+        }
+      ]
+    },
+    "layers": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "required": ["id", "label"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/definitions/segment", "description": "An SVG <g id> of the art; on a vector map one of streets, buildings, water, pois, places, terrain" },
+          "label": { "$ref": "#/definitions/localized" },
+          "default": { "type": "boolean" }
+        }
+      }
+    },
+    "kinds": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": ["id", "shape", "claimable", "label"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/definitions/segment" },
+          "shape": { "enum": ["region", "point", "route"] },
+          "claimable": { "type": "boolean" },
+          "label": { "$ref": "#/definitions/localized" }
+        }
+      }
+    },
+    "places": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "anchor"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/definitions/placeId" },
+          "kind": { "$ref": "#/definitions/segment" },
+          "anchor": { "$ref": "#/definitions/point", "description": "Where the label and \"place here\" go" },
+          "parent": { "$ref": "#/definitions/placeId" },
+          "geometry": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": ["svg"],
+                "additionalProperties": false,
+                "properties": { "svg": { "type": "string", "minLength": 1, "maxLength": 200 } }
+              },
+              {
+                "type": "object",
+                "required": ["polygon"],
+                "additionalProperties": false,
+                "properties": { "polygon": { "type": "array", "minItems": 3, "maxItems": 500, "items": { "$ref": "#/definitions/point" } } }
+              },
+              {
+                "type": "object",
+                "required": ["circle"],
+                "additionalProperties": false,
+                "properties": {
+                  "circle": {
+                    "type": "object",
+                    "required": ["centre", "radius"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "centre": { "$ref": "#/definitions/point" },
+                      "radius": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "entries": {
+      "type": "object",
+      "description": "Locale → asset name of that locale's entries file ({ entries: [{ id, name, summary?, sections: [{ title?, body }], notables?, links?: [{ label, url }] }] })",
+      "required": ["en", "zh-TW"],
+      "additionalProperties": false,
+      "properties": {
+        "en": { "$ref": "#/definitions/assetName" },
+        "zh-TW": { "$ref": "#/definitions/assetName" }
+      }
+    },
+    "holders": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "factions": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": ["gameData"],
+              "additionalProperties": false,
+              "properties": { "gameData": { "type": "string", "description": "A key of the System's game data; each item has an id and a name per locale" } }
+            },
+            {
+              "type": "object",
+              "required": ["list"],
+              "additionalProperties": false,
+              "properties": {
+                "list": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["id", "name"],
+                    "additionalProperties": false,
+                    "properties": { "id": { "$ref": "#/definitions/segment" }, "name": { "$ref": "#/definitions/localized" } }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "required": ["subject", "places"],
+        "additionalProperties": false,
+        "properties": {
+          "subject": { "type": "string", "pattern": "^(faction|npc):[a-z0-9]+([.-][a-z0-9]+)*$", "maxLength": 100 },
+          "places": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/placeId" } },
+          "role": { "$ref": "#/definitions/segment" }
+        }
+      }
+    }
+  }
+}

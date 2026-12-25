@@ -4,6 +4,7 @@ import { Component, Suspense, use, useCallback, useMemo, useState, type ReactNod
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@skald/sheet-sdk/components/ui/button";
 import type { LoadedSystem } from "@skald/types/system";
+import { renewFailedLoads } from "./retryable-lazy";
 import { SystemPluginProvider, type SystemPluginUiContext } from "./system-plugin-provider";
 import {
   buildSystemPluginRenderUiCatalog,
@@ -111,7 +112,9 @@ export function SystemPluginLoad({
       key={`${system.config.id}:${attempt}`}
       failedMessage={failedMessage}
       onRetry={() => {
-        // Start the failed loads again here, in the event, so a render only reads them.
+        // Drop the kept failures first (the sheet's parts and labels), then start the failed loads
+        // again here, in the event, so a render only reads them.
+        renewFailedLoads();
         for (const entry of [...render, ...runtime] as LazySystemPluginUi<unknown>[]) void loadLazy(entry, true).catch(() => {});
         void preloadMessages?.(system.config.id, locale, { retry: true })?.catch(() => {});
         setAttempt((value) => value + 1);

@@ -1,6 +1,9 @@
 // modules/character/ui/renderer/renderers/primitives/text-field.tsx
 "use client";
 
+import { SheetNameInput } from "../../sheet-name-input";
+import { stepIntegerText } from "@skald/sheet-sdk/components/ui/integer-text-input";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { TextField } from "@skald/types/schema";
 import { isLegacyFieldAction } from "@skald/types/action-schema";
@@ -158,8 +161,9 @@ export function TextFieldRenderer({ field }: FieldRendererProps<TextField>) {
     };
   }, [hasSuggestions]);
 
+  const isName = !isReadonly && field.id === "name";
   if (field.multiline) {
-    return (
+    const textarea = (
       <SheetTextarea
         label={resolvedLabel}
         labelPosition={labelPosition}
@@ -177,7 +181,14 @@ export function TextFieldRenderer({ field }: FieldRendererProps<TextField>) {
         )}
       />
     );
+    return isName ? <SheetNameInput>{textarea}</SheetNameInput> : textarea;
   }
+
+  const changeText = (nextValue: string) => {
+    setSuggestionQuery(nextValue);
+    setValue(field.id, nextValue);
+    if (hasSuggestions && !isSuggestionOpen) setIsSuggestionOpen(true);
+  };
 
   const textInput = (
     <SheetInput
@@ -187,14 +198,7 @@ export function TextFieldRenderer({ field }: FieldRendererProps<TextField>) {
       inputSize="md"
       textAlign={field.textAlign}
       value={displayValue}
-      onChange={(e) => {
-        const nextValue = e.target.value;
-        setSuggestionQuery(nextValue);
-        setValue(field.id, nextValue);
-        if (hasSuggestions && !isSuggestionOpen) {
-          setIsSuggestionOpen(true);
-        }
-      }}
+      onChange={(e) => changeText(e.target.value)}
       onBlur={onBlur}
       placeholder={resolvedPlaceholder}
       readOnly={isReadonly}
@@ -204,6 +208,7 @@ export function TextFieldRenderer({ field }: FieldRendererProps<TextField>) {
         setIsSuggestionOpen(true);
       }}
       onKeyDown={(event) => {
+        if (field.integerArrows) stepIntegerText(event, changeText);
         if (event.key === "Escape") {
           setIsSuggestionOpen(false);
         }
@@ -294,6 +299,7 @@ export function TextFieldRenderer({ field }: FieldRendererProps<TextField>) {
     input
   );
 
+  if (isName) return <SheetNameInput>{wrappedInput}</SheetNameInput>;
   if (!canOpenSettingsFromEra) {
     return wrappedInput;
   }

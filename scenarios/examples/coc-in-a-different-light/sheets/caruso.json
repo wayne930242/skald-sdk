@@ -1,0 +1,35 @@
+{
+  "system": "coc7e",
+  "data": {
+    "age": 46,
+    "customOccupationName": "送奶工 / Milkman",
+    "str": { "value": 75, "half": 37, "fifth": 15 },
+    "con": { "value": 70, "half": 35, "fifth": 14 },
+    "siz": { "value": 90, "half": 45, "fifth": 18 },
+    "int": { "value": 50, "half": 25, "fifth": 10 },
+    "pow": { "value": 85, "half": 42, "fifth": 17 },
+    "dex": { "value": 55, "half": 27, "fifth": 11 },
+    "app": { "value": 70, "half": 35, "fifth": 14 },
+    "edu": { "value": 45, "half": 22, "fifth": 9 },
+    "hp": { "current": 16, "max": 16 },
+    "mp": { "current": 17, "max": 17 },
+    "san": { "current": 43, "start": 85, "max": 99 },
+    "mov": 6,
+    "build": 2,
+    "damageBonus": "+1D6",
+    "luck": { "value": 85, "half": 42, "fifth": 17, "current": 85 },
+    "skills": [
+      { "id": "dodge", "name": "dodge", "category": "combat", "baseValue": 27, "value": 27 },
+      { "id": "fighting:brawl", "name": "fighting:brawl", "category": "combat", "baseValue": 25, "value": 25, "isSpecialization": true },
+      { "id": "spot_hidden", "name": "spot_hidden", "category": "investigation", "baseValue": 25, "value": 25 },
+      { "id": "listen", "name": "listen", "category": "investigation", "baseValue": 20, "value": 20 },
+      { "id": "accounting", "name": "accounting", "category": "knowledge", "baseValue": 5, "value": 35 },
+      { "id": "fast_talk", "name": "fast_talk", "category": "interpersonal", "baseValue": 5, "value": 50 },
+      { "id": "locksmith", "name": "locksmith", "category": "subterfuge", "baseValue": 1, "value": 80 }
+    ],
+    "weapons": [
+      { "id": "weapon_0", "name": "徒手 / Unarmed", "skill": "fighting:brawl", "damage": "1D3+@DB", "range": "接觸 / Touch", "attacks": "1", "ammo": "-", "malfunction": "-" }
+    ],
+    "gear": "牛奶箱 / Milk crate"
+  }
+}

@@ -10,6 +10,7 @@ const zh: Record<string, string> = {
 
 function context(gameSpells: Array<{ id: string; castingTime?: string; range?: string }> = []): ReferenceContextValue {
   return {
+    locale: "en",
     gameSpells: new Map(gameSpells.map((spell) => [spell.id, { ...spell, ref: `spell:${spell.id}`, level: 0, classes: [] }])),
     token: (value: unknown) => (typeof value === "string" ? zh[value] ?? value : ""),
   } as unknown as ReferenceContextValue;
@@ -18,20 +19,20 @@ function context(gameSpells: Array<{ id: string; castingTime?: string; range?: s
 describe("spell row line (B-014)", () => {
   it("keeps the copied time and range until the player updates a stamped spell", () => {
     const loaded = context([{ id: "bolt", castingTime: "new time", range: "new range" }]);
-    expect(spellLine(loaded, { ref: "spell:bolt", origin: "custom", homebrewPack: "p", homebrewItem: "i", homebrewRev: 1, castingTime: "old time", range: "old range" })).toBe("old time · old range");
+    expect(spellLine(loaded, { ref: "spell:bolt", origin: "custom", homebrewPack: "p", homebrewItem: "i", homebrewRev: 1, castingTime: "old time", range: "old range" })).toBe("old time, old range");
   });
 
   it("reads the message tokens a pack row saved", () => {
     const row = { ref: "spell:sample-bolt", origin: "pack", castingTime: "{{i18n:spellCastingTime.1-action}}", range: "{{i18n:spellRange.point-60-feet}}" };
-    expect(spellLine(context(), row)).toBe("1 個動作 · 60呎");
+    expect(spellLine(context(), row)).toBe("1 個動作, 60呎");
   });
 
   it("reads a loaded pack's spell catalog for a row saved with English text", () => {
     const row = { ref: "spell:sample-bolt", origin: "pack", castingTime: "1 action", range: "60 feet" };
     const loaded = context([{ id: "sample-bolt", castingTime: "{{i18n:spellCastingTime.1-action}}", range: "{{i18n:spellRange.point-60-feet}}" }]);
-    expect(spellLine(loaded, row)).toBe("1 個動作 · 60呎");
+    expect(spellLine(loaded, row)).toBe("1 個動作, 60呎");
     // Without the pack on this device the saved text is all there is.
-    expect(spellLine(context(), row)).toBe("1 action · 60 feet");
+    expect(spellLine(context(), row)).toBe("1 action, 60 feet");
   });
 });
 

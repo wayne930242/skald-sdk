@@ -5,7 +5,7 @@
 // the web and the Discord bot have written can be tested without rendering.
 import { isFateRoll, isPbtaTier, keptRollFlags, type DiceRoll } from "@skald/dice";
 
-export type RollCardVariant = "percentile" | "tier" | "fate" | "check" | "plain" | "pool" | "opposed";
+export type RollCardVariant = "percentile" | "tier" | "fate" | "check" | "plain" | "pool" | "successPool" | "opposed";
 
 export const BWB_TIERS = [
   { id: "bwb-extraordinary" }, { id: "bwb-strong" }, { id: "bwb-weak" }, { id: "bwb-miss" },
@@ -30,6 +30,7 @@ export function rollCardVariant(roll: DiceRoll): RollCardVariant {
         ? "percentile"
         : "check";
     default:
+      if (roll.successPool) return "successPool";
       if (roll.pool) return "pool";
       if (isFateRoll(roll.rolls, roll.notation)) return "fate";
       return isPbtaTier(roll.successLevel) || isBwbTier(roll.successLevel) ? "tier" : "plain";
@@ -73,6 +74,11 @@ export function tensFace(value: number): number {
 
 export function isFollowUp(roll: DiceRoll): roll is SkillCheck {
   return roll.type === "skill_check" && (roll.pushed === true || roll.luckSpent !== undefined || !!roll.followsRollId);
+}
+
+/** A pushed success-pool roll, drawn attached under the roll it follows. */
+export function isSuccessPoolPush(roll: DiceRoll): roll is SimpleRoll {
+  return roll.type === "simple" && !!roll.successPool && roll.pushed === true && !!roll.followsRollId;
 }
 
 /** A Luck spend keeps `roll` as rolled; the figure that counts is the roll less the spend. */

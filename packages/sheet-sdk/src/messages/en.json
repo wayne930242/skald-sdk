@@ -54,6 +54,17 @@
     "tileEmptyValue": "—"
   },
   "dice": {
+    "successPool": {
+      "pushed": "Pushed",
+      "dice": "Success pool dice",
+      "success": "{face}: {count, plural, one {# success} other {# successes}}",
+      "bane": "{face}: a one",
+      "blank": "{face}: no success",
+      "kept": "{label}, kept from the roll it pushed",
+      "uncounted": "{face}: counted apart from successes",
+      "summary": "{successes, plural, one {# success} other {# successes}}, {banes, plural, one {# one} other {# ones}}",
+      "successes": "{count, plural, one {success} other {successes}}"
+    },
     "droppedDie": "Dropped die: {face}",
     "roll": "Roll",
     "dice": "Dice",
@@ -83,7 +94,8 @@
     "visibility": {
       "label": "Roll visibility",
       "all": "Everyone",
-      "gm": "Blind roll"
+      "gm": "Blind roll",
+      "gmShort": "Blind"
     },
     "half": "Half",
     "fifth": "Fifth",
@@ -335,7 +347,7 @@
         "group": "Who sees your rolls in chat",
         "all": "Everyone",
         "gm": "Blind roll",
-        "gmHint": "Blind roll: only you and the GM can see it"
+        "gmHint": "Blind roll: only you and the GM can see the result; the others only learn that someone rolled"
       },
       "result": {
         "target": "{label} {target}",
@@ -348,14 +360,21 @@
         "bonus": "{count, plural, one {# bonus die} other {# bonus dice}}",
         "penalty": "{count, plural, one {# penalty die} other {# penalty dice}}",
         "dice": "Dice",
-        "sentAll": "Sent to chat · everyone can see it",
-        "sentGm": "Sent to chat · only you and the GM can see it",
-        "notSent": "Shown here only · not sent to chat",
+        "sentAll": "Everyone can see this in chat",
+        "sentGm": "Only you and the GM can see this in chat",
+        "notSent": "Shown only here, not in chat",
+        "sending": "Sending to chat…",
         "pushed": "Pushed roll",
         "improveTicked": "Marked for improvement",
         "improveUndone": "Improvement mark removed",
         "improveBlindWithheld": "Blind rolls don't auto-mark improvement; mark it yourself when the session settles",
+        "resend": "Send again",
+        "resending": "Sending…",
+        "resendFailed": "Still not sent. The roll stays as it is; try again.",
+        "followUpElsewhere": "Not sent: the table already has a push of that roll (another tab or Discord).",
         "improveUndo": "Undo",
+        "original": "Originally {total} ({level})",
+        "originalPlain": "Originally {total}",
         "luckSpent": "Spent {count} Luck: {from} → {to}"
       },
       "history": {
@@ -363,14 +382,13 @@
         "inChat": "Also in chat",
         "localOnly": "This page only"
       },
-      "empty": "Roll something and the result stays here.",
       "open": "Open roll desk",
       "openWith": "Open roll desk, {summary}",
       "announce": "{label}: {total}",
       "announceLevel": "{label}: {total}, {level}",
       "actions": {
         "push": "Push the roll",
-        "pushHint": "Roll the same check again. If it fails, the consequences are worse. Once per roll.",
+        "pushHint": "Failing again makes the consequences worse. Once per roll.",
         "pushedFinal": "Pushed: this roll can't be pushed again or helped with Luck.",
         "luck": {
           "title": "Spend Luck",
@@ -385,6 +403,16 @@
     }
   },
   "common": {
+    "pending": {
+      "steps": "Loading progress",
+      "done": "Complete",
+      "current": "In progress",
+      "upcoming": "Not started",
+      "syncing": "Syncing…",
+      "saved": "Saved",
+      "offline": "Offline",
+      "panelError": "This panel couldn’t be displayed."
+    },
     "closeToast": "Dismiss notification",
     "appName": "Skald",
     "loading": "Loading...",
@@ -405,7 +433,36 @@
     "addSkill": "Add Skill",
     "addSkillDescription": "Select a skill to add to the character sheet",
     "aiTranslatedNotice": "This language is AI-translated and may contain errors",
-    "errorRetry": "Something went wrong. Please try again later."
+    "errorRetry": "Something went wrong. Please try again later.",
+    "drawer": {
+      "resize": "Resize panel",
+      "snap": {
+        "peek": "Peek",
+        "half": "Half height",
+        "full": "Full height"
+      }
+    },
+    "policy": {
+      "free": "Free",
+      "default": "Default",
+      "locked": "Locked",
+      "rowLabel": "Rule for “{item}”",
+      "unsaved": "Unsaved"
+    },
+    "switchRow": {
+      "alwaysOn": "Always on",
+      "alwaysOff": "Always off"
+    },
+    "saveBar": {
+      "unsaved": "{count, plural, one {# unsaved change} other {# unsaved changes}}",
+      "invalid": "{count} to fix",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "failed": "Not saved. Your changes are still in the form.",
+      "reset": "Reset",
+      "save": "Save settings",
+      "retry": "Retry"
+    }
   },
   "packRules": {
     "title": "System pack rules",
@@ -466,6 +523,7 @@
       "portraitRemove": "Remove portrait",
       "portraitUploading": "Uploading…",
       "portraitUploadFailed": "The portrait could not be uploaded. Try again.",
+      "portraitConflict": "This sheet uses the portrait field for other data. You can’t change the portrait.",
       "portraitNotImage": "Choose an image file.",
       "portraitDialogTitle": "Portrait",
       "portraitEmpty": "No portrait yet",
@@ -479,34 +537,72 @@
   "tables": {
     "session": {
       "createNpc": {
-        "title": "Create NPC",
-        "description": "New NPCs are visible only to the GM and GM assistants until you show them to the table.",
+        "title": "New character",
+        "addCreature": "Add creature",
+        "description": "Only the GM and assistants can see a new creature card by default.",
         "name": "Name",
         "system": "Game system",
-        "chooseSystem": "Choose a game system",
+        "creatureLoadFailed": "Could not load creature cards. Close the dialog and try again.",
         "template": "Sheet template",
         "loading": "Loading game systems and templates…",
         "noTemplates": "No published sheet templates are available.",
         "loadFailed": "Could not load sheet templates. Close the dialog and try again.",
-        "createFailed": "Could not create the NPC.",
+        "createFailed": "Could not create the creature card.",
         "openFailed": "The NPC was created, but its sheet could not be opened. Refresh the table to find it.",
-        "visibilityFailed": "Could not change sheet visibility."
+        "creatureOpenFailed": "The creature card was created but could not be opened. Refresh the table to find it.",
+        "switchFailed": "The NPC was created. Your current sheet couldn’t be saved, so it’s still open.",
+        "visibilityFailed": "Could not change sheet visibility.",
+        "joinParty": "Join the party",
+        "joinPartyNeedsTable": "Show it to the players first",
+        "partyFailed": "Could not change whether the NPC is in the party.",
+        "entry": "Creature",
+        "chooseEntry": "Choose a creature",
+        "fromBestiary": "Pick from the bestiary…"
+      },
+      "bestiary": {
+        "open": "Bestiary",
+        "title": "Bestiary",
+        "description": "New NPCs are visible only to the GM and GM assistants at first.",
+        "search": "Search names",
+        "filters": "Filter creatures",
+        "any": "{facet}: Any",
+        "count": "{count, plural, one {# creature} other {# creatures}}",
+        "empty": "No creatures match.",
+        "loading": "Loading the bestiary…",
+        "loadFailed": "Could not load the bestiary. Close the window and try again.",
+        "detail": "Creature details",
+        "back": "Back to the list",
+        "noPreview": "This creature has no preview.",
+        "name": "Name",
+        "quantity": "How many",
+        "decrease": "One fewer",
+        "increase": "One more",
+        "add": "Put on table",
+        "adding": "Putting on the table…",
+        "added": "{count, plural, one {Added # NPC} other {Added # NPCs}}",
+        "again": "Add 1 more",
+        "againNamed": "Add 1 more {name}",
+        "refreshFailed": "The table view didn’t update. Save your changes before reloading the page to see what you added.",
+        "addFailed": "Could not put the creature on the table.",
+        "forbidden": "Only the table owner and GM assistants can add NPCs from the bestiary.",
+        "unknownEntry": "This creature is not in the bestiary."
       },
       "inProgress": "Session in progress",
       "noCharacter": "No character selected",
       "selectCharacter": "Select a character to play",
-      "selectCharacterDesc": "Pick a character you play here, or bring a copy of one of your sheets. What happens at the table stays with the table's copy; your original sheet does not change.",
+      "manageCharacters": "My characters",
+      "selectCharacterDesc": "Changes at the table stay in its copy; your original sheet does not change.",
       "noCharactersForSystem": "You have no {system} characters yet. Create one to use at this table.",
       "viewExternalSheet": "View external sheet link",
       "externalSheetLink": "External character sheet link",
-      "externalSheetLinkDesc": "No formal character card? Paste an external link (e.g. a Google Sheet) so others can view it",
+      "externalSheetLinkDesc": "Others can open this link, e.g. a Google Sheet.",
       "externalSheetLinkPlaceholder": "https://docs.google.com/...",
       "externalSheetLinkSave": "Save link",
       "externalSheetLinkClear": "Clear link",
       "externalSheetLinkInvalid": "Enter a URL starting with http:// or https://",
       "externalSheetLinkOpen": "Open external sheet",
       "memberAvatar": "Table avatar",
-      "memberAvatarDesc": "No formal character card? Upload an avatar to use as your display image at this table",
+      "memberAvatarDesc": "Your display image at this table.",
       "memberAvatarUpload": "Upload avatar",
       "memberAvatarClear": "Clear avatar",
       "startSession": "Start Session",
@@ -521,70 +617,14 @@
       "addCharacters": "Add characters",
       "backToHome": "Back to Home",
       "settingsMenu": {
-        "genreTheme": "Genre themes",
-        "genreThemeGmOverride": "The GM chose a theme for this table; this switch has no effect here",
-        "gmGenre": "Table theme",
-        "genreAuto": "Auto (follow the game system)",
-        "genre": {
-          "neutral": "Neutral",
-          "hardboiled": "Hardboiled mystery",
-          "cozy": "Cozy mystery",
-          "eastern": "Eastern"
-        },
-        "diceAnimation": "Dice Animation",
-        "diceColor": "Dice Color",
-        "chatNotifications": "Chat Notifications",
-        "messageStacking": "Message Stacking",
-        "resetPanels": "Reset Panel Layout",
-        "copyInviteCode": "Copy Invite Code",
-        "leaveTable": "Leave Table",
-        "gmSettings": "GM Settings",
-        "enableChat": "Enable Chat",
-        "enableMedia": "Enable Media Player",
-        "discordIntegration": "Discord Integration",
-        "deleteTable": "Delete Table",
-        "deleteTableConfirmTitle": "Delete this table?",
-        "deleteTableConfirmDescription": "This cannot be undone. The table, its messages, character links, and notebooks will be permanently deleted for everyone.",
-        "deleteTableError": "Failed to delete table",
-        "comingSoon": "Coming Soon",
-        "inviteCodeCopied": "Invite code copied!",
-        "leaveTableError": "Failed to leave table",
-        "settings": "Session settings",
-        "messageStackingTutorial": {
-          "title": "How message stacking works",
-          "description": "Once enabled, Enter and the arrow keys behave differently in the chat input:",
-          "stepEnter": "Enter: saves what you typed as a pending draft and clears the input",
-          "stepDoubleEnter": "Press Enter again right away, on the now-empty input: sends that draft immediately",
-          "stepArrows": "Up, with the caret at the very start of the input: browse the draft queue — keep pressing Up/Down to move, Enter to load the highlighted draft back into the input",
-          "stepEscape": "Esc: stop browsing the queue and return to the input",
-          "close": "Got it"
-        },
-        "aiAssistant": "AI assistant (MCP)",
-        "characterEditPreset": "Who can edit table sheets",
-        "characterEditPresetHint": "Only this table's copies. Players' original sheets never change.",
-        "characterEditPresetOptions": {
-          "owner_and_gm": "Player and GM",
-          "owner_only": "Player only",
-          "all_members": "Everyone at the table"
-        },
-        "characterEditPresetDescriptions": {
-          "owner_and_gm": "Players edit their own copy; you can edit every copy.",
-          "owner_only": "Only the player who brought a sheet edits it; you can read it.",
-          "all_members": "Every approved player can edit any sheet in play here."
-        },
-        "characterEditPresetError": "Could not change who can edit table sheets",
-        "leaveTableConfirmTitle": "Leave this table?",
-        "leaveTableConfirmDescription": "Your character copies stay at this table. You can still open them and save them to your vault later from My Characters → Table copies.",
-        "deleteTableCopiesNote": "Character copies are not deleted: each player keeps theirs under My Characters → Table copies and can save it to their vault.",
-        "tableCopies": "Character copies at this table",
-        "tableSetup": "Table setup"
+        "enableChat": "Enable Chat"
       },
       "editMode": "Edit",
       "viewMode": "View",
       "playMode": "Play",
       "sheetMode": "Character sheet mode",
       "fullEditor": "Full Editor",
-      "tableUnavailable": "This table is no longer available",
+      "tableUnavailable": "This table was deleted, or you are no longer at it",
       "syncFailed": "Failed to sync changes",
       "characterTab": "Character",
       "notesTab": "Notes",
@@ -597,27 +637,147 @@
         "hide": "Hide"
       },
       "tableRules": {
-        "title": "System rules",
-        "back": "Back to table",
-        "loading": "Loading system rules…",
-        "unavailable": "System rules could not be loaded. You can still use the table.",
+        "loading": "Loading…",
+        "unavailable": "This part could not be loaded. You can still use the table.",
         "retry": "Retry"
+      },
+      "partyEmpty": {
+        "none": "No characters in the party yet.",
+        "add": "No characters in the party yet. Choose “Join the party” in a sheet’s ⋯ menu, and the character shows here."
       },
       "partyStrip": {
         "title": "Party overview",
-        "summary": "{count, plural, one {# sheet} other {# sheets}} · Select a card to show its sheet below",
+        "aspects": "Aspects",
+        "sheet": "Sheet",
+        "screen": "Screen",
+        "mode": "Party view",
+        "add": "Add character",
+        "addMenu": "Add",
+        "addOrganization": "Add organization",
+        "character": "Character",
+        "organization": "Organization",
+        "mine": "My sheets",
+        "sharedEdit": "Shared editing",
+        "manage": "Manage members",
+        "contacts": "Contacts",
+        "artifacts": "Tomes",
+        "signs": "Signs",
+        "changeOrganization": "Switch organization",
+        "summary": "{count, plural, one {# sheet} other {# sheets}}. Select a card to view its sheet below.",
         "unavailable": "Couldn't load the party summary. You can still switch sheets.",
         "retry": "Retry",
         "hidden": "Hidden from players"
       },
       "topBar": {
+        "nextSession": "Next session {when}",
         "breadcrumb": "Breadcrumb",
         "tables": "Tables",
         "onlyYou": "Only you online",
-        "online": "{count} online",
+        "online": "{count} online"
+      },
+      "characterDrawer": {
         "chat": "Chat",
-        "chatUnread": "{count, plural, one {# unread message} other {# unread messages}}",
-        "chatUnreadMany": "More than 99 unread messages"
+        "backToChat": "Back to chat",
+        "collapse": "Collapse character drawer",
+        "backToChatUnread": "{count, plural, one {Back to chat, # new message} other {Back to chat, # new messages}}",
+        "expand": "Open the full sheet",
+        "noCharacter": "You have no character at this table yet",
+        "attributes": "Abilities",
+        "skills": "Frequent skills",
+        "roll": "Roll {name}"
+      },
+      "tabOrder": {
+        "up": "Move up",
+        "down": "Move down",
+        "left": "Move left",
+        "right": "Move right",
+        "first": "Move to front",
+        "reset": "Reset tab order",
+        "drag": "Drag to reorder tabs"
+      },
+      "phoneMenu": {
+        "open": "Open the table menu",
+        "openPending": "Open the table menu (something is waiting)",
+        "gmTag": "GM",
+        "preferences": "My preferences",
+        "settings": "Table settings",
+        "settingsPending": "{count} waiting for approval",
+        "feedback": "Feedback to Skald"
+      },
+      "tabsPage": {
+        "title": "Tab layout",
+        "back": "Back",
+        "shown": "Shown",
+        "hidden": "Hidden",
+        "hint": "Drag to set your own order; switches apply to the whole table",
+        "hintPhone": "Switches apply to the whole table",
+        "always": "Always shown",
+        "gmOnly": "GM only",
+        "inSheet": "In the Sheet tab",
+        "reset": "Reset order",
+        "recommended": "Apply system recommendation",
+        "move": "Move {tab}",
+        "failed": "Not saved. The tabs stay as they were."
+      },
+      "phonePages": {
+        "more": "More",
+        "moreCurrent": "On {page}",
+        "moreNews": "Something new on another page",
+        "title": "All pages",
+        "arrange": "Reorder",
+        "done": "Done",
+        "onBar": "In the bar",
+        "earlier": "Move {page} earlier",
+        "later": "Move {page} later",
+        "moved": "{page} moved to place {place}"
+      },
+      "panel": {
+        "openMention": "Open {name} on the map",
+        "character": "Sheet",
+        "moves": "Moves",
+        "party": "Party",
+        "shelf": "Notes",
+        "clocks": "Clocks",
+        "calendar": "Calendar",
+        "turns": "Turn order",
+        "map": "Map",
+        "cases": "Cases",
+        "casesNew": "{count, plural, one {# new clue} other {# new clues}}",
+        "rules": "Rules",
+        "scenario": "Scenario",
+        "info": "Info"
+      },
+      "chatDrawer": {
+        "label": "Chat",
+        "title": "Chat",
+        "close": "Close chat"
+      },
+      "info": {
+        "playerCount": "{count, plural, one {# player} other {# players}}",
+        "factSystem": "Game system",
+        "factGm": "GM",
+        "nextSession": "Next session",
+        "noNextSession": "The GM has not scheduled the next session yet",
+        "addToCalendar": "Add to calendar",
+        "gmNote": "GM: “{note}”",
+        "houseRules": "House rules",
+        "houseRulesUpdated": "Updated {date}",
+        "setupLoading": "Loading this table's character rules…",
+        "youPlay": "You play",
+        "noCharacter": "No character yet",
+        "changeCharacter": "Change character",
+        "pickCharacter": "Pick a character",
+        "unknownMember": "Unknown member",
+        "deletedGuest": "Deleted guest",
+        "members": "Members"
+      },
+      "noCharacterActions": {
+        "title": "You have no character at this table yet",
+        "description": "The GM and your party will see your character under Party.",
+        "create": "Build a character here",
+        "bring": "Bring a character sheet",
+        "systemOnly": "Only {system} sheets are listed.",
+        "systemWithConversion": "Bring a {system} sheet, or convert a {sources} sheet."
       },
       "chatHandle": {
         "label": "Resize chat column",
@@ -626,58 +786,98 @@
         "hint": "←/→ to switch width, Enter to reset"
       },
       "sheetOwner": {
+        "hidden": "Hidden from players",
         "label": "Whose sheet",
-        "readOnly": "Read-only · {name}'s sheet"
+        "readOnly": "{name}'s sheet (read-only)",
+        "sharedEdit": "{name}'s sheet (everyone can edit)",
+        "scrollBack": "Earlier characters",
+        "scrollForward": "More characters",
+        "toolbar": "Sheet tools"
       },
       "party": {
         "label": "Party",
         "empty": "No teammates yet.",
+        "you": "You",
         "online": "Online",
         "noCharacter": "No character",
-        "viewSheet": "View sheet (read-only)",
-        "externalSheet": "External sheet"
+        "organizations": "Organizations",
+        "viewSheet": "View sheet",
+        "cardActions": "Party card actions",
+        "viewSheetReadOnly": "View sheet (read-only)",
+        "externalSheet": "External sheet",
+        "npc": "NPC"
+      },
+      "partyOverview": {
+        "label": "Party overview",
+        "loading": "Loading the party's sheets",
+        "empty": "No character sheets at this table yet.",
+        "groupVersion": "{system} (sheet format {index})",
+        "count": "{count, plural, one {# sheet} other {# sheets}}",
+        "readOnly": "Read-only",
+        "columns": {
+          "name": "Character",
+          "main": "Main",
+          "status": "Status",
+          "resource": "Resources",
+          "other": "Other",
+          "actions": "Actions"
+        },
+        "npc": "NPC",
+        "pinned": "In the party",
+        "hidden": "Hidden from players",
+        "none": "None",
+        "on": "On",
+        "edit": "Adjust {column} for {name}",
+        "openSheet": "Open {name}'s sheet",
+        "noSpec": "This version has no statuses to show.",
+        "more": "More values",
+        "moreEdit": "More values and adjustments",
+        "panelTitle": "{name}'s status"
+      },
+      "partyControls": {
+        "notice": "Your character sheet just received a saved update.",
+        "adjust": "Adjust status",
+        "close": "Collapse",
+        "set": "Set",
+        "decrease": "Decrease {label}",
+        "increase": "Increase {label}",
+        "value": "{label} value",
+        "saved": "Saved",
+        "unchanged": "No change",
+        "conflict": "The value has changed. Check it before sending again.",
+        "rejected": "This status can't be changed.",
+        "error": "Couldn't save. Try again later.",
+        "pending": "Saving…",
+        "on": "On",
+        "off": "Off"
       },
       "nav": {
         "label": "Table pages",
-        "myCard": "My card",
-        "party": "Party",
         "chat": "Chat",
-        "pending": "{count, plural, one {# pending application} other {# pending applications}}",
         "chatUnread": "{count, plural, one {# unread message} other {# unread messages}}",
-        "chatUnreadMany": "More than 99 unread messages",
-        "rules": "Rules",
-        "scenario": "Scenario",
-        "clocks": "Clocks"
-      },
-      "chatDrawer": {
-        "label": "Chat",
-        "title": "Chat",
-        "close": "Close chat"
-      },
-      "emptyTable": {
-        "title": "No players at this table yet",
-        "description": "Send the invite code or link to your players. Their applications show up here for you to approve.",
-        "codeLabel": "Invite code",
-        "copyLink": "Copy invite link",
-        "copyCode": "Copy code only",
-        "linkCopied": "Invite link copied",
-        "codeCopied": "Invite code copied",
-        "copyFailed": "Could not copy. Select the invite code by hand.",
-        "prepareHandbook": "Prepare the GM handbook first"
+        "chatUnreadMany": "More than 99 unread messages"
       },
       "noPlayerCharacters": {
         "title": "No player characters yet",
-        "description": "Once players join and pick a character, they appear here.",
-        "goCrew": "Invite players in Crew"
+        "description": {
+          "recruiting": "Players appear here once they pick a character.",
+          "closed": "This table no longer takes new players. Change the join mode first to let someone in.",
+          "resource": "Members of a resource table are spectators. The NPCs you create appear here."
+        },
+        "invite": "Invite players",
+        "joinMode": "Change join mode"
+      },
+      "readOnlySheet": {
+        "spectatorTitle": "You are a spectator at this table",
+        "spectatorDescription": "You can read the party's sheets, the notes and the rest of the table.",
+        "resourceTitle": "This is a resource table",
+        "resourceDescription": "Only the GM and GM assistants change its content; everyone else reads."
       },
       "characterPicker": {
-        "description": "This table uses \"{system}\". Pick one of your sheets for that system: a copy of it joins the table and your original stays as it is. The GM and your party see the copy in the party list.",
-        "descriptionAnySystem": "Pick one of your sheets: a copy of it joins the table and your original stays as it is. The GM and your party see the copy in the party list.",
-        "listLabel": "Characters you can play",
-        "lastUpdated": "Last updated {date}",
-        "use": "Bring a copy into this table",
-        "create": "Create a character",
-        "hint": "You can chat and roll without a character, and pick one here any time later."
+        "convertsTo": "converts to {system}",
+        "convert": "Convert to {system} and bring it in",
+        "importSheet": "Import from Google Sheets",
+        "pickOrImport": "Choose or import a character"
       },
       "pending": {
         "details": "Application",
@@ -685,11 +885,11 @@
         "gm": "GM",
         "system": "System",
         "appliedAt": "Applied",
-        "autoEnter": "This page enters the table by itself. No need to refresh.",
+        "autoEnter": "You enter automatically once approved. No need to refresh.",
         "back": "Back to tables",
         "cancel": "Cancel application",
         "cancelTitle": "Cancel your join request?",
-        "cancelDescription": "You will be removed from the approval list of \"{table}\". To join later you need to apply again with the invite code.",
+        "cancelDescription": "You leave the approval list of \"{table}\". To join, apply again with the invite code.",
         "cancelConfirm": "Cancel application",
         "cancelKeep": "Keep application",
         "cancelled": "Join request cancelled",
@@ -697,9 +897,17 @@
       },
       "tableCopiesHeading": "Playing at this table",
       "vaultSheetsHeading": "Bring a copy of one of your sheets",
+      "convertibleSheetsHeading": "Convert and bring in",
+      "convertBadge": "To {system}",
+      "bring": {
+        "title": "Bring a sheet to the table",
+        "working": "Bringing your sheet into the table…",
+        "failed": "Your sheet was not brought in, but it is saved in your characters. Go back to the table and pick it there.",
+        "back": "Back to the table"
+      },
       "tableCopy": {
         "label": "This table's copy",
-        "description": "Changes here stay at this table. The player's original sheet does not change.",
+        "description": "Changes stay at this table. The original sheet does not change.",
         "openSource": "Open my original sheet",
         "saveToVault": "Save to my vault…"
       },
@@ -707,13 +915,14 @@
       "playAgain": "Play again",
       "removeCopy": {
         "title": "Take {name} out of play?",
-        "description": "The copy stays at this table with its progress, out of play. Bring the same sheet back to pick it up again, or save it to your vault first.",
+        "npcDescription": "The NPC stays with its progress. You can bring it back later.",
+        "description": "The copy stays at this table with its progress. Bring the same sheet back to pick it up again, or save it to your vault first.",
         "saveFirst": "Save to my vault first",
         "confirm": "Take out of play"
       },
       "tableCopies": {
         "title": "Character copies at this table",
-        "description": "Every copy at this table, including those players left behind. Archive the ones nobody plays, or hand your own copies (pregens, NPCs) to a player.",
+        "description": "Every copy at this table, including those players left behind.",
         "empty": "No character copies at this table yet.",
         "you": "You",
         "formerPlayer": "A former player",
@@ -730,19 +939,23 @@
         "cancelOffer": "Withdraw",
         "offeredToast": "Offer sent; the player is asked in the table",
         "cancelledToast": "Offer withdrawn",
-        "handOffHint": "A handed-over copy becomes the player's once they accept. You can still edit it as this table's edit setting allows.",
+        "handOffHint": "Once accepted, a handed-over copy is the player's. This table's edit setting decides whether you can edit it.",
         "failed": "That did not work. Try again.",
         "gmOnly": "GM only",
         "hide": "Hide from players",
         "show": "Show to players",
         "hiddenToast": "Players no longer see this copy",
         "shownToast": "Players can see this copy",
-        "visibilityHint": "GM-only copies are hidden from players: they cannot open or edit them. GM assistants still can. Characters you create in the table start GM-only."
+        "visibilityHint": "Only the GM and GM assistants can open or edit GM-only copies. NPCs the GM creates start that way; characters players create here are visible to their teammates."
+      },
+      "resourceTable": {
+        "title": "Resource table",
+        "description": "No chat and no dice. Open the other tabs from the ☰ menu."
       },
       "handoffOffer": {
         "label": "Character offers",
         "title": "The GM offers you “{name}”",
-        "body": "Accept to play it as your own character at this table. You can save it to your vault afterwards.",
+        "body": "Accept to play it as your own character here.",
         "accept": "Accept",
         "decline": "Decline",
         "accepted": "The character is yours now",
@@ -806,6 +1019,111 @@
       "retry": "Try again",
       "home": "Back to home",
       "reference": "Error reference: {digest}"
+    }
+  },
+  "tableClocks": {
+    "a11y": {
+      "pie": "“{name}”: {value} of {segments}",
+      "pieHidden": "“{name}”: {segments} segments, progress hidden",
+      "bar": "“{name}”: {sideA} against {sideB}, at {value}",
+      "barHidden": "“{name}”: {sideA} against {sideB}, position hidden",
+      "tickHint": "Click to tick forward; right-click or long-press to tick back.",
+      "barHint": "Click a side to push toward it.",
+      "segmentNote": "Segment {index}: {note}"
+    }
+  },
+  "coc7e": {
+    "ageAdjustment": {
+      "title": "Age Adjustment",
+      "description": "Apply age-related adjustments for ages {minAge} to {maxAge}",
+      "cancel": "Cancel",
+      "apply": "Apply Adjustments",
+      "noImprovement": "No improvement",
+      "physicalReduction": {
+        "title": "Physical Reduction",
+        "instructions": "Deduct {total} points total from STR, CON, and DEX",
+        "youthDescription": "Deduct {points} points from either STR or SIZ",
+        "allocated": "Allocated",
+        "remaining": "{points} points remaining",
+        "excess": "{points} points over",
+        "chooseAttribute": "Choose attribute to reduce",
+        "reduceStr": "Reduce STR",
+        "reduceSiz": "Reduce SIZ"
+      },
+      "appReduction": {
+        "title": "APP Reduction",
+        "automatic": "automatic"
+      },
+      "eduReduction": {
+        "title": "EDU Reduction",
+        "automatic": "automatic"
+      },
+      "eduImprovement": {
+        "title": "EDU Improvement Checks",
+        "instructions": "Make {checks} EDU improvement check(s)",
+        "roll": "Roll",
+        "remaining": "remaining",
+        "complete": "All rolls completed",
+        "totalGain": "Total gain: +{total} EDU",
+        "result": "Roll {index}: {roll}",
+        "improved": "Success! EDU +{gain}",
+        "notImproved": "No improvement",
+        "currentEdu": "Current EDU: {value}"
+      },
+      "movModifier": {
+        "title": "MOV Modifier",
+        "automatic": "automatic"
+      },
+      "luckBonus": {
+        "title": "Luck Bonus",
+        "rollTwice": "Roll twice for Luck and take the higher result"
+      },
+      "error": {
+        "valueTooLow": "{attr} would be reduced to 0 or less, cannot apply",
+        "youthSingleAttribute": "Youths may only reduce STR or SIZ",
+        "youthNotBoth": "Youths may only reduce one of STR or SIZ, not both"
+      },
+      "bracketSummary": {
+        "separator": ", ",
+        "strOrSiz": "Deduct {points} points from either STR or SIZ",
+        "physicalSpread": "Deduct {points} points in total from STR, CON, and DEX",
+        "eduReduction": "Reduce EDU by {points}",
+        "appReduction": "Reduce APP by {points}",
+        "eduChecks": "Make {count, plural, one {# EDU improvement check} other {# EDU improvement checks}}",
+        "mov": "MOV {value}",
+        "luck": "Roll LUCK twice and take the higher result"
+      }
+    }
+  },
+  "notebooks": {
+    "renderers": {
+      "front": "Front",
+      "back": "Back",
+      "flip": "Flip"
+    }
+  },
+  "tableCalendar": {
+    "civilDate": "{day} {segment} {year} {era}",
+    "relativeDay": "Day {day}",
+    "numberedMonth": "Month {month}",
+    "period": {
+      "dawn": "Dawn",
+      "day": "Day",
+      "dusk": "Dusk",
+      "night": "Night"
+    },
+    "phase": {
+      "new": "New moon",
+      "first-quarter": "First quarter",
+      "full": "Full moon",
+      "last-quarter": "Last quarter"
+    },
+    "lunarDay": "Lunar day {day}",
+    "notFromBook": "Not from the book",
+    "preset": {
+      "relative": "Day count",
+      "gregorian": "Gregorian calendar",
+      "generic-fantasy": "Generic fantasy calendar"
     }
   }
 }

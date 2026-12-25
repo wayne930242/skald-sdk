@@ -7,12 +7,12 @@
  * - SystemHandlers: 系統專屬處理函式
  */
 
+import type { SheetComponentType } from "./sheet-component";
 import type { Schema, Template, SpecializationGroup } from "./schema";
 import type { GenreId } from "./genre";
 import type {
   SkillsMaster,
   TechniquesMaster,
-  GameDataMeta,
 } from "./schemas";
 import type { LookupTablesDefinition } from "@skald/dice/formula";
 import type { RollRulesDefinition, RollMacroRegistry } from "@skald/dice";
@@ -22,13 +22,14 @@ import type { RollRulesDefinition, RollMacroRegistry } from "@skald/dice";
 // ============================================================================
 
 /** 系統分類 */
-export type SystemCategory = "pbta" | "neo-classic" | "fate";
+export const SYSTEM_CATEGORIES = ["d20", "brp", "year-zero", "pbta", "fitd", "fate", "interlock", "other"] as const;
+export type SystemCategory = (typeof SYSTEM_CATEGORIES)[number];
 
 /** 系統摘要 - 用於列表顯示（不含完整資料） */
 export interface SystemSummary {
   slug: string;
   name: string;
-  category: SystemCategory | "other";
+  category: SystemCategory;
   description?: string;
   isBuiltin: boolean;
   isPublished: boolean;
@@ -36,12 +37,11 @@ export interface SystemSummary {
 }
 
 /** 角色卡元件類型 */
-export type SheetComponentType = "coc7e" | "avatar-legends" | "dnd5e" | "fate" | "generic";
+export type { SheetComponentType };
 
 /**
  * The coc7e family: Systems that share the coc7e sheet adapter, handlers,
- * renderers, dice rules and chat labels. `coc7e` is the classic skill set;
- * `coc7e-kc` uses an alternative skill list. Code that must serve "a coc7e
+ * renderers, dice rules and chat labels. Code that must serve "a coc7e
  * family System" asks `isCoc7eFamilySlug`, never compares one slug; what
  * differs between members (skill data, id aliases, occupation groups) comes
  * from that System's data.
@@ -72,12 +72,16 @@ export interface SystemConfig {
   version: string;
   /** 系統分類 */
   category: SystemCategory;
+  /** Setting and era tags from the system.json schema. */
+  tags?: string[];
   /** 系統描述 */
   description?: string;
   /** 作者 */
   author?: string;
-  /** 遊戲桌預設的類型主題，未指定則為中性 */
+  /** 舊版類型分類，不影響建桌主題。 */
   defaultGenre?: GenreId;
+  /** 僅供新桌使用的特色主題識別碼，未指定則沿用個人偏好。 */
+  newTableTheme?: string;
   /** 角色卡元件，未指定則使用 generic */
   sheetComponent?: SheetComponentType;
   /** Schema 檔案路徑 */
@@ -99,6 +103,10 @@ export interface SystemConfig {
   wizard?: string;
   /** Sample characters (skald/pregens/v1): the index path, `./pregens/index.json`; omit for none */
   pregens?: string;
+  /** Map sources (skald/map-source/v1, ADR 0023): `./maps/<source id>/map.json` each; omit for none */
+  maps?: string[];
+  /** Relations profile (skald/relations-profile/v1, ADR 0025): `./relations.json`; omit for none */
+  relations?: string;
   /** 國際化檔案路徑 */
   i18n?: Record<string, string>;
 }
@@ -157,6 +165,13 @@ export interface LoadedSystem {
      * data.
      */
     hasWizard?: boolean;
+    /** Immutable per-plugin configuration from this Template Version, never mutable game data. */
+    systemRules?: Record<string, unknown>;
+    /**
+     * The Template Version's option slots (`source.options`, `skald/sheet-options/v1`, ADR 0031),
+     * as published: what a table's setup may write into the card, read by the setup's apply prompt.
+     */
+    sheetOptions?: unknown;
     /**
      * The Template Version belongs to the System's own built-in Template (no owner,
      * built-in System). A System's own presentation, such as a sheet adapter's play

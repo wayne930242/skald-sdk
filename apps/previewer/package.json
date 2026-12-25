@@ -12,6 +12,7 @@
     "@skald/dice": "workspace:*",
     "@skald/formula": "workspace:*",
     "@skald/sheet-sdk": "workspace:*",
+    "@skald/system-coc7e": "workspace:*",
     "@skald/system-dnd5e": "workspace:*",
     "@skald/system-fate": "workspace:*",
     "@skald/types": "workspace:*",

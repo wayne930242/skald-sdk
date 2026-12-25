@@ -5,6 +5,8 @@ import type { CharacterFormulaRuntime, EditorHandlers, OptionSource } from "@ska
 /** What the sheet hands its print preview: the data on screen, unsaved edits included. */
 export interface CharacterPrintProps {
   system: LoadedSystem;
+  /** The card on screen: rows it holds at its table print as the table has them. */
+  characterId?: string;
   data: Record<string, unknown>;
   formulaRuntime?: CharacterFormulaRuntime;
   editable: boolean;

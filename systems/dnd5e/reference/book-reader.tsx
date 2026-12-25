@@ -1,5 +1,6 @@
 "use client";
 
+import { InlinePending } from "@skald/sheet-sdk/components/ui/inline-pending";
 import { use, useEffect, useMemo, useRef, useState } from "react";
 import { useViewState, type BookViewState, type LiftedViewState } from "./view-state";
 import { ArrowLeft, Search } from "lucide-react";
@@ -113,19 +114,8 @@ function BookReaderBody({ context, onOpenRef, highlightLevel, viewState, initial
           </Button>
         ))}
       </div>
-      {chapter ? (
-        <ChapterView
-          key={chapter}
-          chapterRef={chapter}
-          anchor={anchor}
-          context={context}
-          onOpenRef={onOpenRef}
-          highlightLevel={highlightLevel}
-          onBack={() => openSection(null, null)}
-          onAnchorChange={(section) => update({ anchor: section })}
-        />
-      ) : (
-        <>
+      <div className={cn(chapter && "sm:grid sm:grid-cols-[minmax(12rem,25%)_minmax(0,1fr)] sm:gap-6")}>
+        <nav aria-label={t("contents")} className={cn("space-y-2", chapter && "max-sm:hidden sm:max-h-[55dvh] sm:overflow-y-auto")}>
           <div className="relative">
             <Search className="absolute left-2 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("filter")} aria-label={t("filter")} className="pl-8" />
@@ -149,12 +139,27 @@ function BookReaderBody({ context, onOpenRef, highlightLevel, viewState, initial
           ) : (
             <RulesTocList
               entries={toc.map((row) => ({ id: row.ref, label: row.name, data: { "data-toc": row.ref } }))}
+              currentId={chapter}
               onSelect={(ref) => openSection(ref, null)}
             />
           )}
-          {toc.length === 0 && <p className="text-sm text-muted-foreground">{tRef("loading")}</p>}
-        </>
-      )}
+          {toc.length === 0 && <InlinePending showLabel className="text-sm text-muted-foreground" label={tRef("loading")} />}
+        </nav>
+        {chapter && (
+          <div className="min-w-0 max-w-[75ch] sm:max-h-[55dvh] sm:overflow-y-auto" data-book-detail>
+            <ChapterView
+              key={chapter}
+              chapterRef={chapter}
+              anchor={anchor}
+              context={context}
+              onOpenRef={onOpenRef}
+              highlightLevel={highlightLevel}
+              onBack={() => openSection(null, null)}
+              onAnchorChange={(section) => update({ anchor: section })}
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -198,7 +203,9 @@ function ChapterView({
     if (!anchor || !resolved || !chapter) return;
     const section = chapter.querySelector(`[data-included="${CSS.escape(anchor)}"]`);
     if (!section) return;
-    const viewport = chapter.closest<HTMLElement>('[data-slot="scroll-area-viewport"]');
+    const pane = chapter.closest<HTMLElement>("[data-book-detail]");
+    const viewport = pane && getComputedStyle(pane).overflowY === "auto"
+      ? pane : chapter.closest<HTMLElement>('[data-slot="scroll-area-viewport"]');
     if (!viewport) {
       section.scrollIntoView?.({ block: "start", behavior: "instant" });
       return;
@@ -250,7 +257,7 @@ function ChapterView({
       {resolved ? (
         <ReferenceView resolved={resolved} context={context} onOpenRef={onOpenRef} showSrd={showSrd} onShowSrdChange={setShowSrd} highlightLevel={highlightLevel} />
       ) : (
-        <p className="text-sm text-muted-foreground">{tRef("loading")}</p>
+        <InlinePending showLabel className="text-sm text-muted-foreground" label={tRef("loading")} />
       )}
     </div>
   );

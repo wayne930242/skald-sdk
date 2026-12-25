@@ -39,9 +39,13 @@ export const sendDiceRoll: RollSessionSender = async (roll) => {
     return false;
   }
 
-  return transport(roll, {
-    currentUserId, currentUserName, currentUserAvatarUrl, currentTableId,
-  });
+  try {
+    return await transport(roll, { currentUserId, currentUserName, currentUserAvatarUrl, currentTableId });
+  } catch (error) {
+    // Even loading the fallback can fail offline. Let the desk keep the original payload for resend.
+    console.warn("[Chat] Roll session transport unavailable", error);
+    return false;
+  }
 };
 
 const unbound = {

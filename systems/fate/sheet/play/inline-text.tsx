@@ -1,10 +1,12 @@
 "use client";
 
+import { Button } from "@skald/sheet-sdk/components/ui/button";
+import { Input } from "@skald/sheet-sdk/components/ui/input";
+import { Textarea } from "@skald/sheet-sdk/components/ui/textarea";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Pencil, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@skald/sheet-sdk/lib/utils";
-import { ICON_BUTTON } from "./card-styles";
 
 export interface InlineTextProps {
   value: string;
@@ -72,12 +74,10 @@ export function InlineText({ value, field, editable, onCommit, children, multili
       onChange: (event: { target: { value: string } }) => setDraft(event.target.value),
       onKeyDown,
       onBlur: () => close(true),
-      className: cn(
-        "w-full min-w-0 rounded-md border border-input bg-background px-2 py-1.5 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        inputClassName,
-      ),
+      // The shared textarea grows with its content; keep the four rows this one asks for.
+      className: cn("field-sizing-fixed bg-background max-sm:min-h-11", inputClassName),
     };
-    return multiline ? <textarea rows={4} {...shared} /> : <input type="text" enterKeyHint="done" {...shared} />;
+    return multiline ? <Textarea rows={4} {...shared} /> : <Input type="text" enterKeyHint="done" {...shared} />;
   }
 
   const open = () => {
@@ -89,10 +89,10 @@ export function InlineText({ value, field, editable, onCommit, children, multili
     return (
       <div className={cn("flex min-w-0 flex-col items-start gap-1", className)}>
         <div className="min-w-0 self-stretch">{children}</div>
-        <button ref={trigger} type="button" onClick={open} className={cn(ICON_BUTTON, "gap-1 px-2 text-accent")}>
-          <Plus className="size-4" aria-hidden />
+        <Button ref={trigger} type="button" variant="ghost" onClick={open} className="h-auto min-h-9 min-w-0 max-w-full shrink whitespace-normal text-accent [overflow-wrap:anywhere]">
+          <Plus aria-hidden />
           <span>{emptyAction}</span>
-        </button>
+        </Button>
       </div>
     );
   }

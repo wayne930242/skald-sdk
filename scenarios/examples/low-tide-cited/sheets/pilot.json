@@ -1,0 +1,15 @@
+{
+  "system": "fate-condensed",
+  "data": {
+    "name": "Lin / 阿林",
+    "stunts": {
+      "stunts": [
+        {
+          "id": "echo-sounding",
+          "type": "custom",
+          "customText": "Echo Sounding: once per scene, tap the hull to locate one submerged object. 回聲探測：每場景一次，敲擊船身，找出一件水下物品的位置。"
+        }
+      ]
+    }
+  }
+}

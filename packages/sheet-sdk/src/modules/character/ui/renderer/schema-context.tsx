@@ -39,6 +39,11 @@ export interface OptionSources {
 
 export interface SchemaStaticContextValue {
   schema: Schema;
+  headerPortraitId?: string;
+  nameAction?: ReactNode;
+  /** The displayed card, even when the viewer rolls as someone else. Not a grant to write or speak as it. */
+  readonly characterId?: string;
+  commitData?: import("@skald/sheet-sdk/modules/systems/ui/character-commit").CommitSheetData;
   onChange?: (path: string, value: unknown | ((prev: unknown) => unknown)) => void;
   setData?: (
     updater:

@@ -3,10 +3,13 @@ import {
   evaluateFormulaLifecycle,
   readCompiledFormulaArtifact,
   readDerivedOverrides,
+  resolveLookups,
+  type CompiledFormula,
   type CompiledFormulaArtifact,
   type FormulaLifecyclePhase,
   type FormulaEvaluationContext,
   type FormulaLifecycleResult,
+  type FormulaLookupOverrideIssue,
   type FormulaValue,
 } from "@skald/formula";
 import type { CompiledTemplateCssArtifact } from "@skald/types/schema";
@@ -68,9 +71,17 @@ export function readCharacterFormulaRuntime(
   };
 }
 
+/**
+ * What character-scope formulas read from `data`. Pass every program that will
+ * evaluate against these values (`readers`): `nested__<field>__<key>` and
+ * `rowValue__<list>__<key>__<match>__<column>` inputs exist only when a reader
+ * names them.
+ */
 export function buildCharacterFormulaValues(
   data: Record<string, unknown>,
+  readers: readonly Pick<CompiledFormula, "dependencies">[] = [],
 ): Record<string, FormulaValue | undefined> {
+  const requestedInputs = new Set(readers.flatMap(program => program.dependencies.map(dep => dep.fieldId)));
   const values: Record<string, FormulaValue | undefined> = {};
   for (const [fieldId, value] of Object.entries(data)) {
     if (
@@ -92,6 +103,19 @@ export function buildCharacterFormulaValues(
     }
   }
 
+  // Project only requested numeric inputs. Never rely on a row index, or write a
+  // mirror into the character. Missing rows and untouched nested numbers are zero.
+  for (const id of requestedInputs) {
+    const [kind, list, key, match, column, ...extra] = id.split("__");
+    const source = data[list];
+    if (kind === "nested" && key && match === undefined) {
+      values[id] = isObject(source) && typeof source[key] === "number" ? source[key] : 0;
+    } else if (kind === "rowValue" && column && !extra.length) {
+      const row = Array.isArray(source) ? source.find(r => isObject(r) && r[key] === match) : undefined;
+      values[id] = isObject(row) && typeof row[column] === "number" ? row[column] : 0;
+    }
+  }
+
   const skills = data.skills;
   if (Array.isArray(skills)) {
     const mythos = skills.find((skill) => {
@@ -107,24 +131,41 @@ export function buildCharacterFormulaValues(
   return values;
 }
 
+export type CharacterFormulaRuntimeResult = FormulaLifecycleResult & {
+  /** Card lookup copies that were present but not used: the template's table was (ADR 0004). */
+  lookupIssues: FormulaLookupOverrideIssue[];
+};
+
+/**
+ * The character-scope formulas over `data`. Lookup tables come from `resolveLookups`: a valid
+ * card copy of an overridable table replaces the template's, as in the Bot runtime; the result's
+ * `context.lookups` are those tables, for callers that evaluate more formulas against it.
+ */
 export function evaluateCharacterFormulaRuntime(
   runtime: CharacterFormulaRuntime,
   data: Record<string, unknown>,
   phase: FormulaLifecyclePhase = "runtime",
-): FormulaLifecycleResult {
+): CharacterFormulaRuntimeResult {
   const characterPrograms = runtime.artifact.programs.filter(
     (program) => program.location.scope === "character",
   );
-  return evaluateFormulaLifecycle(
-    characterPrograms,
-    runtime.artifact.graph,
-    {
-      character: buildCharacterFormulaValues(withInputDefaults(data, runtime.inputDefaults)),
-      lookups: runtime.artifact.lookups,
-    },
-    runtime.derivedOverrides,
-    phase,
-  );
+  const { lookups, issues } = resolveLookups(runtime.artifact, data);
+  return {
+    ...evaluateFormulaLifecycle(
+      characterPrograms,
+      runtime.artifact.graph,
+      {
+        character: buildCharacterFormulaValues(
+          withInputDefaults(data, runtime.inputDefaults),
+          characterPrograms,
+        ),
+        lookups,
+      },
+      runtime.derivedOverrides,
+      phase,
+    ),
+    lookupIssues: issues,
+  };
 }
 
 /**

@@ -1,0 +1,202 @@
+{
+  "name": "Edith Marlowe",
+  "player": "Previewer",
+  "customOccupationName": "Lighthouse keeper",
+  "age": 34,
+  "pronouns": "she/her",
+  "birthplace": "Gull Rock",
+  "residence": "The keeper's cottage, Gull Rock",
+  "str": {
+    "value": 55,
+    "half": 27,
+    "fifth": 11
+  },
+  "con": {
+    "value": 60,
+    "half": 30,
+    "fifth": 12
+  },
+  "siz": {
+    "value": 50,
+    "half": 25,
+    "fifth": 10
+  },
+  "dex": {
+    "value": 65,
+    "half": 32,
+    "fifth": 13
+  },
+  "app": {
+    "value": 50,
+    "half": 25,
+    "fifth": 10
+  },
+  "int": {
+    "value": 70,
+    "half": 35,
+    "fifth": 14
+  },
+  "pow": {
+    "value": 60,
+    "half": 30,
+    "fifth": 12
+  },
+  "edu": {
+    "value": 65,
+    "half": 32,
+    "fifth": 13
+  },
+  "luck": {
+    "value": 55,
+    "half": 27,
+    "fifth": 11,
+    "current": 55
+  },
+  "hp": {
+    "current": 11,
+    "max": 11
+  },
+  "mp": {
+    "current": 12,
+    "max": 12
+  },
+  "san": {
+    "current": 60,
+    "max": 99,
+    "start": 60
+  },
+  "mov": 9,
+  "damageBonus": "0",
+  "build": 0,
+  "skills": [
+    {
+      "id": "spot_hidden",
+      "name": "spot_hidden",
+      "category": "investigation",
+      "baseValue": 25,
+      "value": 60
+    },
+    {
+      "id": "listen",
+      "name": "listen",
+      "category": "investigation",
+      "baseValue": 20,
+      "value": 55
+    },
+    {
+      "id": "library_use",
+      "name": "library_use",
+      "category": "investigation",
+      "baseValue": 20,
+      "value": 45
+    },
+    {
+      "id": "mechanical_repair",
+      "name": "mechanical_repair",
+      "category": "technical",
+      "baseValue": 10,
+      "value": 50
+    },
+    {
+      "id": "navigate",
+      "name": "navigate",
+      "category": "physical",
+      "baseValue": 10,
+      "value": 45
+    },
+    {
+      "id": "first_aid",
+      "name": "first_aid",
+      "category": "technical",
+      "baseValue": 30,
+      "value": 40
+    },
+    {
+      "id": "climb",
+      "name": "climb",
+      "category": "physical",
+      "baseValue": 20,
+      "value": 40
+    },
+    {
+      "id": "swim",
+      "name": "swim",
+      "category": "physical",
+      "baseValue": 20,
+      "value": 50
+    },
+    {
+      "id": "occult",
+      "name": "occult",
+      "category": "knowledge",
+      "baseValue": 5,
+      "value": 15
+    },
+    {
+      "id": "fighting:brawl",
+      "name": "fighting:brawl",
+      "category": "combat",
+      "baseValue": 25,
+      "value": 35,
+      "isSpecialization": true
+    },
+    {
+      "id": "dodge",
+      "name": "dodge",
+      "category": "combat",
+      "baseValue": 32,
+      "value": 32
+    },
+    {
+      "id": "language_own",
+      "name": "language_own",
+      "category": "language",
+      "baseValue": 65,
+      "value": 65
+    },
+    {
+      "id": "credit_rating",
+      "name": "credit_rating",
+      "category": "other",
+      "baseValue": 0,
+      "value": 12
+    }
+  ],
+  "occupationalSkills": [
+    "credit_rating",
+    "spot_hidden",
+    "listen",
+    "mechanical_repair",
+    "navigate"
+  ],
+  "weapons": [
+    {
+      "id": "weapon_0",
+      "name": "Boat hook",
+      "skill": "fighting:brawl",
+      "damage": "1D6",
+      "range": "Touch",
+      "attacks": "1",
+      "ammo": "-",
+      "malfunction": "-"
+    }
+  ],
+  "gear": "Storm lantern\nBrass spyglass\nThe light's logbook, two pages missing",
+  "cash": 20,
+  "assets": 150,
+  "backstory_description": [
+    {
+      "id": "backstory_1",
+      "text": "Weathered hands and a coat that smells of lamp oil.",
+      "isKeyConnection": false
+    }
+  ],
+  "backstory_treasuredPossessions": [
+    {
+      "id": "backstory_2",
+      "text": "A logbook nobody else has read.",
+      "isKeyConnection": true
+    }
+  ],
+  "backstory_myStory": "Sample character for the Skald sheet previewer. Every name is made up."
+}

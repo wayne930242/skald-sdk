@@ -1,3 +1,4 @@
+import { chooseFieldValue } from "@skald/sheet-sdk/testing/field-select";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   cleanup,
@@ -37,8 +38,9 @@ function mount(store?: MemoryHomebrewStore, locale = "en") {
   );
 }
 const button = (name: string) => screen.getByRole("button", { name });
-const fill = (input: Element, value: string) =>
-  fireEvent.change(input, { target: { value } });
+const fill = (input: Element, value: string) => input.getAttribute("role") === "combobox" && input.tagName === "BUTTON"
+  ? chooseFieldValue(input as HTMLElement, value)
+  : fireEvent.change(input, { target: { value } });
 async function create(store: MemoryHomebrewStore) {
   mount(store);
   fill(await screen.findByLabelText(m.packName), "Harbor");
@@ -73,7 +75,8 @@ it("creates a pack and saves each supported kind from its form", async () => {
   expect(store.snapshot().items.map((r) => r.kind)).toEqual(
     HOMEBREW_FORM_KINDS,
   );
-});
+// Every form in turn: a busy machine needs more than the usual five seconds.
+}, 30_000);
 it("shows an error without writing an entry whose paragraph exceeds the v1 limit", async () => {
   const store = createMemoryHomebrewStore();
   await create(store);

@@ -1,5 +1,5 @@
 /**
- * An in-memory `DndHomebrewStore` with the database's rules (migration 174): owner-only writes, the
+ * An in-memory `DndHomebrewStore` with the database's rules: owner-only writes, the
  * account limits (`HOMEBREW_LIMITS`), unique keys, server-owned revisions, optimistic saves and an
  * all-or-nothing import. For tests and the SDK previewer; `snapshot`/`restore` let a host persist it.
  */

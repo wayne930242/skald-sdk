@@ -180,6 +180,17 @@ An overlay carries its own zh-TW layer in `zhTW`; a `null` block there means "us
 Each option follows the matching definition in `game-items.schema.json`, has `"origin": "pack"`, and points with `ref` to an entry of the same pack.
 An option without its pack entry, or one that repeats a built-in option, is dropped.
 
+### What changes the character sheet
+
+Most of what a pack adds is text that the player reads and applies. These parts do more:
+
+- **Subclass:** Level Up offers it. With `"spellcasting": { "progression": "third", "ability": "wis", "list": "druid" }` in `meta`, it also gives spell slots, a spell save DC and an attack bonus.
+- **Feat:** bonuses under `w` in `payload.wizard.feats` count only when the player picks the feat in the character creation wizard on the site. A feat added later from the compendium is text.
+- **Magic item:** always text, even when equipped. Players add its bonus to the matching field themselves.
+- **Spell:** one added from the compendium has no attack or damage button.
+
+The check doesn’t warn about a key it doesn’t know inside an entry’s `meta`, and such a key does nothing.
+
 ### 6. Fill in the manifest
 
 `manifest` describes the file:

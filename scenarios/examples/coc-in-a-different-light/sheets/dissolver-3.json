@@ -1,0 +1,26 @@
+{
+  "system": "coc7e",
+  "data": {
+    "customOccupationName": "溶解者 3 / Dissolver 3",
+    "str": { "value": 225, "half": 112, "fifth": 45 },
+    "con": { "value": 170, "half": 85, "fifth": 34 },
+    "siz": { "value": 400, "half": 200, "fifth": 80 },
+    "int": { "value": 30, "half": 15, "fifth": 6 },
+    "pow": { "value": 50, "half": 25, "fifth": 10 },
+    "dex": { "value": 50, "half": 25, "fifth": 10 },
+    "hp": { "current": 57, "max": 57 },
+    "mp": { "current": 10, "max": 10 },
+    "mov": 8,
+    "build": 8,
+    "damageBonus": "+7D6",
+    "gear": "MOV 8 · Build 8 · DB +7D6\n一幢小屋大小，黑油上冒著綠泡。理智損失 1D3/1D10。 只能察覺異光下的獵物。吞沒 100%，先受傷害加值，兩輪後非魔法物質溶盡。無形時免疫，實體護甲 3，貫穿武器取最低傷害，每輪回復 5 HP。\nThe size of a cottage, bubbling with green-black oil. SAN 1D3/1D10. Sees prey only in the strange light. Envelop 100%, DB immediately, mundane matter gone in two rounds. Intangible or armour 3. Impaling weapons do minimum damage. Regain 5 HP per round.",
+    "skills": [],
+    "weapons": [
+      { "id": "attack_0", "name": "吞沒 / Envelop", "skill": "", "skillValue": 100, "damage": "7D6", "range": "接觸 / Touch", "attacks": "1", "ammo": "-", "malfunction": "-" }
+    ],
+    "armor": {
+      "armorType": "實體 / Material",
+      "armorValue": "3"
+    }
+  }
+}

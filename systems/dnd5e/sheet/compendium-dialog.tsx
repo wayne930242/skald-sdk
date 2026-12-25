@@ -1,6 +1,8 @@
 "use client";
 
-import { Fragment, lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { copyClauseSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
+import { PanelSkeleton } from "@skald/sheet-sdk/components/skeletons/panel-skeleton";
+import { Fragment, Suspense, useEffect, useMemo, useState } from "react";
 import { BookOpen, Check, Plus, Search, Swords } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -19,16 +21,17 @@ import { SpellCasterSelect, sortClassFilter } from "./compendium-choices";
 import type { ReferenceContextValue } from "./use-reference-context";
 import { loadEnglishCorpus } from "../reference/load-corpus";
 import { appendAttack, attackLabels } from "./play/attack-rows";
-import { loadEditMessages } from "./play/edit-messages";
+import { loadEditMessages, retryEditMessages } from "./play/edit-messages";
 import { featSheetPatch, weaponsByRef } from "./play/play-model";
 import { ReferenceIntl, useKindLabel } from "./reference-intl";
 
 // The reference tabs load when first opened (plan T2b §5: in no route's first load).
 import { useLiftedViewState, type BookViewState, type MagicItemViewState, type MonsterViewState } from "../reference/view-state";
+import { retryableLazy } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
 
-const MagicItemTab = lazy(() => import("./magic-item-tab").then((module) => ({ default: module.MagicItemTab })));
-const MonsterBrowser = lazy(() => import("./monster-browser").then((module) => ({ default: module.MonsterBrowser })));
-const BookReader = lazy(() => import("../reference/book-reader").then((module) => ({ default: module.BookReader })));
+const MagicItemTab = retryableLazy(() => import("./magic-item-tab").then((module) => ({ default: module.MagicItemTab })));
+const MonsterBrowser = retryableLazy(() => import("./monster-browser").then((module) => ({ default: module.MonsterBrowser })));
+const BookReader = retryableLazy(() => import("../reference/book-reader").then((module) => ({ default: module.BookReader })));
 
 /** Equipment kinds a character carries; mounts, vehicles and ships are not equipment (P6). */
 const ITEM_CATEGORY: Record<string, ItemCategory | null> = {
@@ -71,6 +74,7 @@ function useDamageTypes(): (code: string) => string {
   const [names, setNames] = useState<Record<string, string>>({});
   useEffect(() => {
     let live = true;
+    retryEditMessages(locale);
     void loadEditMessages(locale).then(({ play }) => {
       const found = (play as { damageType?: Record<string, string> }).damageType;
       if (live && found) setNames(found);
@@ -163,6 +167,7 @@ function CompendiumDialogBody({
   /** The sheet is a table's copy: a pack row is added without its text (D9). */
   inTable?: boolean;
 }) {
+  const copyClausePunctuation = copyClauseSeparator(useLocale());
   const t = useTranslations("compendium");
   const tField = useTranslations("field");
   const tRef = useTranslations("reference");
@@ -198,12 +203,12 @@ function CompendiumDialogBody({
   // A preset class the catalog does not name (a pack class) still shows as the selected filter.
   const extraClasses = [...(mine ?? []), ...(classId !== ALL && classId !== MINE ? [classId] : [])].filter((id, index, all) => !known.includes(id) && all.indexOf(id) === index);
   const classFilter = sortClassFilter([...known, ...extraClasses], { builtin: builtinClasses, nameOf: (id) => context.nameOf(`class:${id}`), locale: context.locale });
-  // UAT M6: presence keys already on a once-only list (spells, features), and those added while the
+  // Presence keys already on a once-only list (spells, features), and those added while the
   // dialog is open. A spell's key names its caster (F003); a feature's is its ref.
   const [added, setAdded] = useState<ReadonlySet<string>>(() => new Set());
   const keyOf = (list: CompendiumTab, ref: string, castingClass?: string) => (list === "spells" ? spellKey(ref, castingClass ?? "") : ref);
   const isPresent = (list: CompendiumTab, key: string) => ONCE_LISTS.has(list) && (added.has(`${list}|${key}`) || (start?.present?.[list]?.includes(key) ?? false));
-  // UAT M5: the class picked for a spell several of the sheet's class lists hold, by ref.
+  // The class picked for a spell several of the sheet's class lists hold, by ref.
   const [picks, setPicks] = useState<Record<string, string>>({});
   const filterList = classId !== ALL && classId !== MINE ? classId : undefined;
   // The casting classes a spell can still be added under: one per class whose list holds it, less those that already have it.
@@ -287,7 +292,7 @@ function CompendiumDialogBody({
   const add = (candidate: Pick<Candidate, "ref" | "name">, listTab: CompendiumTab | null = isListTab(tab) ? tab : null) => {
     if (!onUpdate || !listTab || offList(listTab, candidate.ref)) return;
     // A multiclass sheet's spell belongs to the class whose list holds it, or to the one picked in
-    // the row when several do (UAT M5); without the sheet's classes (the level-up's follow-up), to
+    // the row when several do; without the sheet's classes (the level-up's follow-up), to
     // the class of the filtered list. Decided first: the presence key names it (F003).
     const castingClass = listTab === "spells" ? castingClassFor(candidate.ref) : undefined;
     const key = keyOf(listTab, candidate.ref, castingClass);
@@ -323,7 +328,7 @@ function CompendiumDialogBody({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="grid-cols-1 sm:max-w-2xl" data-dnd-compendium-dialog>
+      <DialogContent size="reading" data-dnd-compendium-dialog>
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription className="sr-only">{t("search")}</DialogDescription>
@@ -347,7 +352,7 @@ function CompendiumDialogBody({
         </Tabs>
         {!isListTab(tab) ? (
           <ScrollArea className={`h-[60vh] ${VERTICAL_LIST}`}>
-            <Suspense fallback={<p className="text-sm text-muted-foreground">{tRef("loading")}</p>}>
+            <Suspense fallback={<PanelSkeleton label={tRef("loading")} />}>
               {tab === "magicItems" && (
                 <MagicItemTab context={context} canAdd={!!onUpdate} onAdd={(ref, name) => add({ ref, name }, "equipment")} onPreview={onPreview} viewState={magicItemView} />
               )}
@@ -456,7 +461,7 @@ function CompendiumDialogBody({
                       <BookOpen className="size-4" />
                     </Button>
                     {tab === "equipment" && weapons.has(candidate.ref) && (
-                      <Button type="button" variant={attackIntent ? "default" : "outline"} size="sm" disabled={!onUpdate} onClick={() => addAttack(candidate)} aria-label={`${t("addAttack")} · ${candidate.name}`} data-main-action={attackIntent || undefined}>
+                      <Button type="button" variant={attackIntent ? "default" : "outline"} size="sm" disabled={!onUpdate} onClick={() => addAttack(candidate)} aria-label={`${t("addAttack")}${copyClausePunctuation}${candidate.name}`} data-main-action={attackIntent || undefined}>
                         <Swords className="size-4" />
                         {t("addAttack")}
                       </Button>

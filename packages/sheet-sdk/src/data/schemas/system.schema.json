@@ -21,15 +21,26 @@
     },
     "category": {
       "type": "string",
-      "description": "System category for grouping (e.g., pbta, neo-classic, fate)",
-      "enum": ["pbta", "neo-classic", "fate"]
+      "description": "Rule-engine family used to group systems in the catalog",
+      "enum": ["d20", "brp", "year-zero", "pbta", "fitd", "fate", "interlock", "other"]
+    },
+    "tags": {
+      "type": "array",
+      "description": "Setting and era tags; omit or leave empty for a setting-neutral System.",
+      "uniqueItems": true,
+      "items": { "type": "string", "enum": ["ancient", "medieval", "industrial", "modern", "future", "fantasy", "wuxia", "horror", "sci-fi", "cyberpunk", "mystery", "cozy"] }
     },
     "description": { "type": "string" },
     "author": { "type": "string" },
     "defaultGenre": {
       "type": "string",
-      "description": "Genre theme a table of this system starts with (omit for neutral)",
+      "description": "Legacy genre classification, not applied to new tables",
       "enum": ["neutral", "hardboiled", "cozy", "eastern"]
+    },
+    "newTableTheme": {
+      "type": "string",
+      "description": "Featured theme copied to new tables only; omit for personal preferences",
+      "enum": ["metropolitan", "sci-fi", "fantasy", "medieval", "eastern", "hardboiled", "cozy", "romance", "hard-vacuum", "hard-light"]
     },
     "schema": {
       "type": "string",
@@ -73,6 +84,25 @@
       "type": "string",
       "const": "./pregens/index.json",
       "description": "Sample characters (skald/pregens/v1) players may copy at the start of creation; omit for none"
+    },
+    "maps": {
+      "type": "array",
+      "description": "Map sources (skald/map-source/v1, ADR 0023) every table of this System can open; each lives with its art and entries in ./maps/<source id>/",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^\\./maps/[a-z0-9]+(-[a-z0-9]+)*\\.[a-z0-9]+(-[a-z0-9]+)*/map\\.json$"
+      }
+    },
+    "relations": {
+      "type": "string",
+      "const": "./relations.json",
+      "description": "Relations profile (skald/relations-profile/v1, ADR 0025) a table of this System tracks entities and ties with; omit for none"
+    },
+    "turnOrder": {
+      "type": "string",
+      "const": "./turn-order.json",
+      "description": "Turn-order profile (skald/turn-order-profile/v1, ADR 0030): the default ordering method, labels, initiative source, ties and surprise of a table's turn order; omit for free and popcorn ordering only"
     },
     "i18n": {
       "type": "object",

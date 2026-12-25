@@ -4,6 +4,7 @@ import * as React from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 
 import { cn } from "@skald/sheet-sdk/lib/utils";
+import { popoverPaint, type SurfaceProps } from "./surface";
 
 function Popover({
   ...props
@@ -17,20 +18,32 @@ function PopoverTrigger({
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
 }
 
+interface PopoverContentProps extends React.ComponentProps<typeof PopoverPrimitive.Content>, SurfaceProps {
+  container?: React.ComponentProps<typeof PopoverPrimitive.Portal>["container"];
+  /** Scroll within the available space. Set --popover-max-height for a lower cap. */
+  bounded?: boolean;
+}
+
 function PopoverContent({
   className,
   align = "center",
   sideOffset = 4,
+  container,
+  bounded = false,
+  collisionPadding = bounded ? 8 : undefined,
   ...props
-}: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+}: PopoverContentProps) {
   return (
-    <PopoverPrimitive.Portal>
+    <PopoverPrimitive.Portal container={container}>
       <PopoverPrimitive.Content
         data-slot="popover-content"
         align={align}
         sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
         className={cn(
-          "bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 w-72 origin-(--radix-popover-content-transform-origin) rounded-md border p-4 shadow-md outline-hidden",
+          popoverPaint(props),
+          "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 w-72 origin-(--radix-popover-content-transform-origin) border p-4 outline-hidden",
+          bounded && "max-h-[min(var(--radix-popover-content-available-height),var(--popover-max-height,100dvh))] overflow-y-auto overscroll-contain",
           className,
         )}
         {...props}

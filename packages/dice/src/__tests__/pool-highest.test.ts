@@ -40,6 +40,31 @@ describe("poolHighest", () => {
     expect(play("threat", 0, [6, 6])?.pool?.edge).toBeUndefined();
   });
 
+  // The rating's own pair gives one result, each extra threat's die another.
+  it("rolls a zero-rated threat roll's pair keep-lowest, plus one die per extra threat", () => {
+    const one = play("threat", 0, [5, 2, 4], 1)!;
+    expect(one).toMatchObject({ resolvedDiceExpr: "3d6", rolled: 4, pool: { rating: 0, extraThreats: 1, tier: "partial" } });
+    expect(buildRollRenderModelFromExpressionResult(one).diceGroups[0].selectedIndices).toEqual([2]);
+    // The pair's higher die never counts: 6 and 1 stand for a 1.
+    expect(play("threat", 0, [6, 1, 3], 1)).toMatchObject({ rolled: 3, pool: { tier: "bad" } });
+    // The pair's lower 6 and an extra 6 are two dice that count: Edge.
+    expect(play("threat", 0, [6, 6, 6], 1)?.pool).toMatchObject({ tier: "full", edge: true });
+    expect(play("threat", 0, [6, 6], 0)?.pool?.edge).toBeUndefined();
+    expect(play("threat", -1, [3, 4, 2, 6], 2)).toMatchObject({ resolvedDiceExpr: "4d6", rolled: 6 });
+  });
+
+  for (const [rating, faces, delta] of [
+    [2, [6, 6], 0],
+    [2, [6, 3], 1],
+    [1, [5], 2],
+    [3, [1, 2, 3], 3],
+    [0, [6, 2], 3],
+  ] as const) {
+    it(`push yourself ${rating}d ${faces}: ${delta} stress`, () => {
+      expect(play("push", rating, [...faces])?.pool?.stressDelta).toBe(delta);
+    });
+  }
+
   it("refuses an unsupported rule, mixed dice, out-of-range counts and invalid stored faces", () => {
     expect(executeRollExpression("pool:nope:3d6", {})).toBeNull();
     expect(play("action", 1, [], 1)).toBeNull();

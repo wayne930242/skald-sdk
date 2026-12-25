@@ -11,23 +11,22 @@ import {
 import type { FieldRendererProps } from "../../registry";
 import { useSystemOptional } from "@skald/sheet-sdk/components/providers/system-provider";
 import { useSchemaI18n } from "@skald/sheet-sdk/lib/i18n/use-schema-i18n";
-import { useRollOptional } from "@skald/sheet-sdk/modules/rolls/ui/context/roll-context";
-import { buildRollExpression } from "@skald/sheet-sdk/modules/rolls";
-import { getLocalizedText, type PlaybookData } from "./moves-list/move-presentation";
+import type { PlaybookData } from "./moves-list/move-presentation";
+import { useMoveStatRoll, type RollCondition } from "./moves-list/use-move-stat-roll";
 import { OtherPlaybookMoves } from "./moves-list/other-playbook-moves";
 import { MoveSelectionDialog } from "./moves-list/move-selection-dialog";
 import { InlineMoves } from "./moves-list/inline-moves";
 
 export function MovesListFieldRenderer({
-  field,
-}: FieldRendererProps<MovesListField>) {
+  field, rollConditions,
+}: FieldRendererProps<MovesListField> & { rollConditions?: readonly RollCondition[] }) {
   const { locale, resolveI18n, t } = useSchemaI18n();
   const system = useSystemOptional();
   const selectedPlaybook = useFieldValue<string>("playbook");
-  const { editable, data } = useSchema();
+  const { editable } = useSchema();
   const viewMode = useViewMode();
   const setValue = useFieldSetter();
-  const rollContext = useRollOptional();
+  const rollProps = useMoveStatRoll(rollConditions);
 
   // Use larger gaps in web mode for better readability
   const cardGridClass =
@@ -51,96 +50,6 @@ export function MovesListFieldRenderer({
       return stat.charAt(0).toUpperCase() + stat.slice(1);
     }
     return i18nLabel;
-  };
-
-  // Get condition modifiers for a move
-  interface ConditionModifier {
-    moveId: string;
-    value: number;
-  }
-  interface ConditionData {
-    id: string;
-    name: { en: string; "zh-TW": string };
-    modifiers?: ConditionModifier[];
-  }
-
-  interface ConditionEffect {
-    conditionName: string;
-    value: number;
-  }
-
-  const getConditionModifiers = React.useCallback(
-    (moveId: string): { total: number; effects: ConditionEffect[] } => {
-      const activeConditions = data.conditions as
-        | Record<string, boolean>
-        | undefined;
-      if (!activeConditions) return { total: 0, effects: [] };
-
-      const gameData = system?.gameData?.gameData as {
-        conditions?: ConditionData[];
-      };
-      const conditions = gameData?.conditions ?? [];
-
-      let total = 0;
-      const effects: ConditionEffect[] = [];
-
-      for (const condition of conditions) {
-        if (activeConditions[condition.id] && condition.modifiers) {
-          const modifier = condition.modifiers.find((m) => m.moveId === moveId);
-          if (modifier) {
-            total += modifier.value;
-            effects.push({
-              conditionName: getLocalizedText(condition.name, locale),
-              value: modifier.value,
-            });
-          }
-        }
-      }
-      return { total, effects };
-    },
-    [data.conditions, system, locale],
-  );
-
-  // Handle stat badge roll; `transformExpression` is the roll options' choice (a modifier)
-  const handleStatRoll = async (
-    stat: string,
-    moveId: string,
-    moveName: string,
-    transformExpression?: (expression: string) => string,
-  ) => {
-    if (!rollContext) return;
-
-    const statValue = (data[stat] as number) ?? 0;
-    const { total: conditionModifier, effects } = getConditionModifiers(moveId);
-    const context: Record<string, number> = { [stat]: statValue };
-
-    // PbtA roll: 2d6 + stat + condition modifiers
-    let expression = `2d6+{{@${stat}}}`;
-    if (conditionModifier !== 0) {
-      expression +=
-        conditionModifier > 0
-          ? `+${conditionModifier}`
-          : `${conditionModifier}`;
-    }
-
-    // Add condition info to move name if there's a modifier
-    let rollLabel = moveName;
-    if (effects.length > 0) {
-      const effectsStr = effects
-        .map((e) => {
-          const modStr = e.value > 0 ? `+${e.value}` : `${e.value}`;
-          return `${e.conditionName} ${modStr}`;
-        })
-        .join(", ");
-      rollLabel = `${moveName} (${effectsStr})`;
-    }
-
-    const built = buildRollExpression(expression);
-    await rollContext.executeRoll(
-      { expression: transformExpression ? transformExpression(built) : built },
-      context,
-      rollLabel,
-    );
   };
 
   // Selected moves tracking
@@ -291,7 +200,6 @@ export function MovesListFieldRenderer({
   }, [field.moveSource, selectedMoves, otherPlaybooks]);
   const viewProps = { moves, selectedMoves, cardGridClass, viewMode, editable, locale, getStatLabel };
   const dialogProps = { dialogOpen, setDialogOpen, adjustedMaxSelected, t };
-  const rollProps = { rollContext, handleStatRoll };
 
   if (field.moveSource === "other-playbooks") {
     return (

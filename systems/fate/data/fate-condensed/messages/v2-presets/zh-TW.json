@@ -55,6 +55,7 @@
     "tableNoticeLabel": "本桌鎖定的規則",
     "tableNotice": "這張桌鎖定了部分規則，只有 GM 能在開團設定中修改。",
     "useTableValue": "改用本桌的值：{value}",
+    "useTableRule": "改用本桌的規則",
     "apply": "套用配方",
     "cancel": "取消配方變更",
     "close": "關閉"

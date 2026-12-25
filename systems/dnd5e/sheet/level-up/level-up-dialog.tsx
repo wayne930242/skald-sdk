@@ -1,5 +1,8 @@
 "use client";
 
+import { InlinePending } from "@skald/sheet-sdk/components/ui/inline-pending";
+import { FieldSelect, FieldSelectItem, FieldSelectTrigger } from "@skald/sheet-sdk/components/ui/field-select";
+import { SelectValue, SelectContent } from "@skald/sheet-sdk/components/ui/select";
 import { use, useEffect, useMemo, useRef, useState } from "react";
 import { NextIntlClientProvider, useLocale, useMessages, useTranslations } from "next-intl";
 import type { LoadedSystem } from "@skald/types/system";
@@ -7,7 +10,6 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import type { EffectivePacks } from "../../content-pack/domain/types";
 import type { ReferenceContextValue } from "../use-reference-context";
 import type { LevelUpRequest } from "../play/play-context";
-import { cachedUntilRejected } from "../play/play-messages";
 import { classInfoOf, levelUpPlan, type LevelUpPlan } from "./plan";
 import { loadClass, loadClasses } from "./load-class";
 import { ClassPicker, type ClassCandidate } from "./level-up-multiclass";
@@ -16,6 +18,7 @@ import { AppliedView } from "./level-up-result";
 import { multiclassRulesOf, prerequisites } from "../../reference/multiclass";
 import { sheetClasses, type SheetClass } from "../play/class-model";
 import { ABILITIES, type Ability } from "../play/play-model";
+import { retryableLocaleLoad } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
 
 /**
  * The level-up helper (phase 2b §4): 升級 raises the sheet one level with the class's offer, in one
@@ -24,16 +27,10 @@ import { ABILITIES, type Ability } from "../play/play-model";
  */
 
 type Messages = Record<string, unknown>;
-const catalogs = new Map<string, Promise<Messages>>();
-
-function loadLevelUpMessages(locale: string): Promise<Messages> {
-  const key = locale === "zh-TW" ? "zh-TW" : "en";
-  return cachedUntilRejected(catalogs, key, () =>
-    key === "zh-TW"
-      ? import("@skald/system-dnd5e/data/dnd5e-2024/messages/level-up/zh-TW.json").then((module) => module.default as Messages)
-      : import("@skald/system-dnd5e/data/dnd5e-2024/messages/level-up/en.json").then((module) => module.default as Messages),
-  );
-}
+const loadLevelUpMessages = retryableLocaleLoad<Messages>((locale) =>
+  locale === "zh-TW"
+    ? import("@skald/system-dnd5e/data/dnd5e-2024/messages/level-up/zh-TW.json").then((module) => module.default as Messages)
+    : import("@skald/system-dnd5e/data/dnd5e-2024/messages/level-up/en.json").then((module) => module.default as Messages));
 
 /** 「Martial weapons」 in every level-up catalog: an existing proficiency in either language counts. */
 function useMartialWeaponsLabels(): readonly string[] {
@@ -41,6 +38,8 @@ function useMartialWeaponsLabels(): readonly string[] {
   useEffect(() => {
     let live = true;
     const label = (messages: Messages) => ((messages.multiclass as { gains?: { martialWeapons?: unknown } } | undefined)?.gains?.martialWeapons);
+    loadLevelUpMessages.retry("zh-TW");
+    loadLevelUpMessages.retry("en");
     Promise.all([loadLevelUpMessages("zh-TW"), loadLevelUpMessages("en")])
       .then((all) => live && setLabels(all.map(label).filter((value): value is string => typeof value === "string" && value !== "")))
       .catch(() => {});
@@ -193,7 +192,7 @@ function LevelUpBody({ request, system, context, packs, inTable = false, onClose
     return [...sourcesById]
       .filter(([id]) => !onSheet.has(id))
       .map(([id, source]) => ({ id, name: candidateName(id), order: source.order, prerequisites: prerequisites(scores, [...sheetRules, multiclassRulesOf(id, source.meta)]) }))
-      // Built-in classes in the game's order, then pack and homebrew ones by name (UAT m11).
+      // Built-in classes in the game's order, then pack and homebrew ones by name.
       .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.name.localeCompare(b.name, locale))
       .map(({ order, ...candidate }) => ({ ...candidate, custom: order === null }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -224,29 +223,32 @@ function LevelUpBody({ request, system, context, packs, inTable = false, onClose
 
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="flex max-h-[90dvh] flex-col gap-3 p-4 sm:max-w-lg sm:p-6" data-level-up-dialog {...(applied ? { "aria-describedby": undefined } : {})}>
+      <DialogContent className="flex max-h-[90dvh] flex-col gap-3 p-4 sm:p-6" data-level-up-dialog {...(applied ? { "aria-describedby": undefined } : {})}>
         <DialogHeader>
           <DialogTitle>{applied ? t("result.title", { level: applied.level }) : t("title")}</DialogTitle>
-          {/* The instruction is for choosing; the result screen summarizes instead (UAT m8). */}
+          {/* The instruction is for choosing; the result screen summarizes instead. */}
           {!applied && <DialogDescription>{t("description")}</DialogDescription>}
         </DialogHeader>
         {!applied && (
           <div className="flex flex-wrap items-center gap-2" data-level-up-class-slot>
             <label className="text-sm text-muted-foreground" htmlFor="level-up-class-select">{t("classLabel")}</label>
-            <select
-              id="level-up-class-select"
-              className="min-h-9 rounded-md border border-border bg-background px-2 text-sm font-medium"
-              value={pickValue(pick)}
-              onChange={(event) => onSelect(event.target.value)}
-              data-level-up-class={pick.kind === "advance" ? pick.classId || undefined : undefined}
-            >
-              {sheet.map((entry) => (
-                <option key={entry.rowId ?? "start"} value={`advance:${entry.classId}`}>
-                  {t("classLine", { name: classNameOf(entry), from: entry.level, to: entry.level + 1 })}
-                </option>
-              ))}
-              <option value={ADD}>{tMulti("addOption")}</option>
-            </select>
+            <FieldSelect value={pickValue(pick)} onValueChange={(selectedValue) => onSelect(selectedValue)}>
+              <FieldSelectTrigger
+                id="level-up-class-select"
+                className="min-h-9 rounded-md border border-border bg-background px-2 text-sm font-medium"
+                data-level-up-class={pick.kind === "advance" ? pick.classId || undefined : undefined}
+              >
+                <SelectValue />
+              </FieldSelectTrigger>
+              <SelectContent>
+                {sheet.map((entry) => (
+                  <FieldSelectItem key={entry.rowId ?? "start"} value={`advance:${entry.classId}`}>
+                    {t("classLine", { name: classNameOf(entry), from: entry.level, to: entry.level + 1 })}
+                  </FieldSelectItem>
+                ))}
+                <FieldSelectItem value={ADD}>{tMulti("addOption")}</FieldSelectItem>
+              </SelectContent>
+            </FieldSelect>
             {plan?.character && (
               <span className="text-sm text-muted-foreground tabular-nums" data-level-up-character-level>
                 {tMulti("characterLevel", plan.character)}
@@ -274,7 +276,7 @@ function LevelUpBody({ request, system, context, packs, inTable = false, onClose
         ) : (
           <LevelUpShell onCancel={onClose} blocked={pick.kind === "add" && !addId ? tMulti("blocked.pick") : t("loading")}>
             {picker}
-            {plan === undefined && (pick.kind !== "add" || addId) && <p className="text-sm text-muted-foreground" role="status">{t("loading")}</p>}
+            {plan === undefined && (pick.kind !== "add" || addId) && <InlinePending showLabel className="text-sm text-muted-foreground" label={t("loading")} />}
           </LevelUpShell>
         )}
       </DialogContent>

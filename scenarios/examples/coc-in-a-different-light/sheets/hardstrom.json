@@ -1,0 +1,35 @@
+{
+  "system": "coc7e",
+  "data": {
+    "age": 55,
+    "customOccupationName": "療養院院長 / Sanitarium director",
+    "str": { "value": 60, "half": 30, "fifth": 12 },
+    "con": { "value": 60, "half": 30, "fifth": 12 },
+    "siz": { "value": 70, "half": 35, "fifth": 14 },
+    "int": { "value": 75, "half": 37, "fifth": 15 },
+    "pow": { "value": 75, "half": 37, "fifth": 15 },
+    "dex": { "value": 55, "half": 27, "fifth": 11 },
+    "app": { "value": 60, "half": 30, "fifth": 12 },
+    "edu": { "value": 90, "half": 45, "fifth": 18 },
+    "hp": { "current": 13, "max": 13 },
+    "mp": { "current": 15, "max": 15 },
+    "san": { "current": 75, "start": 75, "max": 99 },
+    "mov": 5,
+    "build": 1,
+    "damageBonus": "+1D4",
+    "luck": { "value": 75, "half": 37, "fifth": 15, "current": 75 },
+    "skills": [
+      { "id": "dodge", "name": "dodge", "category": "combat", "baseValue": 27, "value": 27 },
+      { "id": "fighting:brawl", "name": "fighting:brawl", "category": "combat", "baseValue": 25, "value": 25, "isSpecialization": true },
+      { "id": "spot_hidden", "name": "spot_hidden", "category": "investigation", "baseValue": 25, "value": 25 },
+      { "id": "listen", "name": "listen", "category": "investigation", "baseValue": 20, "value": 20 },
+      { "id": "psychoanalysis", "name": "psychoanalysis", "category": "technical", "baseValue": 1, "value": 75 },
+      { "id": "medicine", "name": "medicine", "category": "knowledge", "baseValue": 1, "value": 70 },
+      { "id": "psychology", "name": "psychology", "category": "investigation", "baseValue": 10, "value": 70 }
+    ],
+    "weapons": [
+      { "id": "weapon_0", "name": "徒手 / Unarmed", "skill": "fighting:brawl", "damage": "1D3+@DB", "range": "接觸 / Touch", "attacks": "1", "ammo": "-", "malfunction": "-" }
+    ],
+    "gear": "探視簿 / Visitors’ book"
+  }
+}

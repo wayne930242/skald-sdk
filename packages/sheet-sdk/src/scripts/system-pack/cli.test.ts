@@ -2,6 +2,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { systemPackHash } from "@skald/sheet-sdk/modules/systems";
 import { buildSystemPack } from "./build";
 import { runSystemPackCli, type SystemPackCliIo } from "./cli";
 import { jsonCollection, markdownBlocks, markdownCollection, rulesSections, SystemPackBuildError } from "./markdown";
@@ -40,6 +41,29 @@ describe("system-pack build and check", () => {
     expect(await runSystemPackCli(["check", built], io)).toBe(0);
     expect(err).toEqual([]);
     expect(out[0]).toMatch(/^ok: .+ \(lantern-bearers 1\.0\.0\)/);
+  });
+
+  it("names a field the template places but the schema does not define", async () => {
+    const { hash: _, ...pack } = await buildSystemPack(example);
+    const system = pack.system as { template: { pages: { children: object[] }[] } };
+    system.template.pages[0].children.push({ type: "field-ref", fieldId: "omenz" });
+    const { io, err } = memoryIo();
+    const text = JSON.stringify({ ...pack, hash: await systemPackHash(pack) });
+    expect(await runSystemPackCli(["check", "pack"], { ...io, read: () => text })).toBe(0);
+    expect(err).toEqual([expect.stringMatching(/^warning: template_page_unknown_field .*omenz/)]);
+  });
+
+  it("refuses a formula and a style that the sheet cannot use, and names the word", async () => {
+    const { hash: _, ...pack } = await buildSystemPack(example);
+    const system = pack.system as { schema: { fields: Record<string, object> }; template: { scopedStyles?: object } };
+    system.schema.fields.slip = { id: "slip", type: "computed", label: "Slip", formula: "=[girt]+1" };
+    system.template.scopedStyles = { css: ".skald-user-panel { box-shadow: 0 0 2px red; }" };
+    const { io, out, err } = memoryIo();
+    const text = JSON.stringify({ ...pack, hash: await systemPackHash(pack) });
+    expect(await runSystemPackCli(["check", "pack"], { ...io, read: () => text })).toBe(1);
+    expect(out).toEqual([]);
+    expect(err.join("\n")).toMatch(/reference_not_found .*\[girt\]/);
+    expect(err.join("\n")).toMatch(/property_forbidden .*"box-shadow"/);
   });
 
   it("builds the same hash every time", async () => {

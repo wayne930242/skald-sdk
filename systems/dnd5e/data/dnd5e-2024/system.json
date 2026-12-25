@@ -3,7 +3,8 @@
   "id": "dnd5e-2024",
   "name": "龍與地下城 第五版（2024）",
   "version": "1.0.0",
-  "category": "neo-classic",
+  "category": "d20",
+  "tags": ["medieval", "fantasy"],
   "defaultGenre": "neutral",
   "description": "Dungeons & Dragons 5th Edition (2024) character sheets, SRD 5.2.1",
   "author": "Skald",
@@ -34,6 +35,7 @@
     "ability-arrays": "./game/ability-arrays.json"
   },
   "wizard": "./wizard.json",
+  "turnOrder": "./turn-order.json",
   "i18n": {
     "en": "./messages/en.json",
     "zh-TW": "./messages/zh-TW.json"

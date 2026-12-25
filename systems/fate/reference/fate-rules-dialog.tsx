@@ -1,4 +1,8 @@
 "use client";
+import { Button } from "@skald/sheet-sdk/components/ui/button";
+import { Toggle } from "@skald/sheet-sdk/components/ui/toggle";
+import { Input } from "@skald/sheet-sdk/components/ui/input";
+import { copyClauseSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
 import { NextIntlClientProvider, useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { BookOpen, X } from "lucide-react";
@@ -51,13 +55,13 @@ export function FateRulesDialog({ initialSection = "intro", onClose }: FateRules
       <DialogContent
         aria-describedby={undefined}
         showCloseButton={false}
-        className="flex h-[min(88dvh,50rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-6xl"
+        size="reading"
+        className="flex flex-col gap-0 overflow-hidden p-0 sm:h-full"
       >
-        <DialogClose
-          aria-label={t("common.close")}
-          className="absolute right-3 top-3 rounded-md border p-2"
-        >
-          <X size={16} />
+        <DialogClose asChild>
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={t("common.close")} className="absolute right-3 top-3">
+            <X aria-hidden />
+          </Button>
         </DialogClose>
         {book ? (
           <NextIntlClientProvider locale={locale} messages={book.messages}>
@@ -67,9 +71,9 @@ export function FateRulesDialog({ initialSection = "intro", onClose }: FateRules
           <div className="p-6" aria-live="polite">
             <DialogTitle>{t(book === null ? "common.error" : "common.loading")}</DialogTitle>
             {book === null && (
-              <button className="mt-3 rounded border p-2" onClick={() => retry((n) => n + 1)}>
+              <Button type="button" variant="outline" className="mt-3" onClick={() => retry((n) => n + 1)}>
                 {t("errorPages.error.retry")}
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -89,6 +93,7 @@ function Reader({
   go: (id: string) => void;
   switchLocale: (l: RulesLocale) => void;
 }) {
+  const copyClausePunctuation = copyClauseSeparator(useLocale());
   const t = useTranslations("fateRules");
   const [query, search] = useState("");
   const { sections, locale } = corpus;
@@ -131,15 +136,15 @@ function Reader({
         </DialogTitle>
         <div className="flex gap-1">
           {(["zh-TW", "en"] as const).map((l) => (
-            <button
-              type="button"
-              className="rounded-md border px-2 py-1 aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+            <Toggle
               key={l}
-              aria-pressed={l === locale}
-              onClick={() => switchLocale(l)}
+              size="sm"
+              variant="outline"
+              pressed={l === locale}
+              onPressedChange={() => switchLocale(l)}
             >
               {t(l)}
-            </button>
+            </Toggle>
           ))}
         </div>
       </header>
@@ -148,14 +153,7 @@ function Reader({
           aria-label={t("contents")}
           className="flex max-h-[30%] flex-col gap-2 bg-muted/40 p-3 sm:max-h-none sm:w-64 sm:shrink-0"
         >
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => search(e.target.value)}
-            aria-label={t("search")}
-            placeholder={t("search")}
-            className="rounded-md border bg-background p-2"
-          />
+          <Input type="search" value={query} onChange={(e) => search(e.target.value)} aria-label={t("search")} placeholder={t("search")} className="bg-background" />
           <span className="hidden text-sm text-muted-foreground sm:block">
             {t("contents")} / {t("book")}
           </span>
@@ -172,7 +170,7 @@ function Reader({
           lang={locale}
           tabIndex={0}
           aria-label={selected.title}
-          className="min-w-0 flex-1 space-y-5 overflow-y-auto p-5 leading-relaxed sm:p-10"
+          className="min-w-0 flex-1 space-y-5 overflow-y-auto p-5 leading-relaxed sm:p-10 [&>section]:max-w-[75ch]"
         >
           {selected.id !== requested && <p role="status">{t("fallback")}</p>}
           <div className="text-sm text-muted-foreground">
@@ -193,7 +191,7 @@ function Reader({
       <footer className="max-h-[35%] overflow-y-auto border-t px-5 py-3">
         <details>
           <summary className="cursor-pointer">
-            {t("credits")} · {t("book")}
+            {t("credits")}{copyClausePunctuation}{t("book")}
           </summary>
           <div className="space-y-2 py-3">
             {corpus.notices.map((n) => (

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600">
+  <title>An empty pier at dusk</title>
+  <rect width="960" height="600" fill="#f2d3a0"/>
+  <rect y="150" width="960" height="120" fill="#eab987"/>
+  <rect y="230" width="960" height="110" fill="#d98f72"/>
+  <circle cx="690" cy="300" r="78" fill="#fff3d6"/>
+  <path d="M0 322 90 300l110 18 120-30 150 34H0Z" fill="#8f5f66"/>
+  <rect y="322" width="960" height="278" fill="#35586b"/>
+  <path d="M612 350h156M636 374h108M654 398h72M668 422h44" stroke="#fff3d6" stroke-width="8" stroke-linecap="round" opacity=".7"/>
+  <path d="M60 390h120M250 440h90M820 380h90M780 500h120M500 520h100" stroke="#6f95a3" stroke-width="6" stroke-linecap="round"/>
+  <path d="M0 600V505q170-34 330 12t330 83Z" fill="#c9a878"/>
+  <path d="M0 600v-48q150-20 280 10t210 38Z" fill="#b48f62"/>
+  <g fill="#3d2b2b">
+    <path d="M0 402h520v26H0z"/>
+    <path d="M58 428h18v128H58zM188 428h18v122h-18zM318 428h18v126h-18zM448 428h18v132h-18z"/>
+    <path d="M486 250h14v152h-14z"/>
+    <path d="M486 250h-66v10h66z"/>
+  </g>
+  <g fill="#c98a2b">
+    <path d="M420 262h12v14h-12z"/>
+    <path d="M426 274c20 0 26 20 28 40l8 12h-72l8-12c2-20 8-40 28-40Z"/>
+    <circle cx="426" cy="332" r="8"/>
+  </g>
+  <path d="m200 180 18-12 18 12 18-12 18 12M300 132l12-8 12 8 12-8 12 8" fill="none" stroke="#5a3d44" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

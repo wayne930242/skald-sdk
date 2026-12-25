@@ -1,5 +1,6 @@
 "use client";
 
+import { copyListSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
 import * as React from "react";
 import { Plus, X } from "lucide-react";
 import type { FateStuntListField, FateStunt } from "@skald/types/schema";
@@ -32,7 +33,7 @@ export function FateStuntListFieldRenderer({
   const { data, editable, setupMode, setData, onBlur } = useSchema();
   const system = useSystemOptional();
   const builtin = system?.systemId === "fate-condensed" && system.builtinTemplate === true && field.id === "stunts";
-  const { resolveI18n, t } = useSchemaI18n();
+  const { resolveI18n, t, locale } = useSchemaI18n();
   const canonicalStunts = builtin ? readFateStunts(data) : undefined;
   const stunts = canonicalStunts ?? rawData?.stunts ?? [];
   const mayEdit = editable && (!builtin || Boolean(setData));
@@ -88,7 +89,7 @@ export function FateStuntListFieldRenderer({
         const summary = row && [
           row.title, row.because ?? row.quality,
           row.circumstance, row.effect ?? row.feat, row.limit ?? row.limitation,
-        ].filter(Boolean).join(" · ");
+        ].filter(Boolean).join(copyListSeparator(locale));
         return (
           <div key={stunt.id} className="space-y-1">
             {summary && <p className="text-sm">{summary}</p>}

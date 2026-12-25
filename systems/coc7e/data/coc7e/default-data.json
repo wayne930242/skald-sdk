@@ -1,0 +1,105 @@
+{
+  "name": "",
+  "player": "",
+  "occupation": "__custom__",
+  "customOccupationName": "",
+  "era": "1920s",
+  "age": 30,
+  "pronouns": "",
+  "birthplace": "",
+  "residence": "",
+  "portrait": "",
+  "str": {
+    "value": 50,
+    "half": 25,
+    "fifth": 10
+  },
+  "con": {
+    "value": 50,
+    "half": 25,
+    "fifth": 10
+  },
+  "siz": {
+    "value": 50,
+    "half": 25,
+    "fifth": 10
+  },
+  "dex": {
+    "value": 50,
+    "half": 25,
+    "fifth": 10
+  },
+  "app": {
+    "value": 50,
+    "half": 25,
+    "fifth": 10
+  },
+  "int": {
+    "value": 50,
+    "half": 25,
+    "fifth": 10
+  },
+  "pow": {
+    "value": 50,
+    "half": 25,
+    "fifth": 10
+  },
+  "edu": {
+    "value": 50,
+    "half": 25,
+    "fifth": 10
+  },
+  "luck": {
+    "value": 50,
+    "half": 25,
+    "fifth": 10,
+    "current": 50
+  },
+  "hp": {
+    "current": 10,
+    "max": 10
+  },
+  "mp": {
+    "current": 10,
+    "max": 10
+  },
+  "san": {
+    "current": 50,
+    "max": 99,
+    "start": 50
+  },
+  "mov": 8,
+  "damageBonus": "0",
+  "build": 0,
+  "majorWound": false,
+  "unconscious": false,
+  "dying": false,
+  "tempInsane": false,
+  "permInsane": false,
+  "armor": {
+    "armorType": "",
+    "armorValue": ""
+  },
+  "gear": "",
+  "cash": 0,
+  "assets": 0,
+  "weapons": [],
+  "customOccupationFormula": {
+    "primaryAttribute": "edu",
+    "primaryMultiplier": 4,
+    "useSecondaryAttribute": false,
+    "secondaryAttribute": "int",
+    "secondaryMultiplier": 2
+  },
+  "skillPoints": {
+    "occupationTotal": 0,
+    "occupationUsed": 0,
+    "interestTotal": 0,
+    "interestUsed": 0,
+    "bonusTotal": 0,
+    "bonusUsed": 0
+  },
+  "occupationalSkills": [
+    "credit_rating"
+  ]
+}

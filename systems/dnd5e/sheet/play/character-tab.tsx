@@ -1,11 +1,16 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { copyListSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
+import { InlinePending } from "@skald/sheet-sdk/components/ui/inline-pending";
+import { createElement, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ImagePlus, Loader2, User } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { ImagePlus } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { characterPicture } from "@skald/dice";
 import { usePortraitActions } from "@skald/sheet-sdk/modules/character/ui/portrait/portrait-actions";
 import { useRollOptional } from "@skald/sheet-sdk/modules/rolls/ui/context/roll-context";
+import { useOptionalHostPort } from "@skald/sheet-sdk/modules/systems/ui/host-ports";
+import { sheetStoryEntryPort } from "@skald/sheet-sdk/modules/systems/ui/sheet-story-entry-port";
 import { cn } from "@skald/sheet-sdk/lib/utils";
 import { EditLayer, EditSlot, usePlay } from "./play-context";
 import { displayName } from "./row-text";
@@ -13,6 +18,7 @@ import { rows, text } from "./play-model";
 import { originName } from "./sheet-names";
 import { useSheetNames } from "./use-sheet-names";
 import { CARD, CARD_TITLE } from "./card-styles";
+import { PlayLoadBoundary } from "@skald/sheet-sdk/modules/systems/ui/play-load-boundary";
 
 /** Longer than this (characters or lines) starts folded, with a toggle to read it all. */
 const FOLD_CHARS = 360;
@@ -55,7 +61,7 @@ function Portrait({ name }: { name: string }) {
   const t = useTranslations("play.character");
   const { values, editable, write } = usePlay();
   const characterId = useRollOptional()?.characterId ?? null;
-  const src = text(values.portrait).trim() || null;
+  const { src, initial } = characterPicture(values, name);
   const portrait = usePortraitActions({
     src,
     name,
@@ -77,23 +83,24 @@ function Portrait({ name }: { name: string }) {
           <Image src={src} alt="" fill unoptimized sizes="18rem" className="object-cover" />
           {portrait.uploading && (
             <span className="absolute inset-0 flex items-center justify-center bg-background/60">
-              <Loader2 className="size-6 animate-spin" aria-hidden />
+              <InlinePending />
             </span>
           )}
         </button>
       ) : (
         <div className={cn(frame, "flex flex-col items-center justify-center gap-3 p-2 text-center @lg:p-4")} data-play-portrait-empty>
-          <User className="size-8 text-muted-foreground/60 @lg:size-12" aria-hidden />
+          <span className="font-display text-2xl text-muted-foreground @lg:text-4xl" aria-hidden>{initial}</span>
           <p className="sr-only text-sm text-muted-foreground @lg:not-sr-only">{t("noPortrait")}</p>
           {portrait.canUpload && (
             <button
+              aria-busy={portrait.uploading || undefined}
               type="button"
               onClick={portrait.pick}
               disabled={portrait.uploading}
               aria-label={portrait.uploading ? t("uploading") : t("upload")}
               className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-border bg-background px-2 text-sm font-medium hover:bg-muted disabled:opacity-60 @lg:px-4"
             >
-              {portrait.uploading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <ImagePlus className="size-4" aria-hidden />}
+              {portrait.uploading ? <InlinePending label={t("uploading")} /> : <ImagePlus className="size-4" aria-hidden />}
               <span className="hidden @lg:inline" aria-hidden>{portrait.uploading ? t("uploading") : t("upload")}</span>
             </button>
           )}
@@ -105,13 +112,14 @@ function Portrait({ name }: { name: string }) {
 }
 
 function Summary() {
+  const copyListPunctuation = copyListSeparator(useLocale());
   const t = useTranslations("play.character");
   const tField = useTranslations("field");
   const tOption = useTranslations("option");
   const { values } = usePlay();
   const { names } = useSheetNames();
   const name = text(values.name).trim();
-  const species = [originName(values, "species", names), text(values.lineage)].map((part) => part.trim()).filter(Boolean).join(" · ");
+  const species = [originName(values, "species", names), text(values.lineage)].map((part) => part.trim()).filter(Boolean).join(copyListPunctuation);
   const alignment = text(values.alignment);
   const alignmentKey = `alignment.${alignment}`;
   const facts: Array<[string, string]> = [
@@ -170,9 +178,9 @@ function EditableCard({ title, field, children, ...props }: { title: string; fie
         )}
       </header>
       {editing ? (
-        <Suspense fallback={null}>
+        <PlayLoadBoundary marker="dnd" fallback={null}>
           {field === "languages" ? <EditLayer part="languages" onDone={done} /> : <EditLayer part="text" field={field} onDone={done} />}
-        </Suspense>
+        </PlayLoadBoundary>
       ) : (
         children
       )}
@@ -183,7 +191,8 @@ function EditableCard({ title, field, children, ...props }: { title: string; fie
 function TextCard({ field }: { field: "appearance" | "backstory" | "notes" }) {
   const t = useTranslations("play.character");
   const tField = useTranslations("field");
-  const { values } = usePlay();
+  const { values, editable, update, system } = usePlay();
+  const SheetStoryEntry = useOptionalHostPort(sheetStoryEntryPort);
   const title = tField(field);
   const value = text(values[field]);
   return (
@@ -195,6 +204,9 @@ function TextCard({ field }: { field: "appearance" | "backstory" | "notes" }) {
           <p className="text-sm text-muted-foreground">{t("notWritten")}</p>
         )}
       </div>
+      {field === "backstory" && editable && update && SheetStoryEntry && <PlayLoadBoundary marker="dnd">
+        {createElement(SheetStoryEntry, { slug: system.config.id })}
+      </PlayLoadBoundary>}
     </EditableCard>
   );
 }

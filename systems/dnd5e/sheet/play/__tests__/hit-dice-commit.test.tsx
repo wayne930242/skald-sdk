@@ -118,7 +118,7 @@ describe("use a hit die", () => {
       );
     });
     await screen.findByRole("tab", { name: "戰鬥" });
-    // UAT m16: one compact chip per die size, its pool inside it.
+    // One compact chip per die size, its pool inside it.
     const chips = [...document.querySelectorAll("[data-hit-die]")].map((chip) => chip.getAttribute("aria-label"));
     expect(chips).toEqual(["使用生命骰 d10 5/5", "使用生命骰 d6 2/2"]);
 

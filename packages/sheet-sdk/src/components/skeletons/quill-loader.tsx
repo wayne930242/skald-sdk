@@ -4,6 +4,7 @@ interface QuillLoaderProps {
   className?: string;
   size?: "sm" | "md" | "lg";
   showText?: boolean;
+  label?: string;
 }
 
 // Stage box the artwork is fitted into; sizes below just scale it.
@@ -28,6 +29,7 @@ export function QuillLoader({
   className,
   size = "md",
   showText = true,
+  label,
 }: QuillLoaderProps) {
   const config = sizeConfig[size];
 
@@ -35,6 +37,7 @@ export function QuillLoader({
     <div
       role="status"
       aria-busy="true"
+      aria-label={label}
       className={cn(
         "flex flex-col items-center justify-center gap-3",
         className

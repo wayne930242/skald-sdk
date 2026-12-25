@@ -1,15 +1,23 @@
 "use client";
 
-import { useId, useState } from "react";
+import { Button } from "@skald/sheet-sdk/components/ui/button";
+import { Checkbox } from "@skald/sheet-sdk/components/ui/checkbox";
+import { choiceCardVariants } from "@skald/sheet-sdk/components/ui/choice-card";
+import { Input } from "@skald/sheet-sdk/components/ui/input";
+import { RadioGroup, RadioGroupItem } from "@skald/sheet-sdk/components/ui/radio-group";
+import { FieldSelect, FieldSelectItem, FieldSelectTrigger } from "@skald/sheet-sdk/components/ui/field-select";
+import { SelectValue, SelectContent } from "@skald/sheet-sdk/components/ui/select";
+import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { cn } from "@skald/sheet-sdk/lib/utils";
 import type { FateHitKind } from "../../domain/engine";
 import type { FateHarmPlan } from "../../domain/harm";
 import { fateTreatmentDifficulty, type FateInjuryRef, type FateRecoveryStatus } from "../../domain/lifecycle";
 import { useFatePlay } from "../play/play-context";
-import { MUTED, TEXT_BUTTON } from "../play/card-styles";
+import { MUTED } from "../play/card-styles";
 import type { FateFeatureResources } from "../presets/feature-scope";
 import { projectFateSheet } from "../presets/sheet-state";
-import { FATE_CONTROL, FateDialog } from "./fate-dialog";
+import { FateDialog } from "./fate-dialog";
 import { applyIncomingHarm, planIncomingHarm, recoverFateSheetInjury } from "./harm-actions";
 
 interface DialogProps extends FateFeatureResources { close: () => void; restoreFocus: () => void }
@@ -17,7 +25,6 @@ interface DialogProps extends FateFeatureResources { close: () => void; restoreF
 export function FateIncomingHarmDialog({ catalog, labels, close, restoreFocus }: DialogProps) {
   const t = useTranslations("fateHarm");
   const fmt = useFormatter();
-  const group = useId();
   const { data, update, editable, aspects, secretAccess } = useFatePlay();
   const sheet = projectFateSheet(data, catalog);
   const [kind, setKind] = useState<FateHitKind>("physical");
@@ -62,18 +69,30 @@ export function FateIncomingHarmDialog({ catalog, labels, close, restoreFocus }:
     <form className="space-y-4" onSubmit={event => { event.preventDefault(); submit(); }}>
       <div className="grid grid-cols-2 gap-2">
         <label className="grid gap-1 text-sm">{t("hitKind")}
-          <select className={FATE_CONTROL} value={kind} onChange={event => { setKind(event.target.value === "mental" ? "mental" : "physical"); reset(); }}>
-            <option value="physical">{labels.tracks.physical}</option><option value="mental">{labels.tracks.mental}</option>
-          </select>
+          <FieldSelect
+            value={kind}
+            onValueChange={(selectedValue) => {
+              setKind(selectedValue === "mental" ? "mental" : "physical");
+              reset();
+            }}
+          >
+            <FieldSelectTrigger className="w-full min-w-0">
+              <SelectValue />
+            </FieldSelectTrigger>
+            <SelectContent>
+              <FieldSelectItem value="physical">{labels.tracks.physical}</FieldSelectItem>
+              <FieldSelectItem value="mental">{labels.tracks.mental}</FieldSelectItem>
+            </SelectContent>
+          </FieldSelect>
         </label>
         <label className="grid gap-1 text-sm">{t("shifts")}
-          <input className={FATE_CONTROL} type="number" min={1} value={shifts} onChange={event => { setShifts(event.target.value); reset(); }} />
+          <Input className="max-sm:min-h-11" type="number" min={1} value={shifts} onChange={event => { setShifts(event.target.value); reset(); }} />
         </label>
       </div>
       {ratings.enabled && <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
-        <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={useArmor} onChange={event => { confirmArmor(event.target.checked); reset(); }} />{t("useArmor")}</label>
+        <label className="flex min-h-11 items-center gap-2 text-sm"><Checkbox checked={useArmor} onCheckedChange={checked => { confirmArmor(checked === true); reset(); }} />{t("useArmor")}</label>
         <label className="grid gap-1 text-sm">{t("armor")}
-          <input className={`${FATE_CONTROL} w-24`} disabled={!useArmor} type="number" min={ratings.min} max={ratings.max} value={armor} onChange={event => { setArmor(event.target.value); reset(); }} />
+          <Input className="w-24 max-sm:min-h-11" disabled={!useArmor} type="number" min={ratings.min} max={ratings.max} value={armor} onChange={event => { setArmor(event.target.value); reset(); }} />
         </label>
       </div>}
       <div className="rounded-lg border p-3 text-sm" aria-live="polite">
@@ -88,31 +107,51 @@ export function FateIncomingHarmDialog({ catalog, labels, close, restoreFocus }:
         <p className={MUTED}>{t("onlyFree")}</p>
         {sheet.harm.slots.filter(slot => slot.occupied && (!slot.hitKinds || slot.hitKinds.includes(kind))).map(slot =>
           <p key={slot.id} className={`${MUTED} break-words`}>{t("unavailable", { slot: labels.slots[slot.id], text: slot.text })}</p>)}
-        {options.plans.map(candidate => <label key={candidate.key} className="flex min-h-11 items-center gap-2 rounded-lg border px-2 text-sm has-checked:border-accent has-checked:bg-accent/10">
-          <input type="radio" name={group} checked={plan?.key === candidate.key} onChange={() => { select(candidate); setTexts({}); setAspect(undefined); setExtremeText(""); markRefused(false); }} />
+        <RadioGroup className="gap-1" value={plan?.key ?? ""} onValueChange={key => {
+          select(options.plans.find(candidate => candidate.key === key));
+          setTexts({}); setAspect(undefined); setExtremeText(""); markRefused(false);
+        }}>
+        {options.plans.map(candidate => <label key={candidate.key} className={cn(choiceCardVariants({ selected: plan?.key === candidate.key }), "items-center text-sm")}>
+          <RadioGroupItem value={candidate.key} />
           <span>{description(candidate)}</span>
         </label>)}
+        </RadioGroup>
       </fieldset>}
       {(refused || selected && !plan || aspect && !aspectCurrent) && <p role="alert">{t("stale")}</p>}
       {plan?.needsText.map(slot => <label key={slot} className="grid gap-1 text-sm">{t("newInjury", { slot: labels.slots[slot] })}
-        <input className={FATE_CONTROL} value={texts[slot] ?? ""} onChange={event => setTexts({ ...texts, [slot]: event.target.value })} />
+        <Input className="max-sm:min-h-11" value={texts[slot] ?? ""} onChange={event => setTexts({ ...texts, [slot]: event.target.value })} />
       </label>)}
       {plan?.replacesAspect && <div className="space-y-2 rounded-lg border p-3">
         <p className={MUTED}>{t("extremeWarning")}</p>
         <label className="grid gap-1 text-sm">{t("extremeTarget")}
-          <select className={FATE_CONTROL} value={aspectCurrent ? aspect?.id ?? "" : ""} onChange={event => setAspect(replaceable.find(row => row.id === event.target.value))}>
-            <option value="">{t("chooseAspect")}</option>
-            {replaceable.map(row => <option key={row.id} value={row.id}>{t("aspectChoice", { kind: row.label ?? t(`aspectKinds.${row.kind}`), text: row.text || t("empty") })}</option>)}
-          </select>
+          <FieldSelect
+            value={aspectCurrent ? (aspect?.id ?? "") : ""}
+            onValueChange={(selectedValue) => setAspect(replaceable.find((row) => row.id === selectedValue))}
+          >
+            <FieldSelectTrigger className="w-full min-w-0">
+              <SelectValue />
+            </FieldSelectTrigger>
+            <SelectContent>
+              <FieldSelectItem value="">{t("chooseAspect")}</FieldSelectItem>
+              {replaceable.map((row) => (
+                <FieldSelectItem key={row.id} value={row.id}>
+                  {t("aspectChoice", {
+                    kind: row.label ?? t(`aspectKinds.${row.kind}`),
+                    text: row.text || t("empty"),
+                  })}
+                </FieldSelectItem>
+              ))}
+            </SelectContent>
+          </FieldSelect>
         </label>
         <label className="grid gap-1 text-sm">{t("extremeText")}
-          <input className={FATE_CONTROL} value={extremeText} onChange={event => setExtremeText(event.target.value)} />
+          <Input className="max-sm:min-h-11" value={extremeText} onChange={event => setExtremeText(event.target.value)} />
         </label>
       </div>}
       {plan && (plan.slots.length > 0 || plan.conditions.length > 0) && <p className={MUTED}>{t("attackerClaim")}</p>}
-      <footer className="flex flex-wrap justify-end gap-2">
-        <button className={TEXT_BUTTON} type="button" onClick={close}>{t("cancel")}</button>
-        <button className={`${TEXT_BUTTON} border-accent bg-accent/15`} type="submit" disabled={!canConfirm}>{t("confirm")}</button>
+      <footer data-mini-clear="" className="flex flex-wrap justify-end gap-2">
+        <Button variant="outline" type="button" onClick={close}>{t("cancel")}</Button>
+        <Button type="submit" disabled={!canConfirm}>{t("confirm")}</Button>
       </footer>
     </form>
   </FateDialog>;
@@ -141,15 +180,15 @@ export function FateRecoveryDialog({ catalog, close, restoreFocus, injury, label
     }}>
       <p className="break-words font-medium">{label}</p>
       {!clear && <>
-        <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={self} onChange={event => { setSelf(event.target.checked); setSucceeded(false); }} />{t("selfTreatment")}</label>
+        <label className="flex min-h-11 items-center gap-2"><Checkbox checked={self} onCheckedChange={checked => { setSelf(checked === true); setSucceeded(false); }} />{t("selfTreatment")}</label>
         <p>{t("difficulty", { difficulty: fateTreatmentDifficulty(rules.recovery, injury.severity, self) })}</p>
-        <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={succeeded} onChange={event => setSucceeded(event.target.checked)} />{t("succeeded")}</label>
-        {injury.renamable && <label className="grid gap-1">{t("rename")}<input className={FATE_CONTROL} value={name} onChange={event => setName(event.target.value)} /></label>}
+        <label className="flex min-h-11 items-center gap-2"><Checkbox checked={succeeded} onCheckedChange={checked => setSucceeded(checked === true)} />{t("succeeded")}</label>
+        {injury.renamable && <label className="grid gap-1">{t("rename")}<Input className="max-sm:min-h-11" value={name} onChange={event => setName(event.target.value)} /></label>}
       </>}
       {refused && <p role="alert">{t("stale")}</p>}
-      <footer className="flex flex-wrap justify-end gap-2">
-        <button className={TEXT_BUTTON} type="button" onClick={close}>{t("cancel")}</button>
-        <button className={TEXT_BUTTON} disabled={!canConfirm} type="submit">{t(clear ? "confirmClear" : "confirmTreatment")}</button>
+      <footer data-mini-clear="" className="flex flex-wrap justify-end gap-2">
+        <Button variant="outline" type="button" onClick={close}>{t("cancel")}</Button>
+        <Button disabled={!canConfirm} type="submit">{t(clear ? "confirmClear" : "confirmTreatment")}</Button>
       </footer>
     </form>
   </FateDialog>;

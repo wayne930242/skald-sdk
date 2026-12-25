@@ -140,6 +140,8 @@ export interface FatePresetState {
   version: number;
   selection: Record<string, string>;
   overrides: Record<string, unknown>;
+  /** A table's own definition per axis whose selection is `custom` (ADR 0031). */
+  custom?: Record<string, unknown>;
 }
 
 export interface FateGearState {

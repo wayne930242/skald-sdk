@@ -6,7 +6,7 @@
  * unless its class casts only through its subclass (F009): then the subclass's ability.
  *
  * A class that casts nothing of its own counts as a casting class when its subclass grants
- * spellcasting (UAT: a built-in subclass with its own Spellcasting feature, a homebrew third
+ * spellcasting (a built-in subclass with its own Spellcasting feature, a homebrew third
  * caster): the subclass's id comes from its features (`subclassIdOf`), its casting from
  * `subclassCasting` over that Spellcasting feature on the sheet and, through
  * `CastingOptions.subclassMeta`, a pack or homebrew subclass entry's meta.
@@ -72,7 +72,7 @@ const OWN_CASTING = new Set(["int", "wis", "cha"]);
 
 /**
  * A single-class sheet whose class casts nothing but whose subclass grants spellcasting (a third
- * caster, UAT F009): the subclass's casting, else null. A class with its own casting ability, or
+ * caster): the subclass's casting, else null. A class with its own casting ability, or
  * a multiclass sheet, gives null.
  */
 export function singleClassGranted(values: CharacterValues, options: CastingOptions = {}): SubclassCasting | null {

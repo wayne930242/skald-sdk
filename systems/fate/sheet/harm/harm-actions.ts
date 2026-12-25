@@ -118,6 +118,61 @@ export function recoverFateSheetInjury(data: FateCharacterData, catalog: FatePre
   return verdict.ok ? writeInjury(data, fresh.key, { text: verdict.text, metadata: verdict.metadata }) : data;
 }
 
+/** An open place for harm, or one taken: a consequence slot or a condition box this preset counts. */
+export interface FateInjuryPlace {
+  readonly key: string;
+  readonly slotId?: string;
+  readonly conditionId?: string;
+  readonly index?: number;
+  /** The player's words; empty when open, and for a condition nobody described. */
+  readonly text: string;
+  readonly taken: boolean;
+  /** The injury's persisted ID, which a table invokes and compels by. */
+  readonly injuryId?: string;
+}
+
+/** The places in the vitals pane's order. An extreme consequence replaces an aspect, so it is not one. */
+export function fateInjuryPlaces(state: Sheet, catalog: FatePresetCatalog): FateInjuryPlace[] {
+  const wounds = new Map(fateSheetInjuries(state, catalog).map((injury) => [injury.key, injury]));
+  return [
+    ...state.harm.slots.filter((slot) => slot.kind === "consequence" && (slot.occupied || slot.blocked === null)).map((slot): FateInjuryPlace => ({
+      key: slot.id, slotId: slot.id, text: slot.text.trim(), taken: slot.occupied, injuryId: wounds.get(slot.id)?.metadata?.injuryId,
+    })),
+    ...state.harm.conditions.flatMap((condition) => condition.boxes.map((box): FateInjuryPlace => {
+      const key = fateConditionBoxKey(condition.id, box.index);
+      const text = wounds.get(key)?.text ?? "";
+      return {
+        key, conditionId: condition.id, index: box.index, text: text === key ? "" : text.trim(), taken: box.marked,
+        injuryId: wounds.get(key)?.metadata?.injuryId,
+      };
+    })),
+  ];
+}
+
+/**
+ * Sets one place by hand, as `from` showed it: `null` clears it, whatever its recovery. Words in an
+ * open place are a new injury under `injuryId`; in a taken one they correct the same injury, which
+ * keeps its recovery and the invokes on it. A condition may be taken without words. Returns null when
+ * the place no longer holds what `from` showed, so a newer injury is never overwritten.
+ */
+export function setFateInjury(data: FateCharacterData, catalog: FatePresetCatalog, from: FateInjuryPlace, text: string | null, injuryId: string, editable: boolean): FateCharacterData | null {
+  if (!editable) return data;
+  const { key } = from;
+  const state = projectFateSheet(data, catalog);
+  const place = fateInjuryPlaces(state, catalog).find((candidate) => candidate.key === key);
+  if (!place) return null;
+  const words = text === null ? "" : text.trim() || (place.conditionId ? key : "");
+  if (text !== null && !words) return data;
+  // Already as asked: this same change, run again on a record that has it.
+  if (text === null ? !place.taken : place.taken && words === (place.text || key) && place.injuryId === (from.injuryId ?? injuryId)) return data;
+  // A condition marked without words is only ever marked once.
+  if (!from.taken && place.taken && place.conditionId && words === key) return data;
+  if (place.taken !== from.taken || place.injuryId !== from.injuryId || place.text !== from.text) return null;
+  if (text === null) return writeInjury(data, key, null);
+  const kept = place.taken ? fateSheetInjuries(state, catalog).find((injury) => injury.key === key)?.metadata : undefined;
+  return writeInjury(data, key, { text: words, metadata: { injuryId, ...kept, injuryText: words } });
+}
+
 export function assignLegacyFateInjury(data: FateCharacterData, catalog: FatePresetCatalog, key: string, expectedText: string, editable: boolean) {
   const state = projectFateSheet(data, catalog);
   const verdict = assignFateLegacyExtraMild(state.harm, key, !editable);

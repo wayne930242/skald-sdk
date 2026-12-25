@@ -1,0 +1,24 @@
+{
+  "system": "coc7e",
+  "data": {
+    "customOccupationName": "膠質生物 / Jelly Thing",
+    "str": { "value": 5, "half": 2, "fifth": 1 },
+    "con": { "value": 15, "half": 7, "fifth": 3 },
+    "siz": { "value": 10, "half": 5, "fifth": 2 },
+    "int": { "value": 5, "half": 2, "fifth": 1 },
+    "pow": { "value": 5, "half": 2, "fifth": 1 },
+    "dex": { "value": 20, "half": 10, "fifth": 4 },
+    "hp": { "current": 2, "max": 2 },
+    "mp": { "current": 1, "max": 1 },
+    "mov": 2,
+    "build": -2,
+    "damageBonus": "-2",
+    "gear": "MOV 2 · Build -2 · DB -2\n半透明的膠質，飄過牆壁。理智損失 1/1D4。 沒有實體，物理攻擊無效。不攻擊調查員。聚集時使人煩躁。\nTranslucent jelly drifting through walls. SAN 1/1D4. Incorporeal. Physical attacks have no effect. Does not attack investigators. Crowds sour the temper.",
+    "skills": [],
+    "weapons": [],
+    "armor": {
+      "armorType": "實體 / Material",
+      "armorValue": "0"
+    }
+  }
+}

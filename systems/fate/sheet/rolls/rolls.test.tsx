@@ -18,14 +18,15 @@ import { diceDispatchManager } from "@skald/sheet-sdk/modules/rolls/ui/roll-sink
 import { useRollSessionStore } from "@skald/sheet-sdk/modules/rolls/ui/stores/roll-session-store";
 import { useRollPanelStore } from "@skald/sheet-sdk/modules/rolls/ui/stores/roll-panel-store";
 import { useDiceRollerStore } from "@skald/sheet-sdk/modules/rolls/ui/stores/dice-roller-store";
-import { LONG_PRESS_MS } from "@skald/sheet-sdk/modules/rolls/ui/dice/use-long-press";
+import { LONG_PRESS_MS } from "@skald/sheet-sdk/components/ui/use-long-press";
 import { readFateAspects, readFateStunts } from "../../domain/normalize";
 import { FatePlayView } from "../play/play-view";
 import { AspectInvoke, rollTray, SkillTrigger } from "./index";
 import { resetFateRollStore } from "./roll-store";
 import { defaultFateRollOptions } from "../../domain/roll";
 import { FateRollMessages } from "./roll-messages";
-import { setFateRollDeps, useFateRolls } from "./use-fate-rolls";
+import { setFateRollDeps } from "./fate-roll-deps";
+import { useFateRolls } from "./use-fate-rolls";
 
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 vi.mock("../../reference/fate-rules-dialog", () => ({
@@ -415,8 +416,8 @@ describe("roll options", () => {
     expect((within(dialog).getByLabelText("對抗") as HTMLInputElement).value).toBe("0");
     // The attack-only stunt is not offered for overcome; the any-action one is, unticked.
     expect(within(dialog).queryByText(/快劍/)).toBeNull();
-    const once = within(dialog).getByRole("checkbox", { name: /一夜一次/ }) as HTMLInputElement;
-    expect(once.checked).toBe(false);
+    const once = within(dialog).getByRole("checkbox", { name: /一夜一次/ });
+    expect(once).not.toBeChecked();
     await act(async () => {
       fireEvent.click(once);
       fireEvent.click(within(dialog).getByRole("button", { name: "取消" }));
@@ -872,14 +873,14 @@ describe("stale roll actions", () => {
     await ready();
     await act(async () => { fireEvent.contextMenu(fight()); });
     const dialog = screen.getByRole("dialog", { name: "擲骰選項" });
-    const once = () => within(dialog).getByRole<HTMLInputElement>("checkbox", { name: /一夜一次/ });
+    const once = () => within(dialog).getByRole("checkbox", { name: /一夜一次/ });
     fireEvent.click(once());
-    expect(once().checked).toBe(true);
+    expect(once()).toBeChecked();
     await act(async () => {
       host.replace({ ...host.data, stunts: { stunts: readFateStunts(host.data).map((stunt) => stunt.id === "once-a-night" ? { ...stunt, usedSessionId: "session-1" } : stunt) } });
     });
-    expect(once().disabled).toBe(true);
-    expect(once().checked).toBe(false);
+    expect(once()).toBeDisabled();
+    expect(once()).not.toBeChecked();
     queueFaces(0, 0, 0, 0);
     await act(async () => { fireEvent.click(within(dialog).getByRole("button", { name: "擲骰" })); });
     expect((roots()[0] as SimpleDiceRoll).total).toBe(4);

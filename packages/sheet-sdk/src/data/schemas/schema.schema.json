@@ -258,6 +258,10 @@
           "type": "string",
           "description": "resource: data path of the current value, default <id>.current"
         },
+        "partyRole": {
+          "enum": ["vital", "status", "resource", "quick", false],
+          "description": "Reserved presentation hint; does not grant party controls"
+        },
         "currentValue": {
           "type": "string"
         },
@@ -493,6 +497,10 @@
         "includeUniversal": {
           "type": "boolean"
         },
+        "integerArrows": {
+          "type": "boolean",
+          "description": "Text that may be an amount or an expression: arrow keys step only a plain integer"
+        },
         "isSpecialization": {
           "type": "boolean"
         },
@@ -717,7 +725,8 @@
                     "type": "string"
                   },
                   "applyData": {
-                    "type": "object"
+                    "type": "object",
+                    "description": "Not applied: choosing the option changes no other field"
                   }
                 }
               }

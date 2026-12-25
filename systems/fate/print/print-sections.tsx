@@ -73,7 +73,7 @@ export function FatePrintSkills({ model, labels }: SectionProps) {
         return <div className="fate-print-rung" key={rating} data-fate-print-rung={rating}>
           <dt><strong>{rank}</strong>{t.has(key) && <span>{t(key)}</span>}</dt>
           <dd><ul className="fate-print-skills">
-            {skills.map(skill => <li key={skill.id}>{skill.customName ?? (skillName.has(skill.id) ? skillName(skill.id) : labels.skills[skill.id] ?? skill.stockName ?? skill.id)}</li>)}
+            {skills.map(skill => <li key={skill.id}>{skill.customName ?? labels.skills[skill.id] ?? (skillName.has(skill.id) ? skillName(skill.id) : skill.stockName ?? skill.id)}</li>)}
             {Array.from({ length: blanks }, (_, i) => <li className="fate-print-line" key={i} />)}
           </ul></dd>
         </div>;

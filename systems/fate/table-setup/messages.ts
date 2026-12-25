@@ -1,6 +1,7 @@
 import { loadFatePresetLabels, type FatePresetAxis, type FatePresetLabels } from "../domain/presets";
 
-const LABEL_GROUPS = {
+/** Where the preset labels keep the names of each axis's options. */
+export const FATE_OPTION_LABELS = {
   skills: "skillLists",
   allocation: "allocations",
   stress: "stress",
@@ -22,6 +23,6 @@ export async function loadFateTableSetupMessages(locale: string): Promise<Record
       : import("@skald/system-fate/data/fate-condensed/messages/v2-table-setup/en.json").then((module) => module.default),
     loadFatePresetLabels(zh ? "zh-TW" : "en"),
   ]);
-  const options = Object.fromEntries(Object.entries(LABEL_GROUPS).map(([axis, group]) => [axis, labels[group]]));
+  const options = Object.fromEntries(Object.entries(FATE_OPTION_LABELS).map(([axis, group]) => [axis, labels[group]]));
   return { fateTableSetup: { ...own.fateTableSetup, options, recipes: labels.recipes } };
 }

@@ -1,11 +1,24 @@
+export { STANDARD_SESSION_TABS } from "./domain/system-plugin";
 export type {
   BuiltinSystemRegistration,
+  CommonQuickDie,
   LockedTableOption,
+  SystemExportNotice,
+  SystemExportNotices,
   SystemMessages,
   SystemPlugin,
   SystemPresentation,
 } from "./domain/system-plugin";
+export { UnresolvedExportNotice } from "./domain/system-plugin";
+/** Plugins register their immutable, JSON-compatible template rules by slug. */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- declaration merging by plugins.
+export interface VersionedRuleProfiles {}
+export type TemplateSystemRules = Partial<VersionedRuleProfiles>;
+export type { AppKept } from "./domain/app-kept";
+export type { CalendarDefaults } from "./domain/calendar-defaults";
 export type { BuiltinLocalSystemData } from "./domain/builtin-local-system-data";
+export type { TemplateRulesEditorEntry, TemplateRulesEditorProps } from "./domain/template-rules";
+export { bindHostPort, defineHostPort, hostPortReader, type HostPort, type HostPortBinding, type HostPortReader } from "./domain/host-port";
 export {
   lockedWizardVariables,
   readSetupPolicy,
@@ -19,10 +32,14 @@ export {
   type TableSetupCharacterData,
   type TableSetupCharacterRecipe,
   type TableSetupCharacterRules,
+  type TableSetupPreparedApply,
   type TableSetupConfig,
   type TableSetupAfterSaveHook,
   type TableSetupAfterSaveInput,
   type TableSetupAfterSaveResult,
+  type TableSetupAfterSaveStep,
+  type TableSetupStepContext,
+  type TableSetupStepResult,
   type TableSetupEditorProps,
   type TableSetupIssue,
   type TableSetupItem,
@@ -32,8 +49,48 @@ export {
   type TableSetupSheetPort,
   type TableSetupStepSeed,
   type TableSetupValue,
+  type TableSetupVersionedRules,
   type TableSetupWizardSeed,
 } from "./domain/table-setup";
+export {
+  lockedSheetOption,
+  OPTION_TEMPLATE_ISSUE_CODES,
+  SHEET_OPTION_KINDS,
+  SHEET_OPTIONS_SCHEMA,
+  sheetOptionRef,
+  type OptionTemplateAdapter,
+  type OptionTemplateIssue,
+  type OptionTemplateIssueCode,
+  type OptionTemplateLoadInput,
+  type OptionTemplateLoadResult,
+  type OptionTemplateValues,
+  type OptionTemplateVersion,
+  type SheetOptionChoice,
+  type SheetOptionColumn,
+  type SheetOptionColumnType,
+  type SheetOptionCurrency,
+  type SheetOptionEditorProps,
+  type SheetOptionEncoder,
+  type SheetOptionKind,
+  type SheetOptionPreset,
+  type SheetOptionRecordField,
+  type SheetOptionRow,
+  type SheetOptionShapes,
+  type SheetOptionSlot,
+  type SheetOptionsPlugin,
+  type SheetOptionsPluginLoader,
+  type SheetOptionsSource,
+  type SheetOptionTarget,
+  type SheetOptionText,
+  type TableSetupOptions,
+} from "./domain/sheet-options";
+export type {
+  ScenarioSheetConversion,
+  ScenarioSheetConversionResult,
+  ScenarioSheetDiagnostic,
+  ScenarioSheetProvider,
+  ScenarioSheetRoll,
+} from "./domain/scenario-sheets";
 export {
   parseSceneBoardEnvelope,
   SCENE_BOARD_SCHEMA,
@@ -87,6 +144,7 @@ export {
   creativeCommonsLabel,
   localizePregenIndex,
   mergeSheetPatch,
+  originalIndexSchema,
   pregenIndexSchema,
   pregenSheetLocale,
   PREGENS_SCHEMA,
@@ -101,7 +159,143 @@ export {
   isSystemExtensionPart,
   NO_SYSTEM_EXTENSIONS,
   SYSTEM_EXTENSION_PARTS,
+  type SystemExtensionMap,
+  type SystemExtensionMysteryPack,
   type SystemExtensionPart,
   type SystemExtensionsPort,
   type SystemExtensionSummary,
 } from "./domain/system-extensions";
+export type {
+  TableReference,
+  TableReferenceBook,
+  TableReferenceGeneratorGroup,
+  TableReferenceGeneratorRoll,
+  TableReferenceGenerators,
+  TableReferenceLocale,
+  TableReferenceRegistration,
+  TableReferenceSection,
+} from "./domain/table-reference";
+export {
+  dieResults,
+  readRollTable,
+  rollDie,
+  rollTable,
+  rollTableProblems,
+  rowChances,
+  type RandomSource,
+  type RolledDie,
+  type RollTable,
+  type RollTableDie,
+  type RollTableResult,
+  type RollTableRow,
+} from "./domain/roll-tables";
+export {
+  memoryTableClocks,
+  type TableClockDraft,
+  type TableClocksPort,
+  type TableClocksPortError,
+  type TableClocksPortResult,
+  type TableProgressClock,
+} from "./domain/table-clocks-port";
+export type {
+  TableCreatureCatalogOption,
+  TableCreatureEntry,
+  TableCreatureFacet,
+  TableCreatureOptions,
+  TableCreaturesPort,
+} from "./domain/table-creatures-port";
+export {
+  classifyClaimCells,
+  claimCellState,
+  previewClaimMarks,
+  type ClaimCellKind,
+  type ClaimCellsState,
+  type ClaimCellStateName,
+  type ClaimMarkChange,
+  type ClaimMarksPreview,
+  type LocatedClaim,
+  type OrganizationClaimCell,
+  type OrganizationClaimsAdapter,
+  type OrganizationClaimsSummary,
+} from "./domain/organization-claims";
+export {
+  memoryTableMaps,
+  type TableMapClaimFilter,
+  type TableMapClaimRef,
+  type TableMapPlaceRef,
+  type TableMapsPort,
+  type TableMapsPortError,
+  type TableMapsPortResult,
+  type TableMapTarget,
+} from "./domain/table-maps-port";
+export {
+  memoryMapLayerProvider,
+  type MapAreaFeature,
+  type MapCardAction,
+  type MapCardTie,
+  type MapFeatureCard,
+  type MapEdgeFeature,
+  type MapFeature,
+  type MapFeatureAt,
+  type MapFeatureRef,
+  type MapLayerClaim,
+  type MapLayerContext,
+  type MapLayerContribution,
+  type MapLayerOrigin,
+  type MapLayerProvider,
+  type MapLayerSpec,
+  type MapLegendItem,
+  type MapNodeFeature,
+  type MapNodeStyle,
+  type MapStrokeStyle,
+} from "./domain/table-map-layers";
+export type {
+  TableFactionCatalogEntry,
+  TableFactionCatalogError,
+  TableFactionCatalogPort,
+  TableFactionCatalogResult,
+} from "./domain/table-faction-catalog";
+export type { TableSharedCharacter, TableSharedCharacters } from "./domain/table-shared-characters";
+export {
+  MAP_SOURCE_ORIGINS,
+  NO_TABLE_MAP_SOURCES,
+  SHARED_MAP_OWNER,
+  type MapSourceOrigin,
+  type MapSourceRef,
+  type TableMapSourceSummary,
+  type TableMapSourcesPort,
+} from "./domain/table-map-sources";
+export {
+  TRAVEL_MODE_GROUPS,
+  travelRulesProblems,
+  type TravelMode,
+  type TravelModeGroup,
+  type TravelPace,
+  type TravelRules,
+  type TravelText,
+} from "./domain/travel-rules";
+export { NO_PLACE_NOTES, type PlaceNotesPort, type DevicePlaceSection } from "./domain/place-notes";
+export type { RelationsMapWords, RelationsPresentation, RelationsTranslate } from "./domain/table-relations-presentation";
+export type { RelationAttribute, RelationsProfile, RelationTieType } from "./domain/table-relations";
+export {
+  TURN_MODES,
+  TURN_ORDER_PROFILE_FORMAT,
+  initiativeNotation,
+  initiativeValue,
+  turnModesFor,
+  turnModifierAdd,
+  validateTurnOrderProfile,
+  type CharacterInitiative,
+  type CharacterInitiativeReader,
+  type InitiativeDice,
+  type InitiativeSheet,
+  type TurnMode,
+  type TurnOrderProfile,
+  type TurnOrderRegistration,
+  type TurnRoundLabel,
+  type TurnSurprise,
+  type TurnTabLabel,
+} from "./domain/turn-order";
+
+export * from "./domain/mystery-rules";
+export * from "./domain/table-mysteries-port";

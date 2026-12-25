@@ -1,7 +1,9 @@
 "use client";
 
+import { copyListSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
+import { InlinePending } from "@skald/sheet-sdk/components/ui/inline-pending";
 import { BookOpen, ChevronDown } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@skald/sheet-sdk/lib/utils";
 import type { RollConfig } from "@skald/dice/roll-expression";
 import { EditSlot, usePlay } from "./play-context";
@@ -41,7 +43,7 @@ export function RuleRow({ row, list }: { row: Record<string, unknown>; list: str
               {pack && <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-normal text-muted-foreground">{t("features.pack")}</span>}
             </span>
             <span className="block text-sm text-muted-foreground group-open:hidden" data-play-summary>
-              {body.loading ? t("features.loading") : summary}
+              {body.loading ? <InlinePending label={t("features.loading")} showLabel /> : summary}
             </span>
           </span>
         </summary>
@@ -49,7 +51,7 @@ export function RuleRow({ row, list }: { row: Record<string, unknown>; list: str
           {body.text ? (
             <SnapshotText text={body.text} />
           ) : (
-            <p className="text-muted-foreground">{body.loading ? t("features.loading") : t("features.noText")}</p>
+            <p className="text-muted-foreground">{body.loading ? <InlinePending label={t("features.loading")} showLabel /> : t("features.noText")}</p>
           )}
           {(text(row.ref) || body.text) && (
             <button type="button" onClick={() => openReference(row)} className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 text-sm text-accent hover:bg-muted">
@@ -140,11 +142,12 @@ function ToolChips() {
 }
 
 function Training() {
+  const copyListPunctuation = copyListSeparator(useLocale());
   const t = useTranslations("play");
   const tField = useTranslations("field");
   const { values } = usePlay();
   const armor = (["armorLight", "armorMedium", "armorHeavy", "armorShields"] as const).filter((id) => values[id] === true).map((id) => tField(id));
-  const masteries = rows(values.weaponMasteries).map((row) => [text(row.name), text(row.mastery)].filter(Boolean).join(" · "));
+  const masteries = rows(values.weaponMasteries).map((row) => [text(row.name), text(row.mastery)].filter(Boolean).join(copyListPunctuation));
   const lines: Array<[string, string[] | "tools"]> = [
     [t("features.armor"), armor],
     [t("features.weapons"), text(values.weaponProficiencies) ? [text(values.weaponProficiencies)] : []],

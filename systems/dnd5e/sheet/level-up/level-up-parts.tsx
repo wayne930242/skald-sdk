@@ -39,8 +39,8 @@ function Choice({ id, value, label, description }: { id: string; value: string; 
 }
 
 /**
- * This level's hit point gain: the die's average or the roll plus the Constitution modifier
- * (UAT m6, m7), null while a roll has no valid result.
+ * This level's hit point gain: the die's average or the roll plus the Constitution modifier,
+ * null while a roll has no valid result.
  */
 export function hpGainText(
   t: (key: "gainAverage" | "gainRoll" | "plus" | "minus", values?: Record<string, string | number>) => string,
@@ -112,7 +112,7 @@ export function FeaturesSection({
   onToggle: (ref: string) => void;
   /** A note beside a feature (「額外攻擊不疊加」). */
   notes?: Readonly<Record<string, string>>;
-  /** The picked option of each feature that is a choice (UAT M4). */
+  /** The picked option of each feature that is a choice. */
   picks?: Readonly<Record<string, OptionPick | undefined>>;
   onPick?: (ref: string, pick: OptionPick | null) => void;
   /** The feats a `feat` choice offers (Fighting Style feats). */
@@ -154,7 +154,7 @@ function FeatureChoiceGroup({ feature, pick, onPick, feats }: { feature: LevelUp
   if (!choice) return null;
   const LATER = "";
   const named = (names: readonly string[]) => names.map((name) => ({ value: `named:${name}`, pick: { name } }));
-  // A Fighting Style: a feat, or an option the feature names instead (Ranger's Druidic Warrior, UAT F006).
+  // A Fighting Style: a feat, or an option the feature names instead (Ranger's Druidic Warrior).
   const options: Array<{ value: string; pick: OptionPick }> =
     choice.kind === "feature"
       ? choice.options.map((option) => ({ value: option.ref, pick: { ref: option.ref, name: option.name } }))
@@ -183,7 +183,7 @@ function FeatureChoiceGroup({ feature, pick, onPick, feats }: { feature: LevelUp
 export function SubclassSection({ plan, picked, onPick }: { plan: LevelUpPlan; picked: string | null; onPick: (ref: string | null) => void }) {
   const t = useTranslations("levelUp.subclass");
   const { known, choose, options } = plan.subclass;
-  // A known subclass with nothing new at this level needs no card (UAT m9).
+  // A known subclass with nothing new at this level needs no card.
   if (known && (plan.subclass.offers[known.ref] ?? []).length === 0) return null;
   if (known) {
     return (
@@ -224,7 +224,7 @@ export function AsiSection({ plan, draft, onChange }: { plan: LevelUpPlan; draft
     <Section title={t("title")} data-level-up-asi>
       <RadioGroup value={draft.kind} onValueChange={(kind) => onChange(kind === "abilities" ? { kind, increases: {} } : { kind: kind as "feat" | "later" })}>
         <Choice id="level-up-asi-abilities" value="abilities" label={t("abilities")} />
-        {/* The ± grid sits under its own option, not after the last one (UAT m9). */}
+        {/* The ± grid sits under its own option, not after the last one. */}
         {draft.kind === "abilities" && (
           <div className="space-y-1 pb-1 pl-6" data-level-up-asi-grid>
             <p className="text-xs text-muted-foreground" data-level-up-asi-points>{t("points", { used, total: asi.points })}</p>
@@ -267,7 +267,7 @@ export function SlotsSection({ slots, apply, onApply }: { slots: SlotsOffer | nu
   const t = useTranslations("levelUp.slots");
   if (!slots || !slots.changed) return null;
   const tableLines = slots.after.flatMap((after, index) => (after !== slots.before[index] ? [t("level", { level: index + 1, from: slots.before[index], to: after })] : []));
-  // A repair with an unchanged table (UAT F002): the sheet's totals to the target's.
+  // A repair with an unchanged table: the sheet's totals to the target's.
   const lines = tableLines.length > 0 ? tableLines : slots.after.flatMap((after, index) => (after !== slots.sheet.slots[index] ? [t("level", { level: index + 1, from: slots.sheet.slots[index], to: after })] : []));
   const pact = slots.pact;
   if (pact && (pact.before.slots !== pact.after.slots || pact.before.level !== pact.after.level)) {

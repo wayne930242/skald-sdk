@@ -1,7 +1,8 @@
 "use client";
 
+import { copyListSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { RollConfig } from "@skald/dice/roll-expression";
 import { useRollOptional } from "@skald/sheet-sdk/modules/rolls/ui/context/roll-context";
 import { OverrideMark } from "@skald/sheet-sdk/modules/character/ui/derived/override-mark";
@@ -13,7 +14,7 @@ import { TILE, TILE_LABEL, useEditTap } from "./vitals-styles";
 
 /**
  * Hit Point Dice in play: the vitals bar's block (one 使用生命骰 for one die size, a chip per size
- * for several) and the phone's compact tile, which stacks the pools one per line (UAT M11) so a
+ * for several) and the phone's compact tile, which stacks the pools one per line so a
  * multiclass "d10 3/3 · d6 1/1" no longer runs over its neighbours.
  */
 
@@ -71,7 +72,7 @@ export function HitDiceBlock() {
           {t("hitDice.use")}
         </button>
       ) : (
-        // Several die sizes (UAT m16): one compact chip per size, "d10 3/5", so the player picks which
+        // Several die sizes: one compact chip per size, "d10 3/5", so the player picks which
         // die to spend; the counts sit in the chip rather than in a summary above it.
         <div className="flex flex-wrap gap-1.5">
           {pools.map((pool) => (
@@ -98,14 +99,15 @@ export function HitDiceBlock() {
 const USE_DIE =
   "min-h-11 rounded-lg border border-border bg-muted/50 px-3 text-sm font-medium transition-colors hover:bg-muted disabled:opacity-50 disabled:hover:bg-muted/50 sm:min-h-10";
 
-/** One pool: "3/5"; several on one line: "d10 3/5 · d6 1/2". */
-export function hitDiceSummary(pools: HitDicePool[]): string {
+/** One pool: "3/5"; several on one line: "d10 3/5, d6 1/2". */
+export function hitDiceSummary(pools: HitDicePool[], locale = "en"): string {
   if (pools.length === 1) return `${pools[0].left}/${pools[0].max}`;
-  return pools.map((pool) => `d${pool.faces} ${pool.left}/${pool.max}`).join(" · ");
+  return pools.map((pool) => `d${pool.faces} ${pool.left}/${pool.max}`).join(copyListSeparator(locale));
 }
 
 /** The phone's 生命骰 tile with several die sizes: one line per pool, smaller when a line is long. */
 export function CompactHitDiceTile({ pools }: { pools: HitDicePool[] }) {
+  const locale = useLocale();
   const t = useTranslations("play");
   const label = t("hitDice.short");
   const edit = useEditTap("hitDice", label);
@@ -129,7 +131,7 @@ export function CompactHitDiceTile({ pools }: { pools: HitDicePool[] }) {
       {content}
     </button>
   ) : (
-    <div className={TILE} data-play-stat="hit-dice" aria-label={`${label} ${lines.join(", ")}`} role="group">
+    <div className={TILE} data-play-stat="hit-dice" aria-label={`${label} ${lines.join(copyListSeparator(locale))}`} role="group">
       {content}
     </div>
   );

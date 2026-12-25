@@ -1,6 +1,8 @@
 "use client";
 
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { InlinePending } from "@skald/sheet-sdk/components/ui/inline-pending";
+import { PanelSkeleton } from "@skald/sheet-sdk/components/skeletons/panel-skeleton";
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { PawPrint } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@skald/sheet-sdk/components/ui/badge";
@@ -14,8 +16,9 @@ import { slugId, splitRef, type DndKind } from "../reference/tags";
 import { useReferenceRenderContext } from "./reference-intl";
 import { useIndexRows, type IndexName } from "./use-index-rows";
 import type { ReferenceContextValue } from "./use-reference-context";
+import { retryableLazy } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
 
-const StatBlock = lazy(() => import("../reference/stat-block").then((module) => ({ default: module.StatBlock })));
+const StatBlock = retryableLazy(() => import("../reference/stat-block").then((module) => ({ default: module.StatBlock })));
 
 /** A monster browser filter a view can open with (Wild Shape: beasts up to CR 1/4). */
 export interface MonsterPreset {
@@ -213,7 +216,7 @@ function IncludedEntry({ refId, ...options }: ViewOptions & { refId: string }) {
       {value ? (
         <ReferenceView resolved={value} showSrd={showSrd} onShowSrdChange={setShowSrd} embedded {...options} trail={[...trail, refId]} />
       ) : (
-        loading || !near ? <p className="text-xs text-muted-foreground">{t("loading")}</p> : null
+        loading || !near ? <InlinePending showLabel className="text-xs text-muted-foreground" label={t("loading")} /> : null
       )}
     </div>
   );
@@ -365,7 +368,7 @@ export function ReferenceView({ resolved, showSrd, onShowSrdChange, embedded = f
   let body: ReactNode;
   if (resolved.kind === "creature") {
     body = (
-      <Suspense fallback={<p className="text-sm text-muted-foreground">{tRef("loading")}</p>}>
+      <Suspense fallback={<PanelSkeleton label={tRef("loading")} />}>
         <StatBlock meta={meta} blocks={blocks} context={render} nameOf={nameOf} renderBlock={(block) => <Block block={block} context={render} />} />
       </Suspense>
     );

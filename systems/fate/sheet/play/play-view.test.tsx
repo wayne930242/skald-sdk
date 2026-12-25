@@ -386,7 +386,7 @@ describe("Fate B play view", () => {
     expect(band).toHaveAttribute("tabindex", "0");
     expect(band).toHaveAccessibleName("形象");
     expect(band.className).toMatch(/overflow-x-auto/);
-    for (const target of view().querySelectorAll("button")) expect(target.className).toMatch(/min-h-11|size-11|h-11/);
+    for (const target of view().querySelectorAll("button")) expect(target.className).toMatch(/min-h-11|size-11|h-11|touch:target-44/);
 
     const edit = within(card("trouble")).getByRole("button", { name: "編輯麻煩" });
     edit.focus();

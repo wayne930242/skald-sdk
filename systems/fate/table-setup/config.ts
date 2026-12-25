@@ -55,6 +55,11 @@ export function emptyFateTableSetup(): FateTableSetupConfig {
   return { selection: {}, overrides: {} };
 }
 
+/** The part sets at least one item (an axis or a point number). */
+export function hasFateItems(config: FateTableSetupConfig): boolean {
+  return Object.keys(config.selection).length > 0 || Object.keys(config.overrides).length > 0;
+}
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 const isPolicy = (value: unknown): value is TableSetupPolicy => value === "locked" || value === "default";
@@ -122,22 +127,20 @@ export function summarizeFateTableSetup(config: FateTableSetupConfig): TableSetu
   return items;
 }
 
-export interface FateTableSetupLocks {
-  readonly axes: Readonly<Partial<Record<FatePresetAxis, string>>>;
-  readonly overrides: Readonly<Partial<Record<FatePointOverride, number>>>;
-}
-
-/** The locked items and their values (D1, D2): what a table copy's recipe dialog cannot change. */
-export function fateTableSetupLocks(config: FateTableSetupConfig): FateTableSetupLocks {
-  const axes: Partial<Record<FatePresetAxis, string>> = {};
-  const overrides: Partial<Record<FatePointOverride, number>> = {};
+/**
+ * An older setup's Fate part as the template's option values (ADR 0031, W3): each axis set to a
+ * catalog option becomes that axis slot's pick, each point number its number slot, with the same
+ * policy. Nothing it holds is lost: the older part only ever named catalog options.
+ */
+export function fateLegacyOptions(config: FateTableSetupConfig): Record<string, TableSetupValue> {
+  const values: Record<string, TableSetupValue> = {};
   for (const axis of FATE_PRESET_AXES) {
     const item = config.selection[axis];
-    if (item?.policy === "locked") axes[axis] = item.value;
+    if (item) values[axis] = { value: { option: item.value }, policy: item.policy };
   }
   for (const key of FATE_POINT_OVERRIDES) {
     const item = config.overrides[key];
-    if (item?.policy === "locked") overrides[key] = item.value;
+    if (item) values[key] = { value: item.value, policy: item.policy };
   }
-  return { axes, overrides };
+  return values;
 }

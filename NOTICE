@@ -67,6 +67,34 @@ Portions of this work are based on Fateful Concepts: Hacking Contests by Ryan Ma
 Traditional Chinese translation © Wei Hung, licensed CC-BY-3.0.
 
 ================================================================================
+Sample scenarios
+================================================================================
+
+The two sample scenarios are not Apache-licensed, their maps and character sheets included. Each
+keeps the licence below; its scenario.yaml gives the source, the licence links and the changes.
+ShareAlike: share an adapted version of either under the same licence, or one that Creative Commons
+lists as compatible.
+
+scenarios/examples/dnd-aid-the-elderly (CC BY-SA 4.0)
+"Aid the Elderly", Copyright 2024 Tino Didriksen (https://tinodidriksen.com/).
+Adapted, translated into Traditional Chinese and mapped by Skald, under the licence of the
+original: https://creativecommons.org/licenses/by-sa/4.0/
+Rules and stat blocks are adapted from the SRD 5.2.1 (above).
+
+scenarios/examples/coc-in-a-different-light (CC BY-NC-SA 4.0)
+"In A Different Light" by Dean Engelhardt, Chaosium Digest, Volume 29, Number 12 (January 2000),
+from release 1.0b by Cthulhu Reborn (https://cthulhureborn.wordpress.com/).
+The original names no licence version; 3.0 is inferred from the publisher's site:
+https://creativecommons.org/licenses/by-nc-sa/3.0/
+Adapted for seventh edition, translated into Traditional Chinese and mapped by Skald:
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+NonCommercial: before any commercial use of this repository, remove this folder and the "coc" example
+in apps/previewer/app/[locale]/scenario/page.tsx and apps/previewer/lib/scenario/{trial,previewer}.tsx.
+Call of Cthulhu is a trademark of Chaosium Inc., named for compatibility only. This project is not
+affiliated with or endorsed by Chaosium Inc.
+
+================================================================================
 Game-Icons.net
 ================================================================================
 
@@ -116,6 +144,21 @@ Authors who released their icons under CC0 1.0 or into the public domain, listed
   - zeromancer (2)
 
 Total: 36 authors, 4133 icons.
+
+================================================================================
+Handout fonts
+================================================================================
+
+The papers of the handouts use three fonts under the SIL Open Font License 1.1
+(https://openfontlicense.org). Their files are not in this repository: they are installed from npm,
+each package with the full licence, and a build of the previewer includes them unmodified.
+
+  - Iansui (@fontsource/iansui)
+    Copyright 2025 The Iansui Project Authors (https://github.com/ButTaiwan/iansui)
+  - Courier Prime (@fontsource/courier-prime)
+    Copyright 2015 The Courier Prime Project Authors (https://github.com/quoteunquoteapps/CourierPrime)
+  - Instrument Serif (@fontsource/instrument-serif)
+    Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
 
 ================================================================================
 shadcn/ui

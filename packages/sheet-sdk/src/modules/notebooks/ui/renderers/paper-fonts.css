@@ -1,0 +1,4 @@
+/* The faces of the papers (paper.css). Keep the unicode-range subsets: a page downloads only the glyph ranges it renders. */
+@import "@fontsource/iansui/400.css";
+@import "@fontsource/courier-prime/400.css";
+@import "@fontsource/courier-prime/700.css";

@@ -164,7 +164,7 @@ describe("starting shop (plan-uat2 §3.5, D1 = A)", () => {
     const shop = await screen.findByRole("dialog", { name: "商店" });
     fireEvent.change(within(shop).getByRole("textbox", { name: "搜尋物品" }), { target: { value: "板甲" } });
     fireEvent.click(within(shop).getByRole("button", { name: "多買一個板甲" }));
-    expect(within(shop).getByText("・錢幣不足")).toBeInTheDocument();
+    expect(within(shop).getByText("，錢幣不足")).toBeInTheDocument();
     expect(within(shop).getByRole("button", { name: "購買" })).toBeDisabled();
   });
 });

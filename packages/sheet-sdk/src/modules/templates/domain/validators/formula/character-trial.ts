@@ -18,7 +18,7 @@ export function evaluateValidatedCharacterFormulas(
   lookups?: FormulaLookupTables,
   inputDefaults?: Readonly<Record<string, unknown>>,
 ): FormulaLifecycleResult {
-  const values = buildCharacterFormulaValues(withInputDefaults(character.data, inputDefaults));
+  const values = buildCharacterFormulaValues(withInputDefaults(character.data, inputDefaults), programs);
   const characterPrograms = programs.filter(
     (program) => program.location.scope === "character",
   );

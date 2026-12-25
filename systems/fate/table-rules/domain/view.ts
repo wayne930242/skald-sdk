@@ -70,7 +70,8 @@ export interface FateCompelOffer {
   readonly id: string;
   readonly sceneId: string;
   readonly targetCharacterId: string;
-  readonly targetUserId: string;
+  /** null: that account was deleted. */
+  readonly targetUserId: string | null;
   readonly aspect: FateAspectRef;
   readonly trouble: string;
   readonly status: FateCompelStatus;
@@ -230,7 +231,7 @@ function offer(value: unknown, path: string): FateCompelOffer {
     id: text(row.id, `${path}.id`),
     sceneId: text(row.sceneId, `${path}.sceneId`),
     targetCharacterId: text(row.targetCharacterId, `${path}.targetCharacterId`),
-    targetUserId: text(row.targetUserId, `${path}.targetUserId`),
+    targetUserId: nullableText(row.targetUserId, `${path}.targetUserId`),
     aspect: aspectRef(row.aspect, `${path}.aspect`),
     trouble: text(row.trouble, `${path}.trouble`),
     status: oneOf(row.status, compelStatuses, `${path}.status`),

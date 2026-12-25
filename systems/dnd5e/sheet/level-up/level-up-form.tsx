@@ -16,7 +16,7 @@ import { offeredFeatures, slotsDefaultOn, slotsFor, type LevelUpPlan } from "./p
 import { GainsSection, PrerequisiteSection, UnarmoredSection, type GainsDraft } from "./level-up-multiclass";
 import { AsiSection, ColumnsSection, FeaturesSection, HpSection, SlotsSection, SpellsSection, SubclassSection, hpGainText, type AsiDraft, type HpDraft, type OptionPick } from "./level-up-parts";
 
-/** The level-up dialog's form: one scrollable body and a footer that stays in view (UAT M1). */
+/** The level-up dialog's form: one scrollable body and a footer that stays in view. */
 
 export type Applied = {
   level: number;
@@ -55,7 +55,7 @@ export function LevelUpShell({
       <div className="-mx-1 min-h-0 flex-1 space-y-3 overflow-y-auto px-1 pb-1" data-level-up-body>
         {children}
       </div>
-      <div className="shrink-0 space-y-2 border-t border-border pt-3" data-level-up-footer>
+      <div className="shrink-0 space-y-2 border-t border-border pt-3" data-level-up-footer data-mini-clear="">
         {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
         <div className="flex flex-wrap items-center justify-end gap-2">
           {blocked && (
@@ -164,7 +164,7 @@ export function LevelUpForm({
   const conMod = Math.floor((num(request.current().con, 10) - 10) / 2);
   const hpGain = hpGainText(tHp, hp.mode === "roll" ? (hpReady ? { roll: rolled } : null) : { average: plan.hp.average }, conMod);
 
-  /** What the run changed, for the result screen (UAT m8). */
+  /** What the run changed, for the result screen. */
   const summarize = (before: Record<string, unknown>, after: Record<string, unknown>): string[] => {
     const lines: string[] = [];
     if (plan.newClass) lines.push(t("result.newClass", { name: plan.newClass.name }));

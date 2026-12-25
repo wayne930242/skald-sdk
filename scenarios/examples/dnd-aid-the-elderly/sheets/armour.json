@@ -1,0 +1,12 @@
+{
+  "system": "dnd5e-2024",
+  "data": {
+    "species": "活化護甲 / Animated Armor", "alignment": "unaligned",
+    "str": 14, "dex": 11, "con": 13, "int": 1, "wis": 3, "cha": 1,
+    "speed": 25, "acMisc": 8, "hpMaxMisc": 24, "initiativeMisc": 2,
+    "features": [
+      { "id": "feature_guard", "name": "攔路 / Bar the way", "origin": "custom", "text": "伸手攔人，不攻擊。力量或敏捷 DC 20 可通過。No attack. Pass with DC 20 Strength or Dexterity." }
+    ],
+    "notes": "護甲等級 AC 18 · 生命值 HP 33 · 盲視 Blindsight 60 ft.\n免疫毒素、心靈傷害、魅惑、耳聾、力竭、恐懼、麻痺、石化、中毒。Immune to Poison, Psychic, Charmed, Deafened, Exhaustion, Frightened, Paralyzed, Petrified and Poisoned."
+  }
+}

@@ -20,6 +20,8 @@ const Toaster = ({ className, toastOptions, ...props }: ToasterProps) => {
     <Sonner
       theme={theme as ToasterProps["theme"]}
       className={cn("toaster group print:hidden", className)}
+      // Phones: toasts sit above the bottom action bars (a sheet's 「我好了」, the chat composer).
+      mobileOffset={{ bottom: "calc(5rem + env(safe-area-inset-bottom))" }}
       toastOptions={{ closeButtonAriaLabel: t("closeToast"), ...toastOptions }}
       icons={{
         success: <CircleCheckIcon className="size-4" />,

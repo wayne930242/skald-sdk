@@ -1,3 +1,4 @@
+import { copyListSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
 import type { FateCharacterData, FateStuntRow } from "../../domain/character";
 import { checkFateStuntPurchase, useFateStunt as consumeStunt } from "../../domain/lifecycle";
 import {
@@ -59,7 +60,7 @@ export function markUsed(card: FateCharacterData, id: string, editable: boolean)
     rows.map((row) => (row.id === id ? { ...row, ...result.patch } : row)),
   );
 }
-export function stuntProse(row: FateStuntRow) {
+export function stuntProse(row: FateStuntRow, locale = "en") {
   return (
     row.customText ??
     [
@@ -71,6 +72,6 @@ export function stuntProse(row: FateStuntRow) {
       row.limit ?? row.limitation,
     ]
       .filter(Boolean)
-      .join(" · ")
+      .join(copyListSeparator(locale))
   );
 }

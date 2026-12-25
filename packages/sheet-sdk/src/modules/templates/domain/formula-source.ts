@@ -8,13 +8,13 @@ import {
   suggestingItems,
 } from "@skald/sheet-sdk/modules/character/conditions";
 
-export type TemplateDraftSource = { [key: string]: Json | undefined };
+export type TemplateDraftSource = { [key: string]: Json | undefined; systemRules?: import("@skald/sheet-sdk/modules/systems").TemplateSystemRules };
 
 function isObject(value: Json | undefined): value is TemplateDraftSource {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isFormulaDefinition(value: Json): value is Json & FormulaSourceDefinition {
+export function isFormulaDefinition(value: Json): value is Json & FormulaSourceDefinition {
   if (!isObject(value)) return false;
   return (
     typeof value.id === "string" &&
@@ -25,7 +25,7 @@ function isFormulaDefinition(value: Json): value is Json & FormulaSourceDefiniti
   );
 }
 
-function formulaFieldId(path: string): string {
+export function formulaFieldId(path: string): string {
   return path.replace(/[^A-Za-z0-9_-]+/g, "_");
 }
 
@@ -158,4 +158,84 @@ export function buildTemplateDraftSource(
       ] as unknown as Json,
     },
   };
+}
+
+type JsonRecord = { [key: string]: Json | undefined };
+/** A draft source as the editor holds it. */
+export type FormulaDraft = Readonly<JsonRecord>;
+
+export function asRecord(value: Json | undefined): JsonRecord | undefined {
+  return isObject(value) ? value : undefined;
+}
+
+/**
+ * The schema as `buildTemplateDraftSource` reads it, with every value it dereferences checked:
+ * a malformed draft is the validators' to report, not a reason to throw here. A computed field
+ * with a `formula` string, empty included, owns its formula; one without a `formula` is left out,
+ * so a definition written for it stays the formula.
+ */
+function formulaSchemaView(schema: JsonRecord): Schema | null {
+  const fields = asRecord(schema.fields);
+  if (!fields) return null;
+  const holdsFormula = (field: JsonRecord) => typeof field.formula === "string";
+  const view: Record<string, JsonRecord> = {};
+  for (const [key, raw] of Object.entries(fields)) {
+    const field = asRecord(raw);
+    if (!field || typeof field.type !== "string") continue;
+    const id = typeof field.id === "string" ? field.id : key;
+    if (field.type === "computed") {
+      if (holdsFormula(field)) view[key] = { ...field, id };
+    } else if (field.type === "list") {
+      const rowTemplate = asRecord(field.rowTemplate) ?? {};
+      const children = (Array.isArray(rowTemplate.children) ? rowTemplate.children : []).flatMap((rawChild) => {
+        const child = asRecord(rawChild);
+        if (!child || typeof child.id !== "string" || (child.type === "computed" && !holdsFormula(child))) return [];
+        return [child];
+      });
+      view[key] = { ...field, id, rowTemplate: { ...rowTemplate, children } };
+    } else view[key] = { ...field, id };
+  }
+  const computed = Object.fromEntries(Object.entries(asRecord(schema.computed) ?? {})
+    .filter(([, config]) => typeof asRecord(config)?.formula === "string"));
+  const validations = (Array.isArray(schema.validations) ? schema.validations : [])
+    .filter((rule) => isObject(rule) && typeof rule.id === "string" && typeof rule.rule === "string");
+  return { ...schema, fields: view, computed, validations } as unknown as Schema;
+}
+
+export function writtenDefinitions(source: FormulaDraft): readonly Json[] {
+  const definitions = asRecord(source.formulas)?.definitions;
+  return Array.isArray(definitions) ? definitions : [];
+}
+
+/**
+ * `definitions` as `written` lists them when the same formulas are there: the schema's key order is
+ * the database's, not the author's. With one more or one less, the order they were built in.
+ */
+function inWrittenOrder(definitions: readonly Json[], written: readonly Json[]): Json[] {
+  // A definition kept as written is the same object; a regenerated one is found by its id.
+  const places = new Map<unknown, number>(written.flatMap((definition, index) => [[definition, index], [asRecord(definition)?.id, index]]));
+  const placed = definitions.map((definition) => ({ definition, place: places.get(definition) ?? places.get(asRecord(definition)?.id ?? null) }));
+  if (definitions.length !== written.length || placed.some(({ place }) => place === undefined)) return [...definitions];
+  return placed.sort((left, right) => left.place! - right.place!).map(({ definition }) => definition);
+}
+
+/**
+ * The draft with the formulas its schema holds (computed fields with a `formula`, list-row ones, schema
+ * validations, conditions suggestions, `schema.computed`) regenerated from the schema, as the Trial
+ * does with `buildTemplateDraftSource`: the schema is their one source, so a formula changed or
+ * added in the Layout tab is the one Validate compiles. Other definitions stay as written. Returns
+ * the same object when nothing changes, and leaves malformed `formulas` for the validator to report.
+ * `written` gives the order to keep when the caller has already taken a definition out.
+ */
+export function withSchemaFormulas<T extends FormulaDraft>(source: T, written: readonly Json[] = writtenDefinitions(source)): T {
+  const schema = asRecord(source.schema);
+  const template = asRecord(source.template);
+  const view = schema && template ? formulaSchemaView(schema) : null;
+  if (!view) return source;
+  const formulas = asRecord(source.formulas);
+  if (source.formulas !== undefined && (!formulas || !Array.isArray(formulas.definitions))) return source;
+  const built = buildTemplateDraftSource(source as TemplateDraftSource, view, template as unknown as Template);
+  const definitions = inWrittenOrder((asRecord(built.formulas)?.definitions ?? []) as Json[], written);
+  if (!formulas) return definitions.length === 0 ? source : { ...source, formulas: { language: FORMULA_LANGUAGE, definitions } };
+  return JSON.stringify(definitions) === JSON.stringify(formulas.definitions) ? source : { ...source, formulas: { ...formulas, definitions } };
 }

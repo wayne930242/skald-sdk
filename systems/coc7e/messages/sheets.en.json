@@ -1,0 +1,132 @@
+{
+  "cocSheets": {
+    "undo": "Undo",
+    "hp": {
+      "title": "Hit Points",
+      "description": "Take damage or heal Hit Points",
+      "current": "HP {current} / {max}",
+      "mode": {
+        "label": "Damage or healing",
+        "damage": "Take damage",
+        "heal": "Heal"
+      },
+      "amount": {
+        "damage": "Damage",
+        "heal": "Healing"
+      },
+      "decrease": "Minus 1",
+      "increase": "Plus 1",
+      "diceHint": "Dice work too, e.g. 1D6+1",
+      "invalid": "Enter a number or dice, e.g. 6 or 1D6+1",
+      "roll": "Roll {dice}",
+      "rollDamage": "Damage {dice}",
+      "rollHeal": "Healing {dice}",
+      "preview": "HP {before} → {after}",
+      "major": {
+        "death": "One hit ≥ max HP: death by the core rulebook (the Keeper rules)",
+        "title": "One hit of {amount} ≥ half max HP ({threshold})",
+        "body": "Major wound: fall prone and roll CON, unconscious on a failure",
+        "mark": "Mark major wound",
+        "already": "Already has a major wound",
+        "con": "Roll CON {value} after applying",
+        "conMoot": {
+          "zero": "HP 0 knocks out: no CON roll",
+          "unconscious": "Already unconscious: no CON roll"
+        }
+      },
+      "notes": {
+        "zero": "HP 0: unconscious without a major wound, dying with one",
+        "armor": "Damage below 0 is not recorded; subtract armor first",
+        "readOnly": "This sheet is read-only; nothing can be applied.",
+        "heal": {
+          "ordinary": "Heals up to max HP",
+          "major-wound-recovery": "Major wound recovery: the wound clears at half max HP or more",
+          "medicine-after-stabilization": "Successful Medicine: dying ends and the rolled HP return",
+          "dying": "A dying investigator needs First Aid to stabilize before Medicine can heal"
+        }
+      },
+      "apply": {
+        "damage": "Apply: HP {amount, plural, =0 {0} other {−#}}",
+        "heal": "Apply: HP +{amount}"
+      },
+      "conLabel": "CON (major wound)",
+      "separator": ", ",
+      "status": {
+        "majorWound": "Major wound",
+        "unconscious": "Unconscious",
+        "dying": "Dying"
+      },
+      "toast": {
+        "damage": "HP {before} → {after}",
+        "heal": "HP {before} → {after}"
+      },
+      "chat": {
+        "damage": "Damage {amount}: HP {before} → {after}",
+        "heal": "Healed {amount}: HP {before} → {after}",
+        "undo": "Undone: HP {before} → {after}",
+        "unconscious": "CON failed: unconscious"
+      }
+    },
+    "dying": {
+      "title": "Dying",
+      "body": "Roll CON at the end of every round; a failure means death. A successful First Aid stabilizes them: then roll once an hour.",
+      "stableTitle": "Dying (stabilized)",
+      "stableBody": "Stabilized by First Aid: roll CON once an hour; a failure means death. Successful Medicine (HP healed) ends dying.",
+      "rollCon": "Roll CON {value}",
+      "conLabel": "CON (dying)",
+      "stabilize": "Stabilized",
+      "stabilizedToast": "First Aid stabilization recorded"
+    },
+    "improvement": {
+      "title": "Improvement",
+      "count": "{count, plural, one {# tick} other {# ticks}}",
+      "close": "Close",
+      "rule": "Roll 1D100: above the skill, or 96 or more, succeeds",
+      "mode": {
+        "label": "Improvement",
+        "d10": "Success: +1D10"
+      },
+      "listLabel": "Improvement checks",
+      "empty": "No skill is ticked for improvement. Tick a skill after a successful check.",
+      "row": {
+        "success": "Rolled {check} > {before}, success",
+        "success96": "Rolled {check} (96+), success",
+        "failure": "Rolled {check} ≤ {before}, no improvement",
+        "d10": "1D10 → +{gain}",
+        "san": "reached 90: +{amount} SAN",
+        "change": "{before} → {after}"
+      },
+      "dot": ", ",
+      "separator": ", ",
+      "summary": "{improved} improved; applying clears all {marked} ticks",
+      "sanNote": "A skill reaching 90 also gains 2D6 SAN",
+      "apply": "Apply {count, plural, one {# improvement} other {# improvements}}",
+      "applyNone": "Clear {count, plural, one {# tick} other {# ticks}}",
+      "cancel": "Cancel, don't apply",
+      "readOnly": "This sheet is read-only; nothing can be applied.",
+      "stale": "A skill changed after the roll; open Improvement again.",
+      "toast": {
+        "applied": "{count, plural, one {# improvement} other {# improvements}} applied",
+        "cleared": "{count, plural, one {# tick} other {# ticks}} cleared"
+      },
+      "chat": {
+        "itemSuccess": "{name} rolled {check}: {before}→{after}",
+        "itemFailure": "{name} rolled {check}: {before}, no gain",
+        "applied": "Improvement: {list}",
+        "san": "SAN +{amount}",
+        "undo": "Improvement undone"
+      }
+    },
+    "cancel": "Cancel",
+    "reset": {
+      "day": {
+        "title": "Start a new day?",
+        "body": "Today's SAN loss (−{loss}) goes back to 0; the indefinite insanity threshold now counts from the current SAN. Insanity statuses stay.",
+        "confirm": "Start a new day",
+        "done": "New day started",
+        "chat": "New day: today's SAN loss −{loss} reset",
+        "chatUndo": "New day undone: today's SAN loss back to −{loss}"
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@ import type { ReferenceContextValue } from "../../use-reference-context";
 import { loadSnapshotLabels } from "../snapshot-labels";
 import { catalogName, displayName } from "../row-text";
 
-/** A named choice's pick on a built-in feature row (UAT F005): "Feature: Option" in the viewer's locale. */
+/** A named choice's pick on a built-in feature row: "Feature: Option" in the viewer's locale. */
 
 // Made-up names; the pattern stands for the viewer's catalog (a full-width colon, as zh-TW writes it).
 const names = { subclassFeature: { "made-up/sub/prey-l3": "虛構特性" } } as PrintNaming["names"];

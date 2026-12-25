@@ -14,7 +14,7 @@ import type { ReferenceContextValue } from "../use-reference-context";
 
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 vi.mock("../../reference/load-corpus", async () => ({
-  loadReferenceMessages: async () => (await import("@skald/system-dnd5e/data/dnd5e-2024/messages/reference/zh-TW.json")).default,
+  loadReferenceMessages: Object.assign(async () => (await import("@skald/system-dnd5e/data/dnd5e-2024/messages/reference/zh-TW.json")).default, { retry: () => {} }),
   loadEnglishCorpus: async (part: string) =>
     part === "baseItem" ? { "baseItem:dagger": { meta: { type: "M" } }, "baseItem:chain-mail": { meta: { type: "HA" } } } : {},
 }));
@@ -105,7 +105,7 @@ describe("the compendium's start (plan-uat2 §3.2)", () => {
     await open({ tab: "equipment", category: "weapon", intent: "attack" });
     expect(selected()).toBe("裝備");
     await waitFor(() => expect(listed()).toEqual(["baseItem:dagger"]));
-    expect(screen.getByRole("button", { name: "加為攻擊 · 匕首" })).toHaveAttribute("data-main-action", "true");
+    expect(screen.getByRole("button", { name: "加為攻擊，匕首" })).toHaveAttribute("data-main-action", "true");
   });
 
   it.skipIf(zhWithheld("messages/zh-TW.json"))("reports a tab change, so the toolbar can reopen on it", async () => {

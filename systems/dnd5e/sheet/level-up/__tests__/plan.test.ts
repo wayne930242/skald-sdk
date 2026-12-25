@@ -5,7 +5,7 @@ import { builtinClassInfo, sheet } from "./class-info";
 const refs = (features: ReadonlyArray<{ ref: string }>) => features.map((feature) => feature.ref).sort();
 
 describe("levelUpPlan (phase 2b §4.1)", () => {
-  it("counts only the class's own spells: a background or species spell is not a Ranger spell (UAT m14)", async () => {
+  it("counts only the class's own spells: a background or species spell is not a Ranger spell", async () => {
     const ranger = await builtinClassInfo("ranger");
     const spells = [
       { id: "s1", name: "Cure Wounds", level: 1, prepared: true, source: "class" },

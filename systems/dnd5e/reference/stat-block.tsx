@@ -3,6 +3,7 @@
 import { Fragment, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@skald/sheet-sdk/lib/utils";
+import { copyClauseSeparator, copyListSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
 import { InlineText as Inline, type EntriesRenderContext } from "./entries-renderer";
 import type { LocalizedBlock } from "./sources";
 import { slugId } from "./tags";
@@ -53,6 +54,7 @@ export function StatBlock({ meta, blocks, context, renderBlock, nameOf, classNam
   const has = (key: string) => t.has(key as never);
   const code = (group: string, value: string) => (has(`${group}.${value}`) ? t(`${group}.${value}` as never) : value);
   const locale = useLocale();
+  const sep = copyListSeparator(locale);
   const or = (values: string[]) => new Intl.ListFormat(locale, { type: "disjunction" }).format(values);
   const feet = (value: unknown) => t("feet", { value: String(value) });
 
@@ -71,12 +73,11 @@ export function StatBlock({ meta, blocks, context, renderBlock, nameOf, classNam
       return t("swarm", { size: sizes, swarmSize: code("size", type.swarmSize), type: code("swarmType", String(base)) });
     }
     const tags = array(type.tags).map((tag) => code("creatureTag", String(tag)));
-    return tags.length > 0 ? `${name} (${tags.join(", ")})` : name;
+    return tags.length > 0 ? `${name} (${tags.join(sep)})` : name;
   })();
   const isSwarm = isRecord(meta.type) && typeof meta.type.swarmSize === "string";
   const alignment = code("alignment", array(meta.alignment).join("") || "U");
   const subtitle = t("subtitle", { type: isSwarm ? typeText : t("sizedType", { size: sizes, type: typeText }), alignment });
-  const sep = t("sep");
 
   const ac = array(meta.ac).map((value) => (typeof value === "number" ? String(value) : isRecord(value) ? String(value.special ?? value.ac ?? "") : ""));
   const initiative = typeof meta.initiative === "number" ? `${signed(meta.initiative)} (${10 + meta.initiative})` : undefined;
@@ -189,27 +190,31 @@ export function StatBlock({ meta, blocks, context, renderBlock, nameOf, classNam
       {subtitle && <p className="italic text-muted-foreground" data-stat-subtitle>{subtitle}</p>}
       <div className="space-y-0.5 border-y py-1.5">
         <div className="flex flex-wrap gap-x-4">
-          <Line label={t("ac")}>{ac.join(", ")}</Line>
+          <Line label={t("ac")}>{ac.join(sep)}</Line>
           {initiative && <Line label={t("initiative")}>{initiative}</Line>}
         </div>
         <Line label={t("hp")}>{hp}</Line>
         <Line label={t("speed")}>{speed}</Line>
       </div>
-      <div className="grid grid-cols-1 gap-x-3 gap-y-0.5 sm:grid-cols-3" data-stat-abilities>
+      <table className="w-full table-fixed text-center tabular-nums" data-stat-abilities>
+        <thead className="text-xs text-muted-foreground"><tr>
+          <th scope="col" className="text-left">{t("abilityLabel")}</th><th scope="col">{t("score")}</th>
+          <th scope="col">{t("mod")}</th><th scope="col">{t("save")}</th>
+        </tr></thead>
+        <tbody>
         {ABILITIES.map((ability) => {
           const score = typeof abilities[ability] === "number" ? (abilities[ability] as number) : 10;
           const mod = signed(modifier(score));
           const save = typeof saves[ability] === "string" ? String(saves[ability]).replace(/^-/, "−") : mod;
           return (
-            <div key={ability} className="grid grid-cols-[3rem_2.25rem_2.5rem_2.5rem] items-baseline rounded bg-muted/40 px-1.5 py-0.5 tabular-nums" data-ability={ability}>
-              <span className="font-semibold">{t(`ability.${ability}`)}</span>
-              <span>{score}</span>
-              <span title={t("mod")}>{mod}</span>
-              <span title={t("save")} className="text-muted-foreground">{save}</span>
-            </div>
+            <tr key={ability} className="odd:bg-muted/40" data-ability={ability}>
+              <th scope="row" className="py-0.5 text-left font-semibold">{t(`ability.${ability}`)}</th>
+              <td>{score}</td><td>{mod}</td><td>{save}</td>
+            </tr>
           );
         })}
-      </div>
+        </tbody>
+      </table>
       <div className="space-y-0.5 border-y py-1.5">
         {skills.length > 0 && <Line label={t("skills")}>{skills.join(sep)}</Line>}
         {resist.length > 0 && <Line label={t("resistances")}>{joined(resist, sep)}</Line>}
@@ -217,7 +222,7 @@ export function StatBlock({ meta, blocks, context, renderBlock, nameOf, classNam
         {(immune.length > 0 || conditionImmune.length > 0) && (
           <Line label={t("immunities")}>
             {joined(immune, sep)}
-            {immune.length > 0 && conditionImmune.length > 0 && "; "}
+            {immune.length > 0 && conditionImmune.length > 0 && (locale.startsWith("zh") ? copyClauseSeparator(locale) : "; ")}
             {joined(conditionImmune, sep)}
           </Line>
         )}

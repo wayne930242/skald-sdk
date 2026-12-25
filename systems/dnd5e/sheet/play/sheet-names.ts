@@ -1,5 +1,5 @@
 /**
- * Display names of a sheet's built-in choices in the viewer's locale (UAT M10). The sheet stores
+ * Display names of a sheet's built-in choices in the viewer's locale. The sheet stores
  * the class, subclass, species and background as the text written when they were picked, in the
  * locale of that moment; it also keeps their ids (`classId`, a `multiclass` row's `classId`,
  * `speciesId`, `backgroundId`) and, for a subclass, the refs of the features it gave. Names

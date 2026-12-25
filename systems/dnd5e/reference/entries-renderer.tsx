@@ -29,6 +29,11 @@ export interface EntriesRenderContext {
   renderRefList?: (node: Record<string, unknown>) => ReactNode;
   /** The character's level: a progression table highlights its row (§5.4). */
   highlightLevel?: number;
+  /**
+   * Draws a rollable rules text (`{@hit 4}`, `{@damage 1d6 + 2}`, `{@dice …}`, `{@recharge 5}`) as a
+   * roll button; undefined keeps the text. Only the creature card passes it: reference views stay text.
+   */
+  renderRoll?: (tag: string, args: readonly string[], text: ReactNode) => ReactNode;
 }
 
 function isNode(value: unknown): value is Node {
@@ -51,10 +56,13 @@ function TokenNodes({ tokens, context }: { tokens: TextToken[]; context: Entries
       {tokens.map((token, index) => {
         switch (token.type) {
           case "text":
-          case "plain":
             return <Fragment key={index}>{token.text}</Fragment>;
-          case "label":
-            return <Fragment key={index}>{context.label?.(token.key, token.value) ?? token.text}</Fragment>;
+          case "plain":
+            return <Fragment key={index}>{token.roll && context.renderRoll ? context.renderRoll(token.roll.tag, token.roll.args, token.text) : token.text}</Fragment>;
+          case "label": {
+            const text = context.label?.(token.key, token.value) ?? token.text;
+            return <Fragment key={index}>{token.roll && context.renderRoll ? context.renderRoll(token.roll.tag, token.roll.args, text) : text}</Fragment>;
+          }
           case "styled": {
             const content = <TokenNodes tokens={token.children} context={context} />;
             if (token.style === "sup") return <sup key={index}>{content}</sup>;

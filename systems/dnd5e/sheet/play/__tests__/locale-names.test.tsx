@@ -7,7 +7,7 @@ import { preloadPlayTabs } from "../lazy-tabs";
 import { loadEditMessages } from "../edit-messages";
 
 /**
- * UAT M10: a sheet created in zh-TW and read in English shows its built-in class, subclass,
+ * A sheet created in zh-TW and read in English shows its built-in class, subclass,
  * species and background names in English, from their ids, on the class line, the spell tiles,
  * the spell badges and their labels. The stored text stays as it was.
  */
@@ -38,10 +38,10 @@ const ZH_CREATED = {
   spells: [{ id: "spell_fb", ref: "spell:fire-bolt", name: "火焰箭", level: 0, source: "class", origin: "srd", text: "", castingClass: "wizard" }],
 };
 
-describe("names in the viewer's locale (UAT M10)", () => {
+describe("names in the viewer's locale", () => {
   it("the class line, species and background read in English", async () => {
     const sheet = await mountDnd(harness, { locale: "en", extra: ZH_CREATED });
-    expect(document.querySelector("[data-play-class-line]")).toHaveTextContent("Cleric 3 · Life Domain / Wizard 1 · Level 4");
+    expect(document.querySelector("[data-play-class-line]")).toHaveTextContent("Cleric 3, Life Domain / Wizard 1, Level 4");
     await openTab("Character");
     expect(screen.getByText("Elf")).toBeInTheDocument();
     expect(screen.getByText("Sage")).toBeInTheDocument();
@@ -57,7 +57,7 @@ describe("names in the viewer's locale (UAT M10)", () => {
     const wizard = document.querySelector('[data-play-casting="wizard"]') as HTMLElement;
     expect(within(cleric).getByText("Cleric")).toBeInTheDocument();
     expect(within(wizard).getByText("Wizard")).toBeInTheDocument();
-    expect(within(wizard).getByRole("button", { name: /^Spell Attack · Wizard / })).toBeInTheDocument();
+    expect(within(wizard).getByRole("button", { name: /^Spell Attack, Wizard / })).toBeInTheDocument();
     const row = document.querySelector('[data-play-spell="spell:fire-bolt"]') as HTMLElement;
     expect(row.querySelector('[data-play-casting-class="wizard"]')).toHaveTextContent("Wizard");
     expect(document.body.textContent).not.toMatch(/牧師|法師/);

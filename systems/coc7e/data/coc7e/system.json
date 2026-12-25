@@ -1,0 +1,34 @@
+{
+  "$schema": "../schemas/system.schema.json",
+  "id": "coc7e",
+  "name": "克蘇魯的呼喚 第七版",
+  "version": "1.0.0",
+  "category": "brp",
+  "tags": [
+    "horror"
+  ],
+  "defaultGenre": "hardboiled",
+  "description": "Call of Cthulhu 7e character sheets",
+  "author": "Skald",
+  "schema": "./schema.json",
+  "template": "./template.json",
+  "defaultData": "./default-data.json",
+  "sheetComponent": "coc7e",
+  "mappings": {
+    "eraMappings": "./mappings.json#/eraMappings",
+    "categoryMappings": "./mappings.json#/categoryMappings"
+  },
+  "dsl": {
+    "lookupTables": "./dsl-lookup-tables.json",
+    "rollRules": "./dsl-roll-rules.json",
+    "aliases": "./dsl-aliases.json",
+    "rollMacros": "./roll-macros.json"
+  },
+  "gameData": {
+    "skills": "./skills-master.json"
+  },
+  "i18n": {
+    "en": "./messages/en.json",
+    "zh-TW": "./messages/zh-TW.json"
+  }
+}

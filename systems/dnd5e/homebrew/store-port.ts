@@ -3,7 +3,7 @@
  * system. skald.tw binds it to its database (owner-only, real accounts); the SDK previewer and tests
  * bind the in-memory store (`testing/memory-store.ts`). Plugin code reaches storage only through it.
  */
-import { defineHostPort } from "@skald/sheet-sdk/modules/systems/ui/host-ports";
+import { defineHostPort } from "@skald/sheet-sdk/modules/systems";
 import type { HomebrewItemKind, HomebrewItemRecord, HomebrewManifest, HomebrewPackRecord, HomebrewPayload } from "./domain/types";
 
 /** Who is signed in: only an account may write (guests and visitors get `signIn`). */

@@ -9,6 +9,10 @@ import { FateSessionPanel } from "./index";
 import { previewMilestone } from "./milestone";
 import { loadFatePresetCatalog } from "../../domain/presets";
 import { sessionState } from "./commands";
+import appEn from "@skald/sheet-sdk/messages/en.json";
+
+const chunk = vi.hoisted(async () => (await import("@skald/sheet-sdk/testing/failing-chunk")).failingChunk());
+vi.mock("@skald/system-fate/data/fate-condensed/presets/catalog.json", async (original) => (await chunk).gate(await original()));
 const data = {
   fatePoints: 1,
   aspects: {
@@ -35,6 +39,38 @@ const data = {
     ],
   },
 };
+// The milestone form's catalog fails to load: the error stays inside the open dialog.
+it("keeps a failed milestone form inside its dialog, then shows the form after a retry", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const catalog = await chunk;
+  await act(async () => {
+    render(
+      <NextIntlClientProvider locale="en" timeZone="UTC" messages={{ ...appEn, skill: {} }}>
+        <FatePlayContext.Provider
+          value={{
+            data, schema: { fields: {} } as Schema, system: {} as LoadedSystem, editable: true, structural: false,
+            secretAccess: "unknown", aspects: projectFatePlayAspects(data, "unknown"), skills: [], update: vi.fn(), openRules: vi.fn(), setField: vi.fn(),
+          }}
+        >
+          <FateSessionPanel />
+        </FatePlayContext.Provider>
+      </NextIntlClientProvider>,
+    );
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Session management" }));
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Minor milestone" }));
+  });
+  expect(await screen.findByRole("alert")).toHaveTextContent(appEn.sheetUi.pluginLoadFailed);
+  expect(screen.getByRole("dialog")).toBeInTheDocument();
+  expect(catalog.loads).toBe(1);
+  catalog.failing = false;
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: appEn.sheetUi.pluginLoadRetry }));
+  });
+  expect(await screen.findByLabelText("Choose at most one change")).toBeInTheDocument();
+  expect(catalog.loads).toBe(2);
+});
 it("never renders secret labels in ledger or milestone choices; cancelling the milestone calls no writer", async () => {
   const update = vi.fn();
   await act(async () => {

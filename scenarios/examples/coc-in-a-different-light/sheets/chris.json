@@ -1,0 +1,34 @@
+{
+  "system": "coc7e",
+  "data": {
+    "age": 53,
+    "customOccupationName": "工人 / Labourer",
+    "str": { "value": 75, "half": 37, "fifth": 15 },
+    "con": { "value": 60, "half": 30, "fifth": 12 },
+    "siz": { "value": 75, "half": 37, "fifth": 15 },
+    "int": { "value": 55, "half": 27, "fifth": 11 },
+    "pow": { "value": 70, "half": 35, "fifth": 14 },
+    "dex": { "value": 45, "half": 22, "fifth": 9 },
+    "app": { "value": 45, "half": 22, "fifth": 9 },
+    "edu": { "value": 45, "half": 22, "fifth": 9 },
+    "hp": { "current": 13, "max": 13 },
+    "mp": { "current": 14, "max": 14 },
+    "san": { "current": 70, "start": 70, "max": 99 },
+    "mov": 6,
+    "build": 1,
+    "damageBonus": "+1D4",
+    "luck": { "value": 70, "half": 35, "fifth": 14, "current": 70 },
+    "skills": [
+      { "id": "dodge", "name": "dodge", "category": "combat", "baseValue": 22, "value": 22 },
+      { "id": "fighting:brawl", "name": "fighting:brawl", "category": "combat", "baseValue": 25, "value": 25, "isSpecialization": true },
+      { "id": "spot_hidden", "name": "spot_hidden", "category": "investigation", "baseValue": 25, "value": 25 },
+      { "id": "listen", "name": "listen", "category": "investigation", "baseValue": 20, "value": 20 },
+      { "id": "mechanical_repair", "name": "mechanical_repair", "category": "technical", "baseValue": 10, "value": 55 },
+      { "id": "first_aid", "name": "first_aid", "category": "technical", "baseValue": 30, "value": 50 }
+    ],
+    "weapons": [
+      { "id": "weapon_0", "name": "徒手 / Unarmed", "skill": "fighting:brawl", "damage": "1D3+@DB", "range": "接觸 / Touch", "attacks": "1", "ammo": "-", "malfunction": "-" }
+    ],
+    "gear": "家門鑰匙 / House key"
+  }
+}

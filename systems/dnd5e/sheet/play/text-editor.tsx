@@ -1,5 +1,6 @@
 "use client";
 
+import { InlinePending } from "@skald/sheet-sdk/components/ui/inline-pending";
 import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@skald/sheet-sdk/components/ui/button";
@@ -25,7 +26,7 @@ export interface RowTextDialogProps {
 function RowTextBody({ name, row, shown, loading = false, onSave, onClose }: RowTextDialogProps) {
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-2xl" data-dnd-text-editor>
+      <DialogContent size="xl" data-dnd-text-editor>
         {/* A new start once the rules text arrives: the editor opens on it, not on the empty wait. */}
         <RowTextFields key={loading ? "loading" : "ready"} name={name} row={row} shown={loading ? null : shown} loading={loading} onSave={onSave} onClose={onClose} />
       </DialogContent>
@@ -48,7 +49,7 @@ function RowTextFields({ name, row, shown, loading, onSave, onClose }: RowTextDi
     <>
       <DialogHeader>
         <DialogTitle>{t("title", { name })}</DialogTitle>
-        <DialogDescription className={srd || loading ? undefined : "sr-only"}>{loading ? t("loading") : srd ? t("srdHint") : t("title", { name })}</DialogDescription>
+        <DialogDescription className={srd || loading ? undefined : "sr-only"}>{loading ? <InlinePending label={t("loading")} showLabel /> : srd ? t("srdHint") : t("title", { name })}</DialogDescription>
       </DialogHeader>
       <div className={start.beside ? "grid gap-3 md:grid-cols-2" : undefined}>
         {start.beside && (

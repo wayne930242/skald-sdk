@@ -77,7 +77,7 @@ export function AddSkillDialog({
           </button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-md max-h-[80vh] overflow-hidden flex flex-col">
+      <DialogContent size="reading" className="flex flex-col overflow-hidden">
         <DialogHeader>
           <DialogTitle>{t("addSkill")}</DialogTitle>
           <DialogDescription className="sr-only">

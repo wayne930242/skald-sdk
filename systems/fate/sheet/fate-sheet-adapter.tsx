@@ -1,16 +1,24 @@
 "use client";
 
+import type { StoredWordsLoader } from "@skald/sheet-sdk/modules/systems/ui/stored-words";
 import { useMemo } from "react";
 import { useLocale } from "next-intl";
 import type { LoadedSystem } from "@skald/types/system";
 import type { EditorHandlers } from "@skald/sheet-sdk/modules/sheet-schema";
 import type { SheetAdapterInput, SheetAdapterOutput } from "@skald/sheet-sdk/modules/systems/ui/system-plugin-ui";
+import { fateCurrentForm } from "../domain/normalize";
+import { FATE_APP_KEPT, FATE_BUILTIN_APP_KEPT } from "./app-kept";
 import { FATE_PLAY_FIELDS } from "./play/play-model";
 import { loadFatePlayMessages } from "./play/play-messages";
 import { loadFatePlayRules } from "./play/play-rules";
 import { FatePlayView } from "./play/play-view";
 
+/** Loaded only when a field has to be named outside the sheet. */
+const loadStoredWords: StoredWordsLoader = async (input) => (await import("./stored-words")).loadFateStoredWords(input);
+
 const NO_HANDLERS: EditorHandlers = {};
+
+const isBuiltin = (system: LoadedSystem): boolean => system.runtime?.builtinTemplate === true && system.config?.id === "fate-condensed";
 
 /**
  * The B view is the built-in Fate Condensed template's presentation: a fork, a user template or
@@ -18,7 +26,7 @@ const NO_HANDLERS: EditorHandlers = {};
  * contract, which v2 keeps, not v2-only keys: an old Template Version still gets the view.
  */
 export function supportsFatePlayView(system: LoadedSystem): boolean {
-  if (system.runtime?.builtinTemplate !== true || system.config?.id !== "fate-condensed") return false;
+  if (!isBuiltin(system)) return false;
   const fields = system.schema?.fields ?? {};
   return FATE_PLAY_FIELDS.every((id) => Object.hasOwn(fields, id));
 }
@@ -45,5 +53,8 @@ export function useFateSheetAdapter({ system, initialData }: SheetAdapterInput):
     playView: playable ? <FatePlayView system={system} /> : undefined,
     ...(playable ? { playViewModes: "both" as const } : {}),
     dialogs: null,
+    loadStoredWords,
+    // The sheet of a copied template stores no `text`, and its `label` is what the player typed.
+    ...(isBuiltin(system) ? { appKept: FATE_BUILTIN_APP_KEPT, currentForm: fateCurrentForm } : { appKept: FATE_APP_KEPT }),
   };
 }

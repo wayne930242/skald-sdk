@@ -1,6 +1,7 @@
 /*
  * The previewer's styles: the sheet SDK first, then Tailwind's sources (every directory with sheet
- * code) and the fonts the SDK's theme reads. The previewer loads no web fonts, so it builds offline.
+ * code) and the fonts the SDK's theme reads. Those are the system's own; the handouts' papers bring theirs
+ * from npm packages. Nothing is fetched, so the previewer builds offline.
  */
 @import "@skald/sheet-sdk/styles.css";
 

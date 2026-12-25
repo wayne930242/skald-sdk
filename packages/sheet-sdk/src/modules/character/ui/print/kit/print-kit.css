@@ -11,7 +11,7 @@
   --pk-rule: #777;
   --pk-line: #929292;
   --pk-band: #e8e8e8;
-  /* the type floor of every print (boss, CoC print: nothing under 7pt) */
+  /* the type floor of every print: nothing under 7pt */
   --pk-text-min: 7pt;
   --pk-label: 7pt;
   --pk-body: 9pt;
@@ -167,6 +167,17 @@
   text-decoration: none;
 }
 
+/* a book notice (print-notices.tsx): its lines stay together, the title in bold */
+.pk-notice {
+  break-inside: avoid;
+  margin-top: 6pt;
+}
+
+.pk-attribution.pk-notice-title {
+  font-weight: 700;
+  color: var(--pk-ink);
+}
+
 /* ── parts ── */
 .pk-banner {
   margin: 0;
@@ -191,6 +202,12 @@
   background: var(--pk-ink);
   color: #fff;
   clip-path: polygon(0 0, 100% 0, calc(100% - 6pt) 100%, 0 100%);
+}
+
+.pk-banner[data-vertical] {
+  writing-mode: vertical-rl;
+  text-align: center;
+  align-content: center;
 }
 
 .pk-banner-note {
@@ -343,3 +360,6 @@
   font-size: var(--pk-label);
   color: var(--pk-ink-2);
 }
+
+.pk-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.pk-table tr { height: var(--pk-table-row); }

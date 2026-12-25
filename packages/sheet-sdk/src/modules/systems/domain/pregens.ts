@@ -63,36 +63,41 @@ const pregenEntrySchema = z.strictObject({
   sheets: z.record(localeSchema, z.string().regex(/^\.\/[a-zA-Z-]+\/[a-z0-9-]+\.json$/)),
 });
 
-export const pregenIndexSchema = z
-  .strictObject({
-    $schema: z.literal(PREGENS_SCHEMA),
-    /** The sheet used when a pregen has none in the viewer's locale. */
-    defaultLocale: localeSchema,
-    source: z.strictObject({
-      title: localized(200),
-      publisher: text(120),
-      licence: licenceSchema,
-    }),
-    badges: z.record(idSchema, localized(40)).optional(),
-    groups: z.array(z.strictObject({ id: idSchema, label: localized(80) })).min(1).max(20),
-    pregens: z.array(pregenEntrySchema).min(1).max(100),
-  })
-  .superRefine((index, context) => {
-    const groups = new Set(index.groups.map((group) => group.id));
-    const seen = new Set<string>();
-    index.pregens.forEach((pregen, at) => {
-      const issue = (message: string) => context.addIssue({ code: "custom", path: ["pregens", at], message });
-      if (seen.has(pregen.id)) issue(`duplicate id ${pregen.id}`);
-      seen.add(pregen.id);
-      if (!groups.has(pregen.group)) issue(`unknown group ${pregen.group}`);
-      for (const badge of pregen.badges ?? []) if (!index.badges?.[badge]) issue(`unknown badge ${badge}`);
-      if (!pregen.sheets[index.defaultLocale]) issue(`no ${index.defaultLocale} sheet`);
-      for (const [locale, path] of Object.entries(pregen.sheets)) {
-        if (path !== `./${locale}/${pregen.id}.json`) issue(`sheet path ${path}`);
-      }
-    });
+const indexFields = z.strictObject({
+  $schema: z.literal(PREGENS_SCHEMA),
+  /** The sheet used when a pregen has none in the viewer's locale. */
+  defaultLocale: localeSchema,
+  badges: z.record(idSchema, localized(40)).optional(),
+  groups: z.array(z.strictObject({ id: idSchema, label: localized(80) })).min(1).max(20),
+  pregens: z.array(pregenEntrySchema).min(1).max(100),
+});
+
+function checkIndex(index: z.infer<typeof indexFields>, context: z.RefinementCtx) {
+  const groups = new Set(index.groups.map((group) => group.id));
+  const seen = new Set<string>();
+  index.pregens.forEach((pregen, at) => {
+    const issue = (message: string) => context.addIssue({ code: "custom", path: ["pregens", at], message });
+    if (seen.has(pregen.id)) issue(`duplicate id ${pregen.id}`);
+    seen.add(pregen.id);
+    if (!groups.has(pregen.group)) issue(`unknown group ${pregen.group}`);
+    for (const badge of pregen.badges ?? []) if (!index.badges?.[badge]) issue(`unknown badge ${badge}`);
+    if (!pregen.sheets[index.defaultLocale]) issue(`no ${index.defaultLocale} sheet`);
+    for (const [locale, path] of Object.entries(pregen.sheets)) {
+      if (path !== `./${locale}/${pregen.id}.json`) issue(`sheet path ${path}`);
+    }
   });
+}
+
+/** Pack and other untrusted data always require a recognised licence. */
+export const pregenIndexSchema = indexFields.extend({
+  source: z.strictObject({ title: localized(200), publisher: text(120), licence: licenceSchema }),
+}).superRefine(checkIndex);
 export type PregenIndex = z.infer<typeof pregenIndexSchema>;
+
+export const originalIndexSchema = indexFields.extend({
+  source: z.strictObject({ kind: z.literal("original"), title: localized(200), publisher: z.literal("Skald") }),
+}).superRefine(checkIndex);
+type ReadableIndex = PregenIndex | z.infer<typeof originalIndexSchema>;
 
 /** One pregen as the list shows it, in one locale. */
 export interface PregenCard {
@@ -109,7 +114,8 @@ export interface PregenCard {
 export interface PregenList {
   groups: { id: string; label: string }[];
   pregens: PregenCard[];
-  source: { title: string; publisher: string; licence: string };
+  source: { title: string; publisher: string; licence: string }
+    | { kind: "original"; title: string; publisher: "Skald"; licence?: never };
 }
 
 function pick(value: Readonly<Record<string, string>>, locale: string, fallback: string): string {
@@ -123,8 +129,9 @@ export function creativeCommonsLabel(licence: string): string {
 }
 
 /** The index in `locale`, falling back to the index's default locale text by text. */
-export function localizePregenIndex(index: PregenIndex, locale: string): PregenList {
+export function localizePregenIndex(index: ReadableIndex, locale: string): PregenList {
   const fallback = index.defaultLocale;
+  const title = pick(index.source.title, locale, fallback);
   return {
     groups: index.groups.map((group) => ({ id: group.id, label: pick(group.label, locale, fallback) })),
     pregens: index.pregens.map((pregen) => ({
@@ -136,16 +143,14 @@ export function localizePregenIndex(index: PregenIndex, locale: string): PregenL
       badges: (pregen.badges ?? []).map((id) => ({ id, label: pick(index.badges![id], locale, fallback) })),
       ...(pregen.detail ? { detail: pregen.detail } : {}),
     })),
-    source: {
-      title: pick(index.source.title, locale, fallback),
-      publisher: index.source.publisher,
-      licence: creativeCommonsLabel(index.source.licence),
-    },
+    source: "kind" in index.source
+      ? { kind: index.source.kind, title, publisher: index.source.publisher }
+      : { title, publisher: index.source.publisher, licence: creativeCommonsLabel(index.source.licence) },
   };
 }
 
 /** The locale whose sheet a viewer in `locale` gets for `pregenId`; null for an unknown pregen. */
-export function pregenSheetLocale(index: PregenIndex, pregenId: string, locale: string): string | null {
+export function pregenSheetLocale(index: ReadableIndex, pregenId: string, locale: string): string | null {
   const pregen = index.pregens.find((entry) => entry.id === pregenId);
   if (!pregen) return null;
   return pregen.sheets[locale] ? locale : index.defaultLocale;

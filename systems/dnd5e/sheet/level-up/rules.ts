@@ -1,4 +1,4 @@
-/** The helper's rules, kept in one place (boss defaults, CLASS-IMPL §4 and §6). */
+/** The helper's rules, kept in one place. */
 export const LEVEL_UP_RULES = {
   maxLevel: 20,
   /** One level per run; the dialog offers 「繼續升級」 after apply. */

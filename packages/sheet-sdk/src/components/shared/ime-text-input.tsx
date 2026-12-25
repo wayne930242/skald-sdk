@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { stepIntegerText } from "@skald/sheet-sdk/components/ui/integer-text-input";
 
 interface BaseImeProps {
   value: string;
@@ -11,7 +12,7 @@ type ImeTextInputProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   "value" | "onChange"
 > &
-  BaseImeProps;
+  BaseImeProps & { integerArrows?: boolean };
 
 type ImeTextareaProps = Omit<
   React.TextareaHTMLAttributes<HTMLTextAreaElement>,
@@ -22,6 +23,8 @@ type ImeTextareaProps = Omit<
 export function ImeTextInput({
   value,
   onValueChange,
+  integerArrows,
+  onKeyDown,
   onCompositionStart,
   onCompositionEnd,
   onBlur,
@@ -35,15 +38,20 @@ export function ImeTextInput({
     setDraftValue(value);
   }, [value, isComposing]);
 
+  const change = (nextValue: string) => {
+    setDraftValue(nextValue);
+    if (!isComposing) onValueChange(nextValue);
+  };
+
   return (
     <input
       {...props}
       value={draftValue}
-      onChange={(e) => {
-        const nextValue = e.target.value;
-        setDraftValue(nextValue);
-        if (!isComposing) onValueChange(nextValue);
-      }}
+      onChange={(e) => change(e.target.value)}
+      onKeyDown={integerArrows ? (event) => {
+        onKeyDown?.(event);
+        if (!isComposing) stepIntegerText(event, change);
+      } : onKeyDown}
       onCompositionStart={(e) => {
         setIsComposing(true);
         onCompositionStart?.(e);

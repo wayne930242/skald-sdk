@@ -15,6 +15,7 @@ import { Button } from "@skald/sheet-sdk/components/ui/button";
 import { Checkbox } from "@skald/sheet-sdk/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@skald/sheet-sdk/components/ui/dialog";
 import { Input } from "@skald/sheet-sdk/components/ui/input";
+import { IntegerTextInput } from "@skald/sheet-sdk/components/ui/integer-text-input";
 import { Label } from "@skald/sheet-sdk/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@skald/sheet-sdk/components/ui/select";
 import { Textarea } from "@skald/sheet-sdk/components/ui/textarea";
@@ -122,6 +123,9 @@ function FieldControl({ field, value, onChange, id }: { field: ListRowField; val
   if (LONG_FIELDS.has(field.id)) {
     return <Textarea id={id} rows={field.id === "text" ? 5 : 2} maxLength={PLAYER_TEXT_MAX_CHARS} value={typeof value === "string" ? value : ""} onChange={(event) => onChange(event.target.value)} />;
   }
+  if (field.type === "text" && (field.integerArrows ?? field.id === "damageDice")) {
+    return <IntegerTextInput id={id} value={typeof value === "string" ? value : ""} onValueChange={onChange} />;
+  }
   return <Input id={id} value={typeof value === "string" ? value : ""} onChange={(event) => onChange(event.target.value)} />;
 }
 
@@ -155,7 +159,7 @@ function EntryForm({ schema, list, listLabel, row, rowName, locked, chips, onPic
   const title = row ? t("editTitle", { name: rowName ?? String(row.name ?? "") }) : t("title", { list: listLabel });
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-lg" data-dnd-custom-entry={list}>
+      <DialogContent data-dnd-custom-entry={list}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className="sr-only">{title}</DialogDescription>

@@ -1,5 +1,6 @@
 "use client";
 
+import { InlinePending } from "@skald/sheet-sdk/components/ui/inline-pending";
 import { useMemo } from "react";
 import { useViewState, type LiftedViewState, type MagicItemViewState } from "../reference/view-state";
 import { BookOpen, Plus, Search } from "lucide-react";
@@ -140,7 +141,7 @@ export function MagicItemTab({
         </Select>
       </div>
       {index === null ? (
-        <p className="text-sm text-muted-foreground">{tRef("loading")}</p>
+        <InlinePending showLabel className="text-sm text-muted-foreground" label={tRef("loading")} />
       ) : filtered.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("empty")}</p>
       ) : (

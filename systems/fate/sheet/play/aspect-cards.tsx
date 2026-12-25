@@ -1,6 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Button } from "@skald/sheet-sdk/components/ui/button";
+import { Input } from "@skald/sheet-sdk/components/ui/input";
+import { RadioGroup, RadioGroupItem } from "@skald/sheet-sdk/components/ui/radio-group";
+import { Toggle } from "@skald/sheet-sdk/components/ui/toggle";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { BookOpen, EyeOff, Lock, LockOpen, Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
@@ -20,7 +24,7 @@ import { sheetRuleTargets } from "../../reference/rule-ids";
 import { useFatePlay } from "./play-context";
 import type { FatePlayAspect } from "./play-model";
 import { InlineText } from "./inline-text";
-import { ASPECT_CARD, ASPECT_CARD_INNER, CARD, CARD_HEAD, CARD_TITLE, ICON_BUTTON, MUTED, TEXT_BUTTON } from "./card-styles";
+import { ASPECT_CARD, ASPECT_CARD_INNER, CARD, CARD_HEAD, CARD_TITLE, MUTED } from "./card-styles";
 import type { FatePlaySlots } from "./slots";
 
 const KIND_RULE = {
@@ -118,9 +122,9 @@ function AspectCard({ aspect, name, onSecret, invoke: Invoke, compel: Compel }: 
           <span className="inline-flex shrink-0 items-center gap-1.5">
             <FreeInvokes count={aspect.freeInvokes} label={t("freeInvokes", { count: aspect.freeInvokes })} />
             {!aspect.hidden && (
-              <button type="button" onClick={() => openRules(KIND_RULE[aspect.kind])} aria-label={tRules("section", { section: kindLabel })} className={cn(ICON_BUTTON, "-mr-1")}>
+              <Button type="button" variant="ghost" size="icon-sm" onClick={() => openRules(KIND_RULE[aspect.kind])} aria-label={tRules("section", { section: kindLabel })} className="-mr-1">
                 <BookOpen className="size-3.5" aria-hidden />
-              </button>
+              </Button>
             )}
           </span>
         </header>
@@ -154,19 +158,20 @@ function AspectCard({ aspect, name, onSecret, invoke: Invoke, compel: Compel }: 
         )}
         {structural && (
           <footer className="flex flex-wrap items-center justify-end gap-1">
-            <button
-              type="button"
-              onClick={() => onSecret({ id: aspect.id, secret: !aspect.secret })}
-              aria-pressed={aspect.secret}
+            <Toggle
+              size="sm"
+              variant="outline"
+              className="h-auto min-h-8 min-w-0 max-w-full shrink whitespace-normal py-1"
+              pressed={aspect.secret}
+              onPressedChange={() => onSecret({ id: aspect.id, secret: !aspect.secret })}
               aria-label={aspect.secret ? t("secretOn") : t("makeSecret")}
-              className={cn(TEXT_BUTTON, "px-2", aspect.secret && "border-accent bg-accent text-accent-foreground hover:bg-accent/90")}
             >
               {aspect.secret ? <Lock className="size-3.5" aria-hidden /> : <LockOpen className="size-3.5" aria-hidden />}
               <span aria-hidden className="hidden @3xl:inline">{aspect.secret ? t("secretOn") : t("makeSecret")}</span>
-            </button>
-            <button type="button" onClick={remove} aria-label={t("remove", { label: name })} className={ICON_BUTTON}>
-              <X className="size-4" aria-hidden />
-            </button>
+            </Toggle>
+            <Button type="button" variant="ghost" size="icon-sm" onClick={remove} aria-label={t("remove", { label: name })}>
+              <X aria-hidden />
+            </Button>
           </footer>
         )}
       </div>
@@ -200,17 +205,17 @@ export function AspectCards({ invoke, compel }: { invoke?: FatePlaySlots["Aspect
       <div className={CARD_HEAD}>
         <span className="inline-flex items-center gap-1">
           <h2 className={CARD_TITLE}>{t("title")}</h2>
-          <button type="button" onClick={() => openRules(sheetRuleTargets.aspects)} aria-label={tRules("section", { section: t("title") })} className={ICON_BUTTON}>
-            <BookOpen className="size-4" aria-hidden />
-          </button>
+          <Button type="button" variant="ghost" size="icon-sm" onClick={() => openRules(sheetRuleTargets.aspects)} aria-label={tRules("section", { section: t("title") })}>
+            <BookOpen aria-hidden />
+          </Button>
         </span>
         <span className="flex items-center gap-2">
           {aspects.permanent.length > 2 && <span className={cn(MUTED, "text-xs @2xl:hidden")}>{t("swipe")}</span>}
           {structural && (
-            <button type="button" onClick={add} className={TEXT_BUTTON}>
-              <Plus className="size-4" aria-hidden />
+            <Button type="button" variant="outline" onClick={add}>
+              <Plus aria-hidden />
               {t("add")}
-            </button>
+            </Button>
           )}
         </span>
       </div>
@@ -236,7 +241,6 @@ export function AspectCards({ invoke, compel }: { invoke?: FatePlaySlots["Aspect
   );
 }
 
-const FIELD = "min-h-11 min-w-0 rounded-md border border-input bg-background px-2 text-base @3xl:min-h-9";
 const MAX_FREE_INVOKES = 9;
 
 /**
@@ -248,7 +252,6 @@ const MAX_FREE_INVOKES = 9;
 function AddHeld({ onDone }: { onDone: () => void }) {
   const t = useTranslations("fatePlay");
   const write = useAspectWriter();
-  const name = useId();
   const [kind, setKind] = useState<"situation" | "boost">("situation");
   const [text, setText] = useState("");
   const [invokes, setInvokes] = useState("0");
@@ -268,26 +271,28 @@ function AddHeld({ onDone }: { onDone: () => void }) {
     <form className="flex w-full min-w-0 flex-wrap items-end gap-2 rounded-lg border border-border p-2" onSubmit={submit} data-fate-held-form>
       <fieldset className="flex flex-wrap items-center gap-2">
         <legend className="sr-only">{t("held.kind")}</legend>
-        {(["situation", "boost"] as const).map((option) => (
-          <label key={option} className="inline-flex min-h-11 items-center gap-1.5 text-sm @3xl:min-h-9">
-            <input type="radio" name={name} value={option} checked={kind === option} onChange={() => setKind(option)} className="size-4" />
-            {t(`aspects.kind.${option}`)}
-          </label>
-        ))}
+        <RadioGroup className="flex flex-wrap items-center gap-2" value={kind} onValueChange={(value) => setKind(value === "boost" ? "boost" : "situation")}>
+          {(["situation", "boost"] as const).map((option) => (
+            <label key={option} className="inline-flex min-h-11 items-center gap-1.5 text-sm @3xl:min-h-9">
+              <RadioGroupItem value={option} />
+              {t(`aspects.kind.${option}`)}
+            </label>
+          ))}
+        </RadioGroup>
       </fieldset>
       <label className="grid min-w-0 flex-1 basis-56 gap-1 text-sm">
         <span>{t("held.text")}</span>
-        <input className={FIELD} ref={input} value={text} onChange={(event) => setText(event.target.value)} enterKeyHint="done" />
+        <Input className="max-sm:min-h-11" ref={input} value={text} onChange={(event) => setText(event.target.value)} enterKeyHint="done" />
       </label>
       {kind === "situation" && (
         <label className="grid w-24 gap-1 text-sm">
           <span>{t("held.invokes")}</span>
-          <input className={FIELD} type="number" inputMode="numeric" min={0} max={MAX_FREE_INVOKES} step={1} value={invokes} onChange={(event) => setInvokes(event.target.value)} />
+          <Input className="max-sm:min-h-11" type="number" inputMode="numeric" min={0} max={MAX_FREE_INVOKES} step={1} value={invokes} onChange={(event) => setInvokes(event.target.value)} />
         </label>
       )}
       <span className="flex gap-2">
-        <button type="button" className={TEXT_BUTTON} onClick={onDone}>{t("held.cancel")}</button>
-        <button type="submit" className={cn(TEXT_BUTTON, "border-accent text-accent")} disabled={!valid}>{t("held.submit")}</button>
+        <Button type="button" variant="outline" onClick={onDone}>{t("held.cancel")}</Button>
+        <Button type="submit" disabled={!valid}>{t("held.submit")}</Button>
       </span>
     </form>
   );
@@ -311,9 +316,9 @@ export function HeldAspects() {
     <section className={cn(CARD, "flex flex-wrap items-center gap-x-3 gap-y-2 py-2 @3xl:py-2.5")} data-fate-held>
       <span className="inline-flex items-center gap-1">
         <h3 className="text-sm font-semibold">{t("held.title")}</h3>
-        <button type="button" onClick={() => openRules(sheetRuleTargets.boost)} aria-label={t("rules.section", { section: t("held.title") })} className={ICON_BUTTON}>
+        <Button type="button" variant="ghost" size="icon-sm" onClick={() => openRules(sheetRuleTargets.boost)} aria-label={t("rules.section", { section: t("held.title") })}>
           <BookOpen className="size-3.5" aria-hidden />
-        </button>
+        </Button>
       </span>
       {aspects.held.length === 0 ? (
         <span className={MUTED}>{t("held.empty")}</span>
@@ -329,14 +334,15 @@ export function HeldAspects() {
                   {aspect.kind === "boost" ? "◆" : "◇"}{aspect.freeInvokes}
                 </span>
                 {editable && !aspect.hidden ? (
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-sm"
                     onClick={() => write((rows) => rows.filter((row) => row.id !== aspect.id))}
                     aria-label={t("held.remove", { kind, text: aspect.text })}
-                    className={ICON_BUTTON}
                   >
-                    <X className="size-4" aria-hidden />
-                  </button>
+                    <X aria-hidden />
+                  </Button>
                 ) : (
                   <span className="w-2" aria-hidden />
                 )}
@@ -346,10 +352,10 @@ export function HeldAspects() {
         </ul>
       )}
       {editable && !adding && (
-        <button ref={addButton} type="button" onClick={() => setAdding(true)} aria-label={t("held.add")} className={cn(TEXT_BUTTON, "ml-auto min-w-11 px-2.5 @3xl:ml-0 @3xl:px-3")}>
-          <Plus className="size-4" aria-hidden />
+        <Button ref={addButton} type="button" variant="outline" onClick={() => setAdding(true)} aria-label={t("held.add")} className="ml-auto @3xl:ml-0">
+          <Plus aria-hidden />
           <span aria-hidden className="hidden @3xl:inline">{t("held.add")}</span>
-        </button>
+        </Button>
       )}
       {editable && adding && <AddHeld onDone={closeForm} />}
     </section>

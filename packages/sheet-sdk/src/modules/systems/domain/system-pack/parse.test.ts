@@ -190,6 +190,11 @@ describe("parseSystemPack refuses", () => {
     const issues = await expectRefused(content, "sheet_part_invalid");
     expect(issues[0].path.slice(0, 2)).toEqual(["system", "template"]);
 
+    const field = minimalPackContent();
+    Object.assign((field.system.schema as { fields: object }).fields, { strain: { id: "strain", type: "checkbox", label: "Strain" } });
+    const typed = await expectRefused(field, "sheet_part_invalid");
+    expect(typed.some(({ message }) => message.includes("checkbox-track"))).toBe(true);
+
     const rules = minimalPackContent();
     (rules.system.dsl as Record<string, unknown>).rollRules = { default: "x" };
     await expectRefused(rules, "sheet_part_invalid");

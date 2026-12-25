@@ -1,7 +1,8 @@
 "use client";
 
+import { copyListSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
 import { ArrowUpCircle } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { usePlay } from "./play-context";
 import { num } from "./play-model";
 import { classLine } from "./class-model";
@@ -11,18 +12,21 @@ import { useDndRecalc } from "./use-dnd-recalc";
 /** The top character level: the helper is hidden there. */
 const LEVEL_CAP = 20;
 
-/** The class line in the viewer's locale with the character level: "Fighter 3 · Champion / Wizard 1 · Level 4". */
+/** The class line in the viewer's locale with the character level: "Fighter 3, Champion / Wizard 1, Level 4". */
 export function useClassText(): string {
+  const locale = useLocale();
   const t = useTranslations("play.character");
   const { values } = usePlay();
   const { names } = useSheetNames();
-  const classText = classLine(values, { separator: " / ", level: String }, names);
+  const classText = classLine(values, { separator: " / ", locale, level: String }, names);
   const level = num(values.level);
-  return [classText, level > 0 ? t("level", { level }) : ""].filter(Boolean).join(" · ");
+  const levelText = level > 0 ? t("level", { level }) : "";
+  if (locale.startsWith("zh") && classText && levelText) return `${classText}（${levelText}）`;
+  return [classText, levelText].filter(Boolean).join(copyListSeparator(locale));
 }
 
 /**
- * The sheet's header strip (UAT m15): the class line and level on every tab, with 升級, the one
+ * The sheet's header strip: the class line and level on every tab, with 升級, the one
  * place that opens the level-up helper (phase 2b §4.4: one level per run, never past 20, only where
  * the sheet can change).
  */

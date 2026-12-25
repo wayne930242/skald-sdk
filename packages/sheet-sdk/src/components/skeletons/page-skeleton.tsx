@@ -1,109 +1,64 @@
 import { Skeleton } from "@skald/sheet-sdk/components/ui/skeleton";
 import { Card, CardContent, CardHeader } from "@skald/sheet-sdk/components/ui/card";
+import { PanelContent } from "./panel-skeleton";
+import { SkeletonRegion } from "./skeleton-region";
 
-/**
- * Hero section skeleton - matches the hero header pattern used across pages
- */
-export function HeroSkeleton({
-  showButton = false,
-}: {
-  showButton?: boolean;
-}) {
+export function HeroSkeleton({ showButton = false }: { showButton?: boolean }) {
   return (
-    <div className="border-b bg-gradient-to-b from-muted/50 to-background">
-      <div className="container mx-auto px-4 py-8 md:py-12">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="max-w-2xl space-y-3">
-            <Skeleton className="h-9 w-48 md:h-10 md:w-64" />
-            <Skeleton className="h-5 w-72" />
-          </div>
-          {showButton && <Skeleton className="h-11 w-36 rounded-md" />}
-        </div>
+    <div className="shell-wrap flex flex-col gap-4 pb-4 pt-7 sm:flex-row sm:items-end sm:justify-between sm:pb-6 md:pt-14">
+      <div className="grid gap-3">
+        <Skeleton className="h-12 w-48" />
+        <Skeleton className="h-4 w-36" />
       </div>
+      {showButton && <Skeleton className="h-11 w-36 rounded-btn" />}
     </div>
   );
 }
 
-/**
- * Filter pills skeleton - matches category/filter button rows
- */
 export function FilterPillsSkeleton({ count = 3 }: { count?: number }) {
   return (
     <div className="flex flex-wrap gap-2">
-      {Array.from({ length: count }).map((_, i) => (
-        <Skeleton key={i} className="h-10 w-24 rounded-full" />
+      {Array.from({ length: count }, (_, i) => (
+        <Skeleton key={i} className="h-9 w-20 rounded-full" />
       ))}
     </div>
   );
 }
 
-/**
- * System card skeleton - matches the SystemSelector card layout
- */
 export function SystemCardSkeleton() {
   return (
-    <Card className="flex flex-col">
-      <CardHeader className="relative overflow-visible pb-3">
-        <div className="absolute -top-5 right-0">
-          <div className="flex gap-1 rounded-full border bg-background p-1 shadow-sm">
-            <Skeleton className="h-8 w-8 rounded-md" />
-            <Skeleton className="h-8 w-8 rounded-md" />
-            <Skeleton className="h-8 w-8 rounded-md" />
-          </div>
-        </div>
-        <div className="space-y-2 pt-8">
-          <Skeleton className="h-5 w-32" />
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-2/3" />
-        </div>
+    <Card>
+      <CardHeader className="gap-3">
+        <Skeleton className="size-12" />
+        <Skeleton className="h-6 w-1/2" />
+        <Skeleton className="h-4 w-3/4" />
       </CardHeader>
-      <CardContent className="flex flex-col flex-1 pt-0">
-        <div className="space-y-2 flex-1 mb-4">
-          <Skeleton className="h-3 w-20" />
-          <div className="flex flex-wrap gap-1.5">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-6 w-16 rounded-md" />
-            ))}
-          </div>
-        </div>
-        <Skeleton className="h-10 w-full rounded-md" />
+      <CardContent className="grid gap-4">
+        <Skeleton className="h-5 w-1/3" />
+        <Skeleton className="h-10 w-32 rounded-btn" />
       </CardContent>
     </Card>
   );
 }
 
-/**
- * Character card skeleton - matches the character card layout
- */
 export function CharacterCardSkeleton() {
   return (
-    <Card className="h-full flex flex-col">
-      <CardContent className="p-5 flex flex-col flex-1">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-3">
-            <Skeleton className="w-12 h-12 rounded-full" />
-            <div className="space-y-2">
-              <Skeleton className="h-5 w-28" />
-              <Skeleton className="h-4 w-20" />
-            </div>
+    <Card>
+      <CardContent className="grid gap-5">
+        <div className="flex items-center gap-3">
+          <Skeleton className="size-12 rounded-full" />
+          <div className="grid flex-1 gap-2">
+            <Skeleton className="h-5 w-2/3" />
+            <Skeleton className="h-4 w-1/2" />
           </div>
-          <Skeleton className="h-5 w-16 rounded-full" />
         </div>
-        <div className="flex-1" />
-        <div className="flex items-center gap-2 mt-4 pt-4 border-t">
-          <Skeleton className="h-8 w-16 rounded-md" />
-          <Skeleton className="h-8 w-28 rounded-md" />
-          <div className="flex-1" />
-          <Skeleton className="h-8 w-8 rounded-md" />
-        </div>
+        <Skeleton className="h-4 w-1/2" />
+        <Skeleton className="h-8 w-24 rounded-btn" />
       </CardContent>
     </Card>
   );
 }
 
-/**
- * Grid skeleton - displays multiple card skeletons in a responsive grid
- */
 export function GridSkeleton({
   count = 6,
   variant = "system",
@@ -111,41 +66,104 @@ export function GridSkeleton({
   count?: number;
   variant?: "system" | "character";
 }) {
-  const CardComponent =
-    variant === "character" ? CharacterCardSkeleton : SystemCardSkeleton;
-
+  const character = variant === "character";
+  const Tile = character ? CharacterCardSkeleton : SystemCardSkeleton;
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {Array.from({ length: count }).map((_, i) => (
-        <CardComponent key={i} />
+    <div
+      className={
+        character ? "grid gap-5 md:grid-cols-2 lg:grid-cols-3" : "grid gap-5 md:grid-cols-2"
+      }
+    >
+      {Array.from({ length: count }, (_, i) => (
+        <Tile key={i} />
       ))}
     </div>
   );
 }
 
-/**
- * Complete page skeleton - combines hero + filters + grid
- */
-export function PageSkeleton({
-  showHeroButton = false,
-  filterCount = 3,
-  gridCount = 6,
-  variant = "system",
-}: {
-  showHeroButton?: boolean;
-  filterCount?: number;
+type ListVariant = "home" | "characters" | "tables" | "sheets";
+interface ListProps {
+  variant?: ListVariant;
   gridCount?: number;
-  variant?: "system" | "character";
-}) {
-  return (
-    <>
-      <HeroSkeleton showButton={showHeroButton} />
-      <main className="flex-1 container mx-auto px-4 py-8">
-        <div className="space-y-8">
-          <FilterPillsSkeleton count={filterCount} />
-          <GridSkeleton count={gridCount} variant={variant} />
+  filterCount?: number;
+  label?: string;
+}
+
+function ListContent({ variant = "sheets", gridCount = 6, filterCount = 3 }: ListProps) {
+  if (variant === "home")
+    return (
+      <div className="grid gap-6">
+        <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+          <div className="grid content-start gap-5 rounded-card border bg-card p-7">
+            <Skeleton className="h-4 w-1/4" />
+            <Skeleton className="h-9 w-2/3" />
+            <Skeleton className="h-5 w-1/2" />
+            <Skeleton className="h-10 w-32" />
+          </div>
+          <div className="rounded-card border bg-card">
+            <PanelContent variant="list" />
+          </div>
         </div>
+        <Skeleton className="h-5 w-32" />
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="grid gap-2 rounded-card border bg-card p-5">
+              <Skeleton className="size-10 rounded-full" />
+              <Skeleton className="h-5 w-1/2" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  return (
+    <div className="grid gap-6">
+      <FilterPillsSkeleton count={filterCount} />
+      {variant === "tables" ? (
+        <div className="divide-y border-y">
+          {Array.from({ length: gridCount }, (_, i) => (
+            <div
+              key={i}
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-5 md:grid-cols-[2.4fr_1.3fr_1.3fr_1.6fr_104px] md:px-4"
+            >
+              <Skeleton className="h-6 w-2/3" />
+              {[0, 1, 2].map((j) => (
+                <Skeleton key={j} className="hidden h-4 w-2/3 md:block" />
+              ))}
+              <Skeleton className="h-9 w-20" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <GridSkeleton
+          count={gridCount}
+          variant={variant === "characters" ? "character" : "system"}
+        />
+      )}
+    </div>
+  );
+}
+
+/** Body only, when the page header is already available. */
+export function ListSkeleton({ label, ...props }: ListProps) {
+  return (
+    <SkeletonRegion label={label}>
+      <ListContent {...props} />
+    </SkeletonRegion>
+  );
+}
+
+interface PageProps extends Omit<ListProps, "variant"> {
+  variant?: ListVariant | "system" | "character";
+  showHeroButton?: boolean;
+}
+export function PageSkeleton({ label, variant = "sheets", showHeroButton, ...props }: PageProps) {
+  const list = variant === "system" ? "sheets" : variant === "character" ? "characters" : variant;
+  return (
+    <SkeletonRegion label={label}>
+      <HeroSkeleton showButton={showHeroButton ?? list !== "sheets"} />
+      <main className="shell-wrap pb-16">
+        <ListContent {...props} variant={list} />
       </main>
-    </>
+    </SkeletonRegion>
   );
 }

@@ -85,7 +85,7 @@ export function MagicItemDialog({ catalog, onClose }: { catalog: Catalog; onClos
   const field = (key: string) => `${id}-${key}`;
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto" data-magic-item-dialog>
+      <DialogContent className="max-h-[90vh] overflow-y-auto" data-magic-item-dialog>
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>{t("hint")}</DialogDescription>

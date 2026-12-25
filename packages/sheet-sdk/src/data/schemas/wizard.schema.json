@@ -46,7 +46,8 @@
                 "additionalProperties": false,
                 "properties": {
                   "var": { "$ref": "#/definitions/id" },
-                  "label": { "$ref": "#/definitions/localizedText" }
+                  "label": { "$ref": "#/definitions/localizedText" },
+                  "hint": { "$ref": "#/definitions/localizedText" }
                 }
               }
             ]
@@ -61,9 +62,16 @@
             "properties": {
               "choice": { "type": "boolean" },
               "methods": { "type": "boolean" },
-              "label": { "$ref": "#/definitions/localizedText" }
+              "label": { "$ref": "#/definitions/localizedText" },
+              "hint": { "$ref": "#/definitions/localizedText" }
             }
           }
+        },
+        "systemVariables": {
+          "type": "array",
+          "maxItems": 60,
+          "description": "Variables the System's own table setup sets (its provider's wizardSeed); the setup page shows no field for them.",
+          "items": { "$ref": "#/definitions/id" }
         }
       }
     },
@@ -71,6 +79,11 @@
       "type": "string",
       "pattern": "^[A-Za-z0-9_-]+$",
       "description": "Stable id: letters, digits, _ and -"
+    },
+    "memberKey": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+      "description": "Key of an object field member: ids joined by dots, such as a catalog id (scholar.compass); the key itself, never a path"
     },
     "macroId": {
       "type": "string",
@@ -134,7 +147,7 @@
       "properties": {
         "field": { "$ref": "#/definitions/id" },
         "part": { "enum": ["value", "current"] },
-        "member": { "$ref": "#/definitions/id" }
+        "member": { "$ref": "#/definitions/memberKey" }
       }
     },
     "variableTarget": {
@@ -482,6 +495,17 @@
         "checks": { "type": "array", "items": { "$ref": "#/definitions/check" } },
         "effects": { "type": "array", "items": { "$ref": "#/definitions/effect" } },
         "detail": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Opaque detail reference for the step, read by the System" },
+        "suggestionRolls": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/definitions/id" },
+          "additionalProperties": {
+            "type": "object", "additionalProperties": false, "required": ["action"],
+            "properties": {
+              "action": { "$ref": "#/definitions/macroRef" },
+              "count": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
         "inputs": {
           "type": "array",
           "description": "May be empty for a step that only applies effects",
@@ -561,11 +585,22 @@
         }
       }
     },
+    "keepMethod": {
+      "type": "object",
+      "required": ["id", "kind"],
+      "additionalProperties": false,
+      "description": "Extension E6: keep the existing card's numbers; offered only in a run started from a card (prefilled run)",
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "label": { "$ref": "#/definitions/localizedText" },
+        "kind": { "const": "keep" }
+      }
+    },
     "generateMethod": {
       "type": "object",
       "required": ["id", "kind"],
       "properties": {
-        "kind": { "enum": ["roll", "rollWrites", "preset", "pointBuy"] }
+        "kind": { "enum": ["roll", "rollWrites", "preset", "pointBuy", "keep"] }
       },
       "allOf": [
         {
@@ -583,6 +618,10 @@
         {
           "if": { "required": ["kind"], "properties": { "kind": { "const": "pointBuy" } } },
           "then": { "$ref": "#/definitions/pointBuyMethod" }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "keep" } } },
+          "then": { "$ref": "#/definitions/keepMethod" }
         }
       ]
     },
@@ -716,7 +755,8 @@
         "from": { "$ref": "#/definitions/path" },
         "key": { "$ref": "#/definitions/path" },
         "set": { "$ref": "#/definitions/entrySet" },
-        "choose": { "$ref": "#/definitions/chooseSpec" }
+        "choose": { "$ref": "#/definitions/chooseSpec" },
+        "increase": {"type":"object","required":["field","by","max"],"additionalProperties":false,"properties":{"field":{"$ref":"#/definitions/id"},"by":{"type":"integer","minimum":1},"max":{"type":"integer"}}}
       }
     },
     "appendEntryOp": {
@@ -778,6 +818,7 @@
         "instancesFrom": {"type":"object","additionalProperties":false,"required":["list","ref","label"],"properties":{"list":{"$ref":"#/definitions/id"},"ref":{"$ref":"#/definitions/id"},"label":{"$ref":"#/definitions/id"},
           "update":{"description":"Columns written on each picked row only: a value source, or { text } the user types for that row.","type":"object","minProperties":1,"propertyNames":{"$ref":"#/definitions/id"},"additionalProperties":{"$ref":"#/definitions/instanceValue"}}}},
         "retainInputs": {"type":"boolean"},
+        "preselectFirst": {"type":"boolean"},
         "variantGroups": {"description":"Items sharing the value at path are variants (levels) of one thing: one per pick unless the item holds true at repeatable; distinct rows per repeat.","type":"object","additionalProperties":false,"required":["path"],"properties":{"path":{"$ref":"#/definitions/path"},"repeatable":{"$ref":"#/definitions/path"},
           "distinct":{"type":"object","additionalProperties":false,"required":["list","columns"],"properties":{"list":{"$ref":"#/definitions/id"},"columns":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/definitions/id"}}}}}},
         "countedCustom": { "type":"object", "additionalProperties":false, "required":["label"], "properties":{"label":{"$ref":"#/definitions/localizedText"},"price":{"type":"integer"},
@@ -827,7 +868,15 @@
               "items": { "$ref": "#/definitions/path" }
             },
             "detail": { "$ref": "#/definitions/path" },
-            "icon": { "$ref": "#/definitions/path" }
+            "icon": { "$ref": "#/definitions/path" },
+            "statStrip": {
+              "type": "array",
+              "description": "Number fields `apply` sets from the item, shown as one row of signed numbers on the card and in the summary",
+              "minItems": 2,
+              "maxItems": 6,
+              "uniqueItems": true,
+              "items": { "$ref": "#/definitions/id" }
+            }
           }
         },
         "reference": { "$ref": "#/definitions/pickReference" },
@@ -894,6 +943,7 @@
       "properties": {
         "id": { "$ref": "#/definitions/id" },
         "type": { "const": "allocate" },
+        "unit": { "type": "integer", "minimum": 1, "description": "Increment for each target, measured from its own baseline." },
         "price": {"type":"object","additionalProperties":false,"description":"The total increase across all targets must be a multiple of units. Each complete bundle debits cost from balance.","required":["balance","units","cost"],"properties":{"balance":{"$ref":"#/definitions/id"},"units":{"type":"integer","minimum":1},"cost":{"type":"integer","minimum":1}}},
         "grantsFrom": { "type":"object", "additionalProperties":false, "required":["list","key","amount","columns","cap","restricted"], "properties": {
           "list":{"$ref":"#/definitions/id"}, "key":{"$ref":"#/definitions/id"}, "amount":{"$ref":"#/definitions/id"}, "cap":{"$ref":"#/definitions/formula"}, "columns":{"type":"object","propertyNames":{"$ref":"#/definitions/id"},"additionalProperties":{"$ref":"#/definitions/id"}},
@@ -921,6 +971,7 @@
               "uniqueItems": true,
               "items": { "$ref": "#/definitions/entryKey" }
             },
+            "requireChange": { "type": "boolean" },
             "preselected": {
               "type": "object",
               "required": ["where", "release"],

@@ -1,6 +1,6 @@
 "use client";
 
-import { lazy, Suspense, use, useState } from "react";
+import { use, useState } from "react";
 import { Backpack, Coins, Plus, Settings2, Sparkles, Store, Swords } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -16,6 +16,8 @@ import { CarrySummary } from "./carry-summary";
 import { armorCategory, catalogItem, loadCatalog, slotOf, type Catalog } from "../economy/catalog";
 import { bonusOf, isAttuned, linkAttack, linkedAttacks, toggleEquipped } from "../economy/equip";
 import { COINS } from "../economy/coins";
+import { retryableLazy } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
+import { PlayLoadBoundary } from "@skald/sheet-sdk/modules/systems/ui/play-load-boundary";
 
 /**
  * The 物品 tab (plan-uat2 §3.3, §3.5): equipment rows with one body armor and one shield worn at a
@@ -23,10 +25,10 @@ import { COINS } from "../economy/coins";
  * weight. A lazy play tab; the item catalog and every dialog load with it or when opened.
  */
 
-const ShopDialog = lazy(() => import("./shop-dialog").then((module) => ({ default: module.ShopDialog })));
-const PurseDialog = lazy(() => import("./purse-dialog").then((module) => ({ default: module.PurseDialog })));
-const MagicItemDialog = lazy(() => import("./magic-item-dialog").then((module) => ({ default: module.MagicItemDialog })));
-const ItemConfigDialog = lazy(() => import("./item-config").then((module) => ({ default: module.ItemConfigDialog })));
+const ShopDialog = retryableLazy(() => import("./shop-dialog").then((module) => ({ default: module.ShopDialog })));
+const PurseDialog = retryableLazy(() => import("./purse-dialog").then((module) => ({ default: module.PurseDialog })));
+const MagicItemDialog = retryableLazy(() => import("./magic-item-dialog").then((module) => ({ default: module.MagicItemDialog })));
+const ItemConfigDialog = retryableLazy(() => import("./item-config").then((module) => ({ default: module.ItemConfigDialog })));
 
 type Row = Record<string, unknown>;
 
@@ -208,14 +210,14 @@ export function ItemsTab() {
           ))}
         </dl>
       </section>
-      <Suspense fallback={null}>
-        {open?.kind === "shop" && <ShopDialog catalog={catalog} start={open.start} onClose={() => setOpen(null)} />}
-        {open?.kind === "purse" && <PurseDialog onClose={() => setOpen(null)} />}
-        {open?.kind === "magic" && <MagicItemDialog catalog={catalog} onClose={() => setOpen(null)} />}
-        {open?.kind === "config" && (
-          <ItemConfigDialog catalog={catalog} index={open.index} onClose={() => setOpen(null)} />
-        )}
-      </Suspense>
+      {open && (
+        <PlayLoadBoundary key={open.kind} marker="dnd" onClose={() => setOpen(null)}>
+          {open.kind === "shop" && <ShopDialog catalog={catalog} start={open.start} onClose={() => setOpen(null)} />}
+          {open.kind === "purse" && <PurseDialog onClose={() => setOpen(null)} />}
+          {open.kind === "magic" && <MagicItemDialog catalog={catalog} onClose={() => setOpen(null)} />}
+          {open.kind === "config" && <ItemConfigDialog catalog={catalog} index={open.index} onClose={() => setOpen(null)} />}
+        </PlayLoadBoundary>
+      )}
     </div>
     </RowEditorHost>
   );

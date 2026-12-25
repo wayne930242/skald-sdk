@@ -1,15 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { Button } from "@skald/sheet-sdk/components/ui/button";
+import { Input } from "@skald/sheet-sdk/components/ui/input";
+import { FieldSelect, FieldSelectItem, FieldSelectTrigger } from "@skald/sheet-sdk/components/ui/field-select";
+import { SelectValue, SelectContent } from "@skald/sheet-sdk/components/ui/select";
+import { useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Lock } from "lucide-react";
 import { InfoTip } from "@skald/sheet-sdk/components/ui/info-tip";
 import { cn } from "@skald/sheet-sdk/lib/utils";
-import { useTableSetupSheet, useTableSetupSheetConfig } from "@skald/sheet-sdk/modules/systems/ui/table-setup-sheet";
+import { useTableSetupSheet } from "@skald/sheet-sdk/modules/systems/ui/table-setup-sheet";
+import { FATE_CUSTOM_OPTION, fateCustomDefinition, sameFateOption } from "../../domain/custom";
 import { applyFateRecipe, checkFateAllocation, FATE_PRESET_AXES, fateAxisOptions, selectFatePresetOption, type FatePresetAxis, type FatePresetLabels } from "../../domain/presets";
 import { fateRecord } from "../../domain/normalize";
-import { FATE_CONTROL, FateDialog } from "../harm/fate-dialog";
-import { TEXT_BUTTON, MUTED } from "../play/card-styles";
+import { FateDialog } from "../harm/fate-dialog";
+import { MUTED } from "../play/card-styles";
 import { useFatePlay } from "../play/play-context";
 import { readFatePlaySkills } from "../play/play-model";
 import { useSkillName } from "../play/use-skill-name";
@@ -17,10 +22,9 @@ import type { FateFeatureResources } from "./feature-scope";
 import { applyFatePresetDraft, previewFatePresetDraft, type FatePresetDraft } from "./preset-actions";
 import { projectFateSheet, readFateSheetPreset } from "./sheet-state";
 import { FateRosterEditor } from "./roster-editor";
-import { fateTableSetupLocks, type FateTableSetupLocks } from "../../table-setup/config";
-import { fateTableSetupProvider } from "../../table-setup/manifest";
+import { fateSetupLocks, readFateSetupItems, type FateSetupLocks } from "../../options/setup";
 
-const NO_LOCKS: FateTableSetupLocks = { axes: {}, overrides: {} };
+const NO_LOCKS: FateSetupLocks = { axes: {}, overrides: {} };
 
 const labelGroup = {
   skills: "skillLists", allocation: "allocations", stress: "stress", injuries: "injuryModels", extreme: "extreme", ratings: "ratings", scale: "scale",
@@ -40,10 +44,17 @@ export function FatePresetDialog({ catalog, labels, close, restoreFocus, focusSk
   // D1, D2 (ADR 0016): a table copy cannot move a locked item off the table's value. A card that
   // already differs keeps its own value or takes the table's; nothing is checked or rewritten.
   // The table's owner and GM assistants set the table up: its locks do not bind them (TS2-F002).
-  const locksApply = useTableSetupSheet()?.locksApply ?? false;
-  const tableSetup = useTableSetupSheetConfig(fateTableSetupProvider);
-  const locks = tableSetup && locksApply ? fateTableSetupLocks(tableSetup) : NO_LOCKS;
-  const lockedOut = (axis: FatePresetAxis, value: string) => locks.axes[axis] !== undefined && locks.axes[axis] !== value && initial.selection[axis] !== value;
+  // The table's recipe is in the template's option slots, or an older setup's part (ADR 0031).
+  const port = useTableSetupSheet();
+  const locksApply = port?.locksApply ?? false;
+  const tableConfig = port?.setup?.config;
+  const locks = useMemo(() => (tableConfig && locksApply ? fateSetupLocks(readFateSetupItems(tableConfig)) : NO_LOCKS), [tableConfig, locksApply]);
+  const lockedOut = (axis: FatePresetAxis, value: string) => locks.axes[axis] !== undefined && locks.axes[axis].option !== value && initial.selection[axis] !== value;
+  /** The table's own definition of a locked custom axis; null when the axis is not locked to one. */
+  const tableCustom = (axis: FatePresetAxis) => {
+    const locked = locks.axes[axis];
+    return locked?.option === FATE_CUSTOM_OPTION ? fateCustomDefinition(axis, locked) : null;
+  };
   const anyLock = Object.keys(locks.axes).length > 0 || Object.keys(locks.overrides).length > 0;
   if (!editable || !structural) return null;
   const preview = previewFatePresetDraft(data, catalog, draft);
@@ -62,6 +73,12 @@ export function FatePresetDialog({ catalog, labels, close, restoreFocus, focusSk
     .map(({ id, customName }) => [id, customName]));
   const skillName = (id: string) => displaySkillName({ id, customName: customNames.get(id) });
   const changeAxis = (axis: FatePresetAxis, id: string) => {
+    if (id === FATE_CUSTOM_OPTION) {
+      // 自訂 here is the table's definition when it locks one, else the card's own.
+      const definition = tableCustom(axis) ?? readFateSheetPreset(data).custom?.[axis];
+      setDraft({ ...draft, selection: { ...draft.selection, [axis]: id }, custom: { ...draft.custom, [axis]: definition } });
+      return;
+    }
     const result = selectFatePresetOption(draft.selection, axis, id, catalog);
     if (result.ok) setDraft({ ...draft, selection: result.selection });
   };
@@ -70,11 +87,11 @@ export function FatePresetDialog({ catalog, labels, close, restoreFocus, focusSk
       <div className="space-y-3">
         <fieldset className="flex flex-wrap gap-2">
           <legend className="mb-1 text-sm font-medium">{t("shortcuts")}</legend>
-          {catalog.recipes.filter(recipe => recipe.set).map(recipe => <button type="button" className={TEXT_BUTTON} key={recipe.id}
+          {catalog.recipes.filter(recipe => recipe.set).map(recipe => <Button type="button" variant="outline" key={recipe.id}
             disabled={(Object.entries(recipe.set ?? {}) as [FatePresetAxis, string][]).some(([axis, value]) => lockedOut(axis, value))} onClick={() => {
             const result = applyFateRecipe(draft.selection, recipe.id, catalog);
             if (result.ok) setDraft({ ...draft, selection: result.selection });
-          }}>{labels.recipes[recipe.id]}</button>)}
+          }}>{labels.recipes[recipe.id]}</Button>)}
         </fieldset>
         <fieldset className="space-y-2">
           <legend className="mb-1 flex items-center gap-1 text-sm font-medium">
@@ -82,20 +99,42 @@ export function FatePresetDialog({ catalog, labels, close, restoreFocus, focusSk
             {anyLock && <InfoTip label={t("tableNoticeLabel")}>{t("tableNotice")}</InfoTip>}
           </legend>
           {FATE_PRESET_AXES.map(axis => {
-            const choices = fateAxisOptions(catalog, axis).filter(option => !lockedOut(axis, option.id));
+            // 自訂 is offered only where the card or the table already has a definition.
+            const customOffered = initial.selection[axis] === FATE_CUSTOM_OPTION || locks.axes[axis]?.option === FATE_CUSTOM_OPTION;
+            const choices = [...fateAxisOptions(catalog, axis), ...(customOffered ? [{ id: FATE_CUSTOM_OPTION }] : [])]
+              .filter(option => !lockedOut(axis, option.id));
             const locked = locks.axes[axis] !== undefined;
-            return <label key={axis} className="grid gap-1 text-sm" data-fate-preset-axis={axis}>
+            const tableDefinition = tableCustom(axis);
+            const takesTable = tableDefinition !== null && draft.selection[axis] === FATE_CUSTOM_OPTION
+              && !sameFateOption(next.rules[axis], tableDefinition);
+            return <div key={axis} className="grid gap-1" data-fate-preset-axis={axis}><label className="grid gap-1 text-sm">
               <span className="inline-flex flex-wrap items-center gap-x-2">{t(`axis.${axis}`)}
                 {locked && <span className={`inline-flex items-center gap-1 ${MUTED}`}><Lock size={12} aria-hidden />{t("lockedByTable")}</span>}
               </span>
-              <select className={FATE_CONTROL} value={draft.selection[axis]} disabled={locked && choices.length < 2} onChange={event => changeAxis(axis, event.target.value)}>
-                {choices.map(option => <option key={option.id} value={option.id}>{options(axis, option.id)}</option>)}
-              </select>
-            </label>;
+              <FieldSelect
+                value={draft.selection[axis]}
+                disabled={locked && choices.length < 2}
+                onValueChange={(selectedValue) => changeAxis(axis, selectedValue)}
+              >
+                <FieldSelectTrigger className="w-full min-w-0">
+                  <SelectValue />
+                </FieldSelectTrigger>
+                <SelectContent>
+                  {choices.map((option) => (
+                    <FieldSelectItem key={option.id} value={option.id}>
+                      {options(axis, option.id)}
+                    </FieldSelectItem>
+                  ))}
+                </SelectContent>
+              </FieldSelect>
+            </label>
+              {takesTable && <Button type="button" variant="outline" className="h-auto min-h-9 min-w-0 max-w-full shrink whitespace-normal"
+                onClick={() => setDraft({ ...draft, custom: { ...draft.custom, [axis]: tableDefinition } })}>{t("useTableRule")}</Button>}
+            </div>;
           })}
-          {suggested && suggested !== allocation.id && !lockedOut("allocation", suggested) && <button type="button" className={TEXT_BUTTON} onClick={() => changeAxis("allocation", suggested)}>
+          {suggested && suggested !== allocation.id && !lockedOut("allocation", suggested) && <Button type="button" variant="outline" className="h-auto min-h-9 min-w-0 max-w-full shrink whitespace-normal" onClick={() => changeAxis("allocation", suggested)}>
             {t("suggestion", { shape: labels.allocations[suggested] })}
-          </button>}
+          </Button>}
           {allocation.kind === "pointBuy" && <div className="grid grid-cols-2 gap-2">
             {(["budget", "cap"] as const).map(key => {
               const override = key === "budget" ? "pointBudget" : "pointCap";
@@ -104,12 +143,12 @@ export function FatePresetDialog({ catalog, labels, close, restoreFocus, focusSk
               const lockedValue = locks.overrides[override];
               return <div key={key} className="grid content-start gap-1">
                 <label className="grid gap-1 text-sm">{t(key)}
-                  <input type="number" min={1} className={FATE_CONTROL} disabled={lockedValue !== undefined} value={value}
+                  <Input className="max-sm:min-h-11" type="number" min={1} disabled={lockedValue !== undefined} value={value}
                     onChange={event => setDraft({ ...draft, overrides: { ...draft.overrides, [override]: Number(event.target.value) } })} />
                 </label>
                 {/* Locked: the card keeps its number or takes the table's, as a locked axis does (TS2-F004). */}
-                {lockedValue !== undefined && value !== lockedValue && <button type="button" className={TEXT_BUTTON}
-                  onClick={() => setDraft({ ...draft, overrides: { ...draft.overrides, [override]: lockedValue } })}>{t("useTableValue", { value: lockedValue })}</button>}
+                {lockedValue !== undefined && value !== lockedValue && <Button type="button" variant="outline" className="h-auto min-h-9 min-w-0 max-w-full shrink whitespace-normal"
+                  onClick={() => setDraft({ ...draft, overrides: { ...draft.overrides, [override]: lockedValue } })}>{t("useTableValue", { value: lockedValue })}</Button>}
               </div>;
             })}
           </div>}
@@ -157,11 +196,11 @@ export function FatePresetDialog({ catalog, labels, close, restoreFocus, focusSk
     </div>
     <FateRosterEditor catalog={catalog} sheet={current} skillName={skillName} focusSkill={focusSkill} />
     <footer className="flex flex-wrap justify-end gap-2">
-      <button type="button" className={TEXT_BUTTON} onClick={close}>{t(changed ? "cancel" : "close")}</button>
-      <button type="button" className={`${TEXT_BUTTON} border-accent bg-accent/15`} disabled={!changed || stale || !preview.allowed} onClick={() => {
+      <Button type="button" variant="outline" onClick={close}>{t(changed ? "cancel" : "close")}</Button>
+      <Button type="button" disabled={!changed || stale || !preview.allowed} onClick={() => {
         update(previous => applyFatePresetDraft(previous, catalog, initial.selection, draft, structural, initial.raw));
         close();
-      }}>{t("apply")}</button>
+      }}>{t("apply")}</Button>
     </footer>
   </FateDialog>;
 }

@@ -98,7 +98,7 @@ export function ItemConfigDialog({ catalog, index, onClose }: { catalog: Catalog
   const catalogWeight = base?.weight;
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto" data-item-config>
+      <DialogContent className="max-h-[90vh] overflow-y-auto" data-item-config>
         <DialogHeader>
           <DialogTitle>{row ? t("settingsFor", { name: shown }) : t("customTitle")}</DialogTitle>
           <DialogDescription>{slotOf(base) ? t("acHint") : t("title")}</DialogDescription>

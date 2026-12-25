@@ -1,9 +1,13 @@
 "use client";
 
+import { Button } from "@skald/sheet-sdk/components/ui/button";
+import { InlinePending } from "@skald/sheet-sdk/components/ui/inline-pending";
 import { NextIntlClientProvider, useLocale, useMessages, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { loadFatePresetCatalog, loadFatePresetLabels } from "../../domain/presets";
-import { TEXT_BUTTON } from "../play/card-styles";
+import { withFateRuleNames } from "../../domain/custom";
+import { loadFatePresetCatalog, loadFatePresetLabels, resolveFateRules } from "../../domain/presets";
+import { useFatePlay } from "../play/play-context";
+import { readFateSheetPreset } from "./sheet-state";
 
 type Feature = "harm" | "presets";
 type Locale = "en" | "zh-TW";
@@ -34,6 +38,13 @@ export function FateFeatureScope({ feature, children }: { feature: Feature; chil
   const outer = useMessages();
   const own = result?.key === key ? result.content?.messages : undefined;
   const messages = useMemo(() => ({ ...outer, ...own }), [outer, own]);
+  // The card's custom definitions name their own skills, conditions and tiers (ADR 0031).
+  const { data } = useFatePlay();
+  const content = result?.key === key ? result.content : null;
+  const resources = useMemo(() => content && {
+    catalog: content.catalog,
+    labels: withFateRuleNames(content.labels, resolveFateRules(content.catalog, readFateSheetPreset(data)).rules),
+  }, [content, data]);
   useEffect(() => {
     let live = true;
     loadFeature(feature, locale).then(
@@ -42,7 +53,7 @@ export function FateFeatureScope({ feature, children }: { feature: Feature; chil
     );
     return () => { live = false; };
   }, [feature, key, locale]);
-  if (result?.key !== key) return <p role="status">{t("common.loading")}</p>;
-  if (!result.content) return <div role="alert">{t("common.error")} <button type="button" className={TEXT_BUTTON} onClick={() => setAttempt(n => n + 1)}>{t("errorPages.error.retry")}</button></div>;
-  return <NextIntlClientProvider locale={locale} messages={messages}>{children(result.content)}</NextIntlClientProvider>;
+  if (result?.key !== key) return <InlinePending showLabel className="text-sm text-muted-foreground" label={t("common.loading")} />;
+  if (!resources) return <div role="alert">{t("common.error")} <Button type="button" variant="outline" onClick={() => setAttempt(n => n + 1)}>{t("errorPages.error.retry")}</Button></div>;
+  return <NextIntlClientProvider locale={locale} messages={messages}>{children(resources)}</NextIntlClientProvider>;
 }

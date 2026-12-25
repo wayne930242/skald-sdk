@@ -1,5 +1,10 @@
 "use client";
 
+import { Button } from "@skald/sheet-sdk/components/ui/button";
+import { Checkbox } from "@skald/sheet-sdk/components/ui/checkbox";
+import { choiceCardVariants } from "@skald/sheet-sdk/components/ui/choice-card";
+import { RadioGroup, RadioGroupItem } from "@skald/sheet-sdk/components/ui/radio-group";
+import { ToggleGroup, ToggleGroupItem } from "@skald/sheet-sdk/components/ui/toggle-group";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Diamond } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -7,15 +12,14 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { cn } from "@skald/sheet-sdk/lib/utils";
 import { readFateHarm } from "../../domain/normalize";
 import type { FateAspectRef, FateInvokeGrant, FateSceneAspect } from "../../table-rules/domain/view";
-import { useFatePlay } from "../play/play-context";
-import { MUTED, TEXT_BUTTON } from "../play/card-styles";
+import type { FatePlayContextValue } from "../play/play-context";
+import { MUTED } from "../play/card-styles";
 import { FATE_SHEET_DIALOG } from "../rolls/roll-options-dialog";
 import { FateDiceRow, useLadderText } from "../rolls/roll-format";
 import { useReturnFocus } from "../rolls/return-focus";
-import type { useFateRolls } from "../rolls/use-fate-rolls";
+import type { FateTableInvokes } from "../rolls/use-fate-table-invokes";
 import { fateTableAspectKey, type FateTableInvokeRequest } from "./table-rolls";
 
-type Rolls = ReturnType<typeof useFateRolls>;
 type Effect = FateTableInvokeRequest["effect"];
 
 interface PaidOption {
@@ -39,23 +43,23 @@ interface FreeOption {
  * zones' aspects, and other readable characters' aspects and consequences. Only what the table's
  * view gave this viewer is listed: no unrevealed name reaches a player. The table rechecks and pays.
  */
-export function FateTableInvokeDialog({ rolls, effect: initialEffect, preselectAspectId, onClose }: {
-  rolls: Rolls;
+export function FateTableInvokeDialog({ rolls, card, effect: initialEffect, preselect, onClose }: {
+  rolls: FateTableInvokes;
+  /** The character that rolled, as this viewer may read it. */
+  card: Pick<FatePlayContextValue, "data" | "aspects">;
   effect: Effect;
-  /** An aspect card's 援引: this character's aspect, chosen at once for a fate point. */
-  preselectAspectId?: string;
+  /** An aspect's own 援引: that option chosen at once (`fateTableAspectKey`, or `grant:<id>`). */
+  preselect?: string;
   onClose: () => void;
 }) {
   const t = useTranslations("fateRolls.table");
   const ti = useTranslations("fateRolls.invoke");
   const tk = useTranslations("fatePlay.aspects.kind");
-  const { data, aspects } = useFatePlay();
+  const { data, aspects } = card;
   const ladder = useLadderText();
   const returnFocus = useReturnFocus();
   const [effect, setEffect] = useState<Effect>(initialEffect);
-  const [choice, setChoice] = useState<string | null>(() => preselectAspectId && rolls.tray
-    ? `character:${rolls.tray.snapshot.characterId}:${preselectAspectId}`
-    : null);
+  const [choice, setChoice] = useState<string | null>(preselect ?? null);
   const [hostile, setHostile] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const submitting = useRef(false);
@@ -131,6 +135,14 @@ export function FateTableInvokeDialog({ rolls, effect: initialEffect, preselectA
   const selectedPaid = paid.find((option) => option.key === choice);
   const canConfirm = !!(selectedFree || (selectedPaid && !paidRefusal(selectedPaid))) && !rolls.busy && !rolls.structural;
 
+  /** An invoke whose outcome is unknown goes out again as it was; it lands at most once. */
+  const confirmAgain = async () => {
+    setError(null);
+    const outcome = await rolls.confirmAtTable();
+    if (outcome.ok) onClose();
+    else setError(t(`failure.${outcome.reason}`));
+  };
+
   const confirm = async () => {
     if (submitting.current || (!selectedFree && !selectedPaid)) return;
     submitting.current = true;
@@ -153,18 +165,11 @@ export function FateTableInvokeDialog({ rolls, effect: initialEffect, preselectA
   const radio = (key: string, body: ReactNode, refusal: string | null, extra?: ReactNode) => (
     <li key={key}>
       <label className={cn(
-        "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border px-3 py-2",
-        choice === key && "border-accent bg-accent/15",
+        choiceCardVariants({ selected: choice === key }),
+        "cursor-pointer items-center",
         refusal && "cursor-not-allowed opacity-60",
       )}>
-        <input
-          type="radio"
-          name="fate-table-invoke"
-          className="size-4 accent-[var(--color-accent)]"
-          checked={choice === key}
-          disabled={!!refusal}
-          onChange={() => { setChoice(key); setHostile(false); }}
-        />
+        <RadioGroupItem value={key} disabled={!!refusal} />
         <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
           {body}
           {refusal && <span className="block text-xs text-muted-foreground">{refusal}</span>}
@@ -178,13 +183,18 @@ export function FateTableInvokeDialog({ rolls, effect: initialEffect, preselectA
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className={cn(FATE_SHEET_DIALOG, "sm:max-w-3xl")} data-fate-table-invoke onCloseAutoFocus={returnFocus}>
+      <DialogContent size="2xl" phone="full" className={FATE_SHEET_DIALOG} data-fate-table-invoke onCloseAutoFocus={returnFocus}>
         <DialogHeader className="text-left">
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>{t("subtitle")}</DialogDescription>
         </DialogHeader>
         <div className="grid min-w-0 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
-          <div className="min-w-0 space-y-3" role="radiogroup" aria-label={t("title")}>
+          <RadioGroup
+            className="min-w-0 content-start"
+            aria-label={t("title")}
+            value={choice ?? ""}
+            onValueChange={(key) => { setChoice(key); setHostile(false); }}
+          >
             <section aria-label={t("free")}>
               <h3 className="mb-1 text-sm font-medium text-accent">{t("free")}</h3>
               {free.length === 0 ? <p className={MUTED}>{ti("noFree")}</p> : (
@@ -219,29 +229,28 @@ export function FateTableInvokeDialog({ rolls, effect: initialEffect, preselectA
                 </div>
               ))}
             </section>
-          </div>
+          </RadioGroup>
           <div className="min-w-0 space-y-3">
             <section className="rounded-lg border border-border p-3" aria-label={ti("original")}>
               <FateDiceRow faces={snapshot.faces} size="sm" className="my-2" />
               <p className="text-sm">{ti("opposition", { opposition: ladder(snapshot.opposition) })}</p>
             </section>
-            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={ti("effect")}>
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              spacing={2}
+              className="grid w-full grid-cols-2"
+              aria-label={ti("effect")}
+              value={effect}
+              onValueChange={(value) => { if (value === "plus2" || value === "reroll") setEffect(value); }}
+            >
               {(["plus2", "reroll"] as const).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={effect === value}
-                  onClick={() => setEffect(value)}
-                  className={cn(TEXT_BUTTON, effect === value && "border-accent bg-accent/15 font-semibold text-accent")}
-                >
-                  {ti(`effects.${value}`)}
-                </button>
+                <ToggleGroupItem key={value} value={value} className="h-auto min-h-9 whitespace-normal">{ti(`effects.${value}`)}</ToggleGroupItem>
               ))}
-            </div>
+            </ToggleGroup>
             {selectedPaid?.canBeHostile && (
               <label className="flex items-start gap-2 text-sm">
-                <input type="checkbox" className="mt-1 size-4" checked={hostile} onChange={(event) => setHostile(event.target.checked)} data-fate-table-hostile />
+                <Checkbox className="mt-1" checked={hostile} onCheckedChange={(checked) => setHostile(checked === true)} data-fate-table-hostile />
                 <span>{t("hostile")}</span>
               </label>
             )}
@@ -249,18 +258,19 @@ export function FateTableInvokeDialog({ rolls, effect: initialEffect, preselectA
           </div>
         </div>
         {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+        {tray.tablePending && <Button type="button" variant="outline" className="justify-self-start" disabled={rolls.busy} onClick={() => void confirmAgain()}>{t("confirmAgain")}</Button>}
         <DialogFooter className="items-center gap-2 sm:justify-between">
           <p className={cn(MUTED, "text-xs")}>{t("note")}</p>
           <div className="flex gap-2">
-            <button type="button" className={cn(TEXT_BUTTON, "min-w-24")} onClick={onClose}>{ti("cancel")}</button>
-            <button
+            <Button type="button" variant="outline" className="min-w-24" onClick={onClose}>{ti("cancel")}</Button>
+            <Button
               type="button"
-              className={cn(TEXT_BUTTON, "min-w-28 border-accent bg-accent text-accent-foreground hover:bg-accent/90")}
+              className="min-w-28"
               disabled={!canConfirm}
               onClick={() => void confirm()}
             >
               {ti("confirm")}
-            </button>
+            </Button>
           </div>
         </DialogFooter>
       </DialogContent>

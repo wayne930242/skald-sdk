@@ -1,4 +1,5 @@
-import type { Schema } from "@skald/types/schema";
+import type { Field, Schema } from "@skald/types/schema";
+import type { PartyResourceReader } from "./party-resource-reader";
 
 /** Display capabilities only. An authorized server read or command must recheck them. */
 export interface TableRulesViewer {
@@ -16,6 +17,8 @@ export interface TableRulesScope {
   readonly locale: string;
   readonly viewer: TableRulesViewer;
   readonly readableCharacterIds: readonly string[];
+  /** The names the session already shows for those characters, when the host has them loaded. */
+  readonly readableCharacterNames?: readonly { readonly id: string; readonly name: string }[];
 }
 
 export interface TableRulesCharacterScope extends TableRulesScope {
@@ -215,6 +218,53 @@ export interface TablePartySummaryRow {
   /** Optional emphasis for a status row; absent means neutral. The renderer maps it to its own styles. */
   readonly tone?: "warn" | "risk";
 }
+
+export type PartyStatusMax =
+  | { readonly kind: "literal"; readonly value: number }
+  | { readonly kind: "field" | "derived"; readonly fieldId: string }
+  /** Use the saved card's resolved vital, including follows, formula context and overrides. */
+  | { readonly kind: "vital"; readonly fieldId: string };
+
+export type PartyStatusAccess =
+  | { readonly kind: "readonly"; readonly reason: "engine" | "derived" | "unbounded" | "schema";
+      readonly read: { readonly path: string } | { readonly value: string | boolean | readonly string[] } }
+  | { readonly kind: "boolean" | "text"; readonly path: string }
+  | { readonly kind: "selection"; readonly path: string; readonly options: readonly { id: string; label: string }[];
+      readonly minSelected: number; readonly maxSelected: number }
+  /** set and delta, inclusive 0..max. An unresolved maximum never permits a write. */
+  | { readonly kind: "integer"; readonly path: string; readonly max: PartyStatusMax };
+
+/** Only an ID and operation cross a write boundary; re-resolve this descriptor server-side. */
+export interface PartyStatusSpec {
+  readonly id: string;
+  readonly fieldId: string;
+  readonly fieldKind: Field["type"];
+  readonly category: "vital" | "status" | "resource" | "quick";
+  readonly label: { readonly catalog: "table"; readonly key: string } | { readonly catalog: "schema"; readonly text: string };
+  readonly tone?: TablePartySummaryRow["tone"];
+  readonly access: PartyStatusAccess;
+}
+
+/**
+ * Resolve from the saved row and its schema version on EVERY write attempt, including CAS retries;
+ * a character's applicable controls can change between reads. Never reuse the displayed declarations.
+ * `loadPartyStatus` is on the client-only table-rules registry; server writes load the same modules
+ * through a `ResolvePartyStatusSource`. A `field` maximum is the number field `data[fieldId]`.
+ */
+export type TablePartyStatus = (
+  schema: Readonly<Schema>, data: Readonly<Record<string, unknown>>,
+  /** This system's saved table setup; null means confirmed absent, undefined means not loaded. */
+  context?: { readonly systemSetup: unknown },
+) => readonly PartyStatusSpec[];
+
+/** A system's status declarations for a server write (the web party command and MCP share it). */
+export interface PartyStatusSource {
+  loadStatus(): Promise<TablePartyStatus>;
+  /** Plugin-resolved `vital` maxima a write may clamp to; never a display fallback. */
+  loadCaps?(): Promise<PartyResourceReader>;
+}
+
+export type ResolvePartyStatusSource = (systemSlug: string) => PartyStatusSource | undefined;
 
 /** Pure selector; the caller supplies only authorized character data with its own schema version. */
 export type TablePartySummary = (

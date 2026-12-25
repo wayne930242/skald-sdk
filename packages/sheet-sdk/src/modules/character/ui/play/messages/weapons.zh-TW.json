@@ -1,0 +1,10 @@
+{
+  "ammo": "彈藥",
+  "ammoCount": "{current}/{max}",
+  "ammoState": "{weapon}的彈藥：{current}/{max}",
+  "spend": "用掉{weapon}一發",
+  "reload": "裝填",
+  "reloadWeapon": "裝填{weapon}",
+  "undo": "撤銷",
+  "undoReload": "撤銷裝填"
+}

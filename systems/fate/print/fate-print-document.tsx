@@ -4,34 +4,23 @@ import { Suspense, use, useLayoutEffect, useMemo, useRef, useState } from "react
 import { useTranslations } from "next-intl";
 import { ClientSystemIntlProvider } from "@skald/sheet-sdk/components/providers/client-system-intl-provider";
 import type { PrintDocumentProps } from "@skald/sheet-sdk/modules/systems/ui/system-print";
-import { loadFatePresetCatalog, loadFatePresetLabels, type FatePresetLabels } from "../domain/presets";
+import { withFateRuleNames } from "../domain/custom";
+import { loadFatePresetCatalog, loadFatePresetLabels, resolveFateRules, type FatePresetLabels } from "../domain/presets";
+import { readFateSheetPreset } from "../sheet/presets/sheet-state";
 import { loadFatePrintMessages } from "./print-messages";
 import { buildFatePrintModel } from "./print-model";
 import { FatePrintAspects, FatePrintHarm, FatePrintIdentity, FatePrintNote, FatePrintSkills, FatePrintStunts } from "./print-sections";
 import { PrintPage } from "@skald/sheet-sdk/modules/character/ui/print/kit/print-page";
 import { PrintSheet } from "@skald/sheet-sdk/modules/character/ui/print/kit/print-sheet";
 import { usePrintImage } from "@skald/sheet-sdk/modules/character/ui/print/kit/ready";
+import { retryableLocaleLoad } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
 import "./fate-print.css";
-
-const caches = new Map<string, ReturnType<typeof fetchResources>>();
 
 function fetchResources(locale: "en" | "zh-TW") {
   return Promise.all([loadFatePrintMessages(locale), loadFatePresetCatalog(), loadFatePresetLabels(locale)]);
 }
 
-function loadResources(locale: string) {
-  const key = locale === "zh-TW" ? "zh-TW" : "en";
-  let resources = caches.get(key);
-  if (!resources) {
-    const pending = fetchResources(key);
-    caches.set(key, pending);
-    void pending.catch(() => {
-      if (caches.get(key) === pending) caches.delete(key);
-    });
-    resources = pending;
-  }
-  return resources;
-}
+const loadResources = retryableLocaleLoad(fetchResources);
 
 export function FatePrintDocument(props: PrintDocumentProps) {
   return <Suspense key={props.locale} fallback={<Pending onReadyChange={props.onReadyChange} />}>
@@ -45,12 +34,14 @@ function Pending({ onReadyChange }: Pick<PrintDocumentProps, "onReadyChange">) {
 }
 
 function FatePrintResources(props: PrintDocumentProps) {
-  const [messages, catalog, labels] = use(loadResources(props.locale));
+  const [messages, catalog, presetLabels] = use(loadResources(props.locale));
   const { data, schema, blanks } = props;
+  // A table's custom list, conditions and scale tiers print under their own names (ADR 0031).
+  const labels = useMemo(() => withFateRuleNames(presetLabels, resolveFateRules(catalog, readFateSheetPreset(data)).rules), [presetLabels, catalog, data]);
   const model = useMemo(() => {
     const field = schema.fields.skills;
-    return buildFatePrintModel(data, field?.type === "fate-skill-pyramid" ? field : undefined, catalog, blanks);
-  }, [data, schema, catalog, blanks]);
+    return buildFatePrintModel(data, field?.type === "fate-skill-pyramid" ? field : undefined, catalog, blanks, props.locale);
+  }, [data, schema, catalog, blanks, props.locale]);
   return <ClientSystemIntlProvider systemMessages={messages}>
     <FatePrintPages key={model.identity.portrait} {...props} model={model} labels={labels} />
   </ClientSystemIntlProvider>;

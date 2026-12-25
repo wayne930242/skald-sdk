@@ -5,6 +5,7 @@ import { RotateCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Field } from "@skald/types/schema";
 import type { FormulaValue } from "@skald/formula";
+import { stepIntegerText } from "@skald/sheet-sdk/components/ui/integer-text-input";
 import { Button } from "@skald/sheet-sdk/components/ui/button";
 import {
   SheetInput,
@@ -42,6 +43,7 @@ export function DerivedValueField({
     "left") as SheetLabelPosition;
   const error = derived.issues.map((issue) => issue.message).join("\n");
   const canWrite = editable && !!derived.setOverride;
+  const integerArrows = (field.type === "computed" || field.type === "text") && field.integerArrows;
 
   const persistOverride = async (value: FormulaValue) => {
     if (!derived.setOverride) return;
@@ -96,6 +98,7 @@ export function DerivedValueField({
           />
         ) : (
           <TileTextInput
+            integerArrows={integerArrows}
             label={label}
             value={valueText}
             readOnly={pending}
@@ -150,6 +153,7 @@ export function DerivedValueField({
           typeof derived.value === "boolean" ? "" : (derived.value ?? "")
         }
         readOnly={!canWrite || pending}
+        onKeyDown={integerArrows ? (event) => stepIntegerText(event, persistOverride) : undefined}
         aria-invalid={derived.issues.length > 0}
         title={error || undefined}
         className={derived.issues.length > 0 ? "text-destructive" : "bg-muted/50"}

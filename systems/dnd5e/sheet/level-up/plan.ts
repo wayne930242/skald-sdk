@@ -187,7 +187,7 @@ function spellsOffer(data: Record<string, unknown>, info: ClassInfo, from: numbe
   const before = rowAt(info, from);
   const after = rowAt(info, to);
   if (!before || !after || (after.cantrips === undefined && after.prepared === undefined)) return null;
-  // The class's own spells (UAT m14): a background or species spell (Magic Initiate) is not one, and on a multiclass sheet only this class's count.
+  // The class's own spells: a background or species spell (Magic Initiate) is not one, and on a multiclass sheet only this class's count.
   const spells = rowsOf(data.spells).filter(
     (row) => !NOT_CLASS_SPELL.has(typeof row.source === "string" ? row.source : "") && (castingClass === undefined || (typeof row.castingClass === "string" ? row.castingClass : "") === castingClass),
   );

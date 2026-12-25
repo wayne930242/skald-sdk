@@ -2,7 +2,7 @@
 
 A local Next.js app that renders a system's character sheet from this repository's source, so you can
 see a change to the SDK or a system before you open a pull request. It has no backend, no account
-and no environment variables. Characters stay in your browser (localStorage).
+and no environment variables. Characters stay in your browser (localStorage). It also previews scenarios.
 
 ## Run it
 
@@ -24,6 +24,7 @@ Open `/en` or `/zh-TW` and pick a system and a mode, or go straight to
 | --- | --- | --- |
 | Fate Condensed | `fate-condensed` | en, zh-TW |
 | D&D 2024 (SRD 5.2.1) | `dnd5e-2024` | en; zh-TW shows English where the zh-TW text is not in this repository yet, with a notice on the sheet |
+| Call of Cthulhu 7e | `coc7e` | en, zh-TW |
 
 - **Play** and **Edit** are the sheet's two modes; edits save to localStorage at once and survive a reload.
 - **Print** opens the print preview; the browser's print dialog prints it. Closing it returns to play.
@@ -38,9 +39,15 @@ Open `/en` or `/zh-TW` and pick a system and a mode, or go straight to
 These features need the Skald service and show as unavailable here: table sessions, portrait upload,
 PDF download and Excel formulas.
 
+## Scenarios
+
+Open `/<locale>/scenario` to read a sample scenario, or a ZIP of your own draft: its text, cards, handouts,
+maps and local checks. **Open the character sheet** shows a card on its system's sheet as a trial copy;
+changes there are not saved. The draft stays in the tab and is not uploaded.
+
 ## Manual check before a pull request
 
-For each system (`fate-condensed`, `dnd5e-2024`), each locale (`en`, `zh-TW`) and each mode
+For each system (`fate-condensed`, `dnd5e-2024`, `coc7e`), each locale (`en`, `zh-TW`) and each mode
 (`play`, `edit`, `print`):
 
 1. Open `http://localhost:3100/<locale>/<system>?mode=<mode>` and wait for the sheet.
@@ -50,4 +57,5 @@ For each system (`fate-condensed`, `dnd5e-2024`), each locale (`en`, `zh-TW`) an
 5. D&D in zh-TW: the notice above the sheet says some text shows in English.
 6. D&D with packs: load `systems/dnd5e/content-pack/open/example/lantern-table.pack.json`; the pack
    lists one entry and one overlay, and the reference for the Light spell shows the pack's wording.
-7. The browser console shows no errors.
+7. Call of Cthulhu: tap the SAN value, name a loss and roll; the log shows what was lost, with an undo.
+8. The browser console shows no errors.

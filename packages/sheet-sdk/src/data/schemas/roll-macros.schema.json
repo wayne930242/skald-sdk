@@ -108,21 +108,40 @@
     },
     "dialogConfig": {
       "type": "object",
-      "description": "Dialog configuration for additional inputs",
+      "description": "What to ask before the roll",
       "properties": {
-        "title": {
-          "type": "string"
+        "ref": { "type": "string", "description": "Reference to show beside the questions" },
+        "input": {
+          "description": "A number to type in; true uses the id \"input\"",
+          "oneOf": [
+            { "type": "boolean" },
+            {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "description": "Variable name in the expression" },
+                "label": { "type": "string" },
+                "placeholder": { "type": "string" },
+                "min": { "type": "number" },
+                "max": { "type": "number" }
+              }
+            }
+          ]
         },
-        "fields": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": ["id", "type"],
-            "properties": {
-              "id": { "type": "string" },
-              "type": { "type": "string", "enum": ["number", "select", "text"] },
-              "label": { "type": "string" },
-              "defaultValue": {}
+        "options": {
+          "type": "object",
+          "description": "Choices whose values go into the expression",
+          "required": ["id", "options"],
+          "properties": {
+            "id": { "type": "string", "description": "Variable name in the expression" },
+            "label": { "type": "string" },
+            "multiple": { "type": "boolean", "description": "Default true" },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["label", "value"],
+                "properties": { "label": { "type": "string" }, "value": { "type": ["string", "number"] } }
+              }
             }
           }
         }

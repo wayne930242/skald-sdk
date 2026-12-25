@@ -18,7 +18,7 @@ export interface LevelUpFeature {
   /** Localized name, the row's name. */
   name: string;
   level: number;
-  /** The feature is a choice among options (UAT M4): offered as a radio group with 稍後再選. */
+  /** The feature is a choice among options: offered as a radio group with 稍後再選. */
   choice?: FeatureChoice;
   /** An option of another feature's choice (Protector of Divine Order): added only when picked there. */
   optionOf?: string;

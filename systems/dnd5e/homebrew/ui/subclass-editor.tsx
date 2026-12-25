@@ -1,3 +1,6 @@
+import { PanelSkeleton } from "@skald/sheet-sdk/components/skeletons/panel-skeleton";
+import { FieldSelect, FieldSelectItem, FieldSelectTrigger } from "@skald/sheet-sdk/components/ui/field-select";
+import { SelectValue, SelectContent } from "@skald/sheet-sdk/components/ui/select";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@skald/sheet-sdk/components/ui/button";
@@ -74,7 +77,7 @@ export function SubclassEditor(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   if (opened === "error") return <p role="alert">{t("error.network")}</p>;
-  if (!opened) return <p role="status">{t("loading")}</p>;
+  if (!opened) return <PanelSkeleton label={t("loading")} />;
   if (row && !opened.lossless)
     return (
       <div className="space-y-3" data-subclass-readonly>
@@ -213,26 +216,32 @@ function SubclassFormView({
       <EditorHeading>{t("kind.subclass")}</EditorHeading>
       <label className="block space-y-1 text-sm">
         <span>{t("subclass.parent")}</span>
-        <select
-          className={`block w-full rounded border bg-background p-2 ${reparent ? "border-destructive ring-2 ring-destructive/40" : ""}`}
+        <FieldSelect
           value={pendingParent ?? draft.parent}
           disabled={parentLocked}
-          aria-invalid={reparent || undefined}
-          aria-describedby={reparent ? "subclass-reparent" : undefined}
-          onChange={(e) => {
+          onValueChange={(selectedValue) => {
             // Applied at once only when nothing of the draft is removed or moved; else it waits for confirmation.
-            const move = moveOf(e.target.value);
+            const move = moveOf(selectedValue);
             if (keepsAll(move.changes)) apply(move);
-            else setPendingParent(e.target.value);
+            else setPendingParent(selectedValue);
           }}
         >
-          <option value="">{t("subclass.pickParent")}</option>
-          {catalog.parents.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name[zh ? "zh" : "en"]}
-            </option>
-          ))}
-        </select>
+          <FieldSelectTrigger
+            className={`block w-full rounded border bg-background p-2 ${reparent ? "border-destructive ring-2 ring-destructive/40" : ""}`}
+            aria-invalid={reparent || undefined}
+            aria-describedby={reparent ? "subclass-reparent" : undefined}
+          >
+            <SelectValue />
+          </FieldSelectTrigger>
+          <SelectContent>
+            <FieldSelectItem value="">{t("subclass.pickParent")}</FieldSelectItem>
+            {catalog.parents.map((p) => (
+              <FieldSelectItem key={p.id} value={p.id}>
+                {p.name[zh ? "zh" : "en"]}
+              </FieldSelectItem>
+            ))}
+          </SelectContent>
+        </FieldSelect>
         {owned && !orphan && <span className="text-muted-foreground">{t("subclass.parentFixed")}</span>}
       </label>
       {reparent && !pending && (

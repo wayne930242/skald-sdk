@@ -9,8 +9,7 @@
 // - sparse: a new card with only a name.
 // - crowded: the wizard with every list five times over, far more than page 2 holds at any size.
 // - crowdedAttacks: the fighter with 40 attacks and long notes, far more than page 1 holds.
-// - barbarian: 測試, an L1 brass dragonborn barbarian without weapons or spells, as the boss's sheet
-//   (prod c3451036) that the official-layout print was drawn from (LAYOUT.md §2a): two pages.
+// - barbarian: 測試, an L1 brass dragonborn barbarian without weapons or spells: two pages.
 // - heavy: 瑟蕾絲・月歌, an L9 high elf evoker with three feats, 47 spells and a long backstory
 //   (LAYOUT.md §2b): 續頁 and a spellbook of several pages.
 

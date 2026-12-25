@@ -1,0 +1,58 @@
+{
+  "system": "dnd5e-2024",
+  "data": {
+    "level": 1, "className": "戰士 / Fighter", "classId": "fighter", "hitDieFaces": 10,
+    "species": "人類 / Human", "speciesId": "human", "background": "士兵 / Soldier", "backgroundId": "soldier", "alignment": "neutralGood",
+    "str": 16, "dex": 12, "con": 15, "int": 8, "wis": 14, "cha": 10,
+    "strSaveProf": true, "conSaveProf": true,
+    "athleticsProf": "proficient", "intimidationProf": "proficient", "animalHandlingProf": "proficient", "perceptionProf": "proficient",
+    "insightProf": "proficient", "survivalProf": "proficient", "medicineProf": "proficient", "persuasionProf": "proficient",
+    "armorLight": true, "armorMedium": true, "armorHeavy": true, "armorShields": true,
+    "armorType": "heavy", "armorBase": 16, "armorStrReq": 13, "armorStealth": true, "acMisc": 1,
+    "heroicInspiration": true, "weaponProficiencies": "簡易與軍用武器 / Simple and Martial weapons",
+    "languages": [
+      { "id": "lang_common", "name": "通用語 / Common", "origin": "srd", "ref": "language:common" },
+      { "id": "lang_elvish", "name": "精靈語 / Elvish", "origin": "srd", "ref": "language:elvish" },
+      { "id": "lang_orc", "name": "獸人語 / Orc", "origin": "srd", "ref": "language:orc" }
+    ],
+    "toolProficiencies": [{ "id": "tool_dice", "name": "骰組 / Dice Set", "ref": "item:dice-set", "origin": "srd" }],
+    "speciesTraits": [
+      { "id": "trait_resourceful", "name": "足智多謀 / Resourceful", "text": "長休後獲得激勵。Gain Heroic Inspiration after a Long Rest." },
+      { "id": "trait_skillful", "name": "多才 / Skillful", "text": "洞察 / Insight" },
+      { "id": "trait_versatile", "name": "多面手 / Versatile", "text": "技藝嫻熟 / Skilled" }
+    ],
+    "features": [
+      { "id": "feature_style", "level": 1, "name": "戰鬥風格 / Fighting Style", "ref": "classFeature:fighter/fighting-style-l1", "origin": "srd", "text": "防禦 / Defense" },
+      { "id": "feature_wind", "level": 1, "name": "回氣 / Second Wind", "ref": "classFeature:fighter/second-wind-l1", "origin": "srd", "text": "附贈動作恢復 1d10＋1 點生命值。兩次，短休補一次，長休補滿。Bonus Action: regain 1d10 + 1 HP. Two uses; recover one on a Short Rest, both on a Long Rest." },
+      { "id": "feature_mastery", "level": 1, "name": "武器精通 / Weapon Mastery", "ref": "classFeature:fighter/weapon-mastery-l1", "origin": "srd", "text": "巨劍、標槍、連枷 / Greatsword, Javelin, Flail" }
+    ],
+    "feats": [
+      { "id": "feat_defense", "name": "防禦 / Defense", "ref": "feat:defense", "origin": "srd", "category": "fightingStyle", "text": "穿護甲時護甲等級＋1，已計入。+1 AC in armour, included." },
+      { "id": "feat_savage", "name": "兇猛攻擊者 / Savage Attacker", "ref": "feat:savage-attacker", "origin": "srd", "category": "origin", "text": "每回合一次，命中時武器傷害骰擲兩次，任選一次。Once per turn on a hit, roll weapon damage dice twice and choose one roll." },
+      { "id": "feat_skilled", "name": "技藝嫻熟 / Skilled", "ref": "feat:skilled", "origin": "srd", "category": "origin", "text": "生存、醫藥、說服 / Survival, Medicine, Persuasion" }
+    ],
+    "weaponMasteries": [
+      { "id": "mastery_sword", "name": "巨劍 / Greatsword", "mastery": "擦傷 / Graze", "ref": "baseItem:greatsword", "origin": "srd", "text": "失手仍可造成 3 點揮砍傷害。On a miss deal 3 Slashing damage." },
+      { "id": "mastery_javelin", "name": "標槍 / Javelin", "mastery": "減速 / Slow", "ref": "baseItem:javelin", "origin": "srd", "text": "造成傷害可使速度減 10 呎，至你下回合開始，不累計。On damage reduce Speed by 10 ft. until your next turn starts; does not stack." },
+      { "id": "mastery_flail", "name": "連枷 / Flail", "mastery": "挫勢 / Sap", "ref": "baseItem:flail", "origin": "srd", "text": "命中後，目標在你下回合開始前的下一次攻擊有劣勢。On a hit impose Disadvantage on the next attack before your next turn starts." }
+    ],
+    "weapons": [
+      { "id": "weapon_sword", "name": "巨劍 / Greatsword", "ability": "str", "proficient": true, "magic": 0, "ranged": false, "damageDice": "2d6", "damageType": "揮砍 / Slashing", "mastery": "擦傷 / Graze", "ref": "baseItem:greatsword", "origin": "srd" },
+      { "id": "weapon_javelin", "name": "標槍 / Javelin", "ability": "str", "proficient": true, "magic": 0, "ranged": false, "damageDice": "1d6", "damageType": "穿刺 / Piercing", "mastery": "減速 / Slow", "notes": "投擲 / Thrown 30/120 ft.", "ref": "baseItem:javelin", "origin": "srd" },
+      { "id": "weapon_flail", "name": "連枷 / Flail", "ability": "str", "proficient": true, "magic": 0, "ranged": false, "damageDice": "1d8", "damageType": "鈍擊 / Bludgeoning", "mastery": "挫勢 / Sap", "ref": "baseItem:flail", "origin": "srd" },
+      { "id": "weapon_spear", "name": "矛 / Spear", "ability": "str", "proficient": true, "magic": 0, "ranged": false, "damageDice": "1d6", "damageType": "穿刺 / Piercing", "notes": "雙手 / Two hands 1d8 · 投擲 / Thrown 20/60 ft.", "ref": "baseItem:spear", "origin": "srd" },
+      { "id": "weapon_bow", "name": "短弓 / Shortbow", "ability": "dex", "proficient": true, "magic": 0, "ranged": true, "damageDice": "1d6", "damageType": "穿刺 / Piercing", "notes": "80/320 ft.", "ref": "baseItem:shortbow", "origin": "srd" }
+    ],
+    "equipment": [
+      { "id": "equipment_mail", "name": "鎖子甲 / Chain Mail", "qty": 1, "equipped": true, "ref": "baseItem:chain-mail", "origin": "srd" },
+      { "id": "equipment_pack", "name": "地城探險背包 / Dungeoneer's Pack", "qty": 1 },
+      { "id": "equipment_javelin", "name": "標槍 / Javelin", "qty": 8 },
+      { "id": "equipment_dice", "name": "骰組 / Dice Set", "qty": 1 },
+      { "id": "equipment_healer", "name": "醫療工具組 / Healer's Kit", "qty": 1 },
+      { "id": "equipment_quiver", "name": "箭袋 / Quiver", "qty": 1 },
+      { "id": "equipment_arrows", "name": "箭 / Arrow", "qty": 20 },
+      { "id": "equipment_clothes", "name": "旅行服 / Traveler's Clothes", "qty": 1 }
+    ],
+    "gp": 18, "backstory": "從前替騎兵照料馬匹。誰家的貓狗鬧起脾氣，鄰居就來找你。You tended cavalry horses. The neighbours still come to you when their animals won't settle."
+  }
+}

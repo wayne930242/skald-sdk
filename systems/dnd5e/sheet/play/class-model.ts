@@ -16,6 +16,7 @@
  * ≤ `level − 1`; one row per class id; no row repeats the starting `classId`.
  */
 
+import { copyListSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
 import { hitPoints, num, rows, text, type CharacterPatch, type CharacterValues } from "./values";
 import { className, subclassName, type SheetNames } from "./sheet-names";
 
@@ -179,17 +180,17 @@ export function longRestClassPatch(values: CharacterValues): CharacterPatch {
 /**
  * The identity class line. Single class: "<className> · <subclass>" as before. Several:
  * "Fighter 5 · Champion / Wizard 2" (`labels.level` formats the class level). `names` resolves
- * built-in classes and subclasses in the viewer's locale (UAT M10); `subclasses: false` leaves the
+ * built-in classes and subclasses in the viewer's locale; `subclasses: false` leaves the
  * subclasses out (the print's class box, whose subclass box lists them: `subclassLine`).
  */
 export function classLine(
   values: CharacterValues,
-  labels: { separator: string; level(n: number): string },
+  labels: { separator: string; locale?: string; level(n: number): string },
   names?: SheetNames,
   { subclasses = true }: { subclasses?: boolean } = {},
 ): string {
   const join = (name: string, subclass: string) =>
-    [name, subclasses ? subclass : ""].map((part) => part.trim()).filter(Boolean).join(" · ");
+    [name, subclasses ? subclass : ""].map((part) => part.trim()).filter(Boolean).join(copyListSeparator(labels.locale ?? "en"));
   const classes = sheetClasses(values);
   if (multiclassRows(values).length === 0) {
     const start = classes[0];

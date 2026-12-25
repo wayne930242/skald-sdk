@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, lazy, Suspense, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { MoreHorizontal, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -22,14 +22,16 @@ import { rows, text } from "./play-model";
 import { PLAYER_TEXT_LISTS } from "./row-body";
 import { catalogName, displayName, gameSpellOf, useRowText, withPackRowText } from "./row-text";
 import type { ReferenceContextValue } from "../use-reference-context";
+import { retryableLazy } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
+import { PlayLoadBoundary } from "@skald/sheet-sdk/modules/systems/ui/play-load-boundary";
 
 /**
  * Adding and changing rows in play (plan-uat2 §3.2): 「＋ 新增」, the custom entry link, the row
  * 「⋯」 menu and its dialogs. Rides the lazy play tabs; the dialogs load when opened.
  */
 
-const CustomEntryDialog = lazy(() => import("../custom-entry-form").then((module) => ({ default: module.CustomEntryDialog })));
-const RowTextDialog = lazy(() => import("./text-editor").then((module) => ({ default: module.RowTextDialog })));
+const CustomEntryDialog = retryableLazy(() => import("../custom-entry-form").then((module) => ({ default: module.CustomEntryDialog })));
+const RowTextDialog = retryableLazy(() => import("./text-editor").then((module) => ({ default: module.RowTextDialog })));
 
 type Row = Record<string, unknown>;
 
@@ -188,30 +190,32 @@ export function RowEditorHost({ children }: { children: ReactNode }) {
       <HomebrewContext.Provider value={account === store ? store : null}>
         <PackNamesContext.Provider value={names}>{children}</PackNamesContext.Provider>
       </HomebrewContext.Provider>
-      <Suspense fallback={null}>
-        {open?.kind === "text" &&
-          (open.shown === null || open.shown === undefined ? (
-            <RowTextDialog name={open.name} row={open.row} shown={null} loading={false} onClose={close} onSave={saveText} />
-          ) : (
-            <LiveRowTextDialog editor={open} onClose={close} onSave={saveText} />
-          ))}
-        {open?.kind === "fields" && hasForm(open.list) && (
-          <CustomEntryDialog
-            schema={schema}
-            list={open.list}
-            listLabel={tField(open.list)}
-            row={open.row}
-            rowName={open.name}
-            locked={catalogFields(reference, open.row)}
-            onClose={close}
-            onSubmit={(values) => {
-              writes.patch(open.list, open.row, values);
-              toast.success(tCustom("saved", { name: String(values.name ?? open.name) }));
-              close();
-            }}
-          />
-        )}
-      </Suspense>
+      {open && (
+        <PlayLoadBoundary marker="dnd" onClose={close} fallback={null}>
+          {open.kind === "text" &&
+            (open.shown === null || open.shown === undefined ? (
+              <RowTextDialog name={open.name} row={open.row} shown={null} loading={false} onClose={close} onSave={saveText} />
+            ) : (
+              <LiveRowTextDialog editor={open} onClose={close} onSave={saveText} />
+            ))}
+          {open.kind === "fields" && hasForm(open.list) && (
+            <CustomEntryDialog
+              schema={schema}
+              list={open.list}
+              listLabel={tField(open.list)}
+              row={open.row}
+              rowName={open.name}
+              locked={catalogFields(reference, open.row)}
+              onClose={close}
+              onSubmit={(values) => {
+                writes.patch(open.list, open.row, values);
+                toast.success(tCustom("saved", { name: String(values.name ?? open.name) }));
+                close();
+              }}
+            />
+          )}
+        </PlayLoadBoundary>
+      )}
     </OpenRowEditorContext.Provider>
   );
 }
@@ -305,7 +309,7 @@ export function AddControls({
         {label ?? t("add")}
       </button>
       {form && (
-        <Suspense fallback={null}>
+        <PlayLoadBoundary marker="dnd" onClose={() => setForm(false)} fallback={null}>
           <CustomEntryDialog
             schema={schema}
             list={list}
@@ -319,7 +323,7 @@ export function AddControls({
             onClose={() => setForm(false)}
             onSubmit={(values, also) => writes.addCustom(list, values, also, () => setForm(false))}
           />
-        </Suspense>
+        </PlayLoadBoundary>
       )}
     </>
   );
@@ -339,7 +343,7 @@ export function CustomLink({ list }: { list: CustomList }) {
         {t("custom.link", { list: listLabel })}
       </button>
       {form && (
-        <Suspense fallback={null}>
+        <PlayLoadBoundary marker="dnd" onClose={() => setForm(false)}>
           <CustomEntryDialog
             schema={schema}
             list={list}
@@ -348,7 +352,7 @@ export function CustomLink({ list }: { list: CustomList }) {
             onClose={() => setForm(false)}
             onSubmit={(values, also) => writes.addCustom(list, values, also, () => setForm(false))}
           />
-        </Suspense>
+        </PlayLoadBoundary>
       )}
     </>
   );

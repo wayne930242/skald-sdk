@@ -1,0 +1,33 @@
+{
+  "system": "coc7e",
+  "data": {
+    "age": 47,
+    "customOccupationName": "胡桃街住戶 / Resident",
+    "str": { "value": 30, "half": 15, "fifth": 6 },
+    "con": { "value": 25, "half": 12, "fifth": 5 },
+    "siz": { "value": 65, "half": 32, "fifth": 13 },
+    "int": { "value": 50, "half": 25, "fifth": 10 },
+    "pow": { "value": 85, "half": 42, "fifth": 17 },
+    "dex": { "value": 60, "half": 30, "fifth": 12 },
+    "app": { "value": 45, "half": 22, "fifth": 9 },
+    "edu": { "value": 55, "half": 27, "fifth": 11 },
+    "hp": { "current": 9, "max": 9 },
+    "mp": { "current": 17, "max": 17 },
+    "san": { "current": 8, "start": 85, "max": 99 },
+    "mov": 6,
+    "build": 0,
+    "damageBonus": "0",
+    "luck": { "value": 85, "half": 42, "fifth": 17, "current": 85 },
+    "skills": [
+      { "id": "dodge", "name": "dodge", "category": "combat", "baseValue": 30, "value": 30 },
+      { "id": "fighting:brawl", "name": "fighting:brawl", "category": "combat", "baseValue": 25, "value": 25, "isSpecialization": true },
+      { "id": "spot_hidden", "name": "spot_hidden", "category": "investigation", "baseValue": 25, "value": 25 },
+      { "id": "listen", "name": "listen", "category": "investigation", "baseValue": 20, "value": 20 },
+      { "id": "custom_scream", "name": "語無倫次的尖叫 / Incoherent Screaming", "category": "custom", "baseValue": 1, "value": 80 }
+    ],
+    "weapons": [
+      { "id": "weapon_0", "name": "徒手 / Unarmed", "skill": "fighting:brawl", "damage": "1D3+@DB", "range": "接觸 / Touch", "attacks": "1", "ammo": "-", "malfunction": "-" }
+    ],
+    "gear": "輪椅（僅限有人推著他的輪椅時，移動率才是 6） / Wheelchair (MOV 6 only when pushed)"
+  }
+}

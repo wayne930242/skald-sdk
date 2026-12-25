@@ -5,16 +5,36 @@
 //
 // 放在 store 而不是 RollProvider 的 state，因為遊戲桌與浮動卡的 TemplateRenderer
 // 各自可能掛自己的 RollProvider，而擲骰台只有一個：兩邊必須讀到同一份。
+import { createContext } from "react";
 import { create } from "zustand";
+import type { DiceRoll } from "@skald/dice";
+import {
+  ADJUSTMENTS_KEY,
+  rollAdjustments,
+  withStoredAdjustment,
+  withoutAdjustment,
+  type RollAdjustments,
+} from "@skald/sheet-sdk/modules/rolls/domain/adjust-roll";
 import {
   appendRollHistory,
+  type FollowUpState,
   type RollAudience,
   type RollPanelEntry,
 } from "@skald/sheet-sdk/modules/rolls/domain/roll-panel";
 
+/** A multi-sheet roller chooses the local result host separately from the permitted chat author. */
+export const RollDeskScope = createContext<{
+  characterId: string;
+  /** Who sees this sheet's rolls unless one names its own audience; absent: the table's pick. */
+  audience?: RollAudience;
+  onResult?: (characterId: string) => void;
+} | null>(null);
+
 interface RollPanelState {
   /** 遊戲桌內的擲骰對象；桌外沒有作用 */
   audience: RollAudience;
+  audienceExplicit: boolean;
+  setDefaultAudience: (audience: RollAudience) => void;
   /** 擲骰對象是在哪一桌選的；換桌就回到「所有人」 */
   audienceTableId: string | null;
   /** 擲骰台目前服務的角色；換角色就清掉結果 */
@@ -40,25 +60,42 @@ interface RollPanelState {
   bindTable: (tableId: string) => void;
   /** 擲骰台換宿主角色：結果與關閉狀態清掉（對象屬於桌，不清） */
   bindHostCharacter: (characterId: string | null) => void;
-  recordResult: (entry: RollPanelEntry) => void;
-  /** 就地更新一筆結果（孤注一擲、花幸運之後）；已不在最近紀錄裡的忽略 */
+  recordResult: (entry: RollPanelEntry, initialFollowUpState?: FollowUpState) => void;
+  /** 就地更新一筆結果（強推、花幸運之後）；已不在最近紀錄裡的忽略 */
   patchEntry: (id: string, patch: Partial<RollPanelEntry>) => void;
+  /** A result shown while its chat row was being sent: whether it was sent, and no longer `sending`. */
+  settleEntry: (id: string, patch: Pick<RollPanelEntry, "sentToChat" | "messageId" | "delivery" | "unsent">) => void;
   /** 一次花幸運：累計點數、成功等級移到新等級，並記住第一次花之前的等級 */
   applyLuckSpend: (id: string, spend: { level: string; cost: number }) => void;
   /** 把自動勾的「可成長」撤銷（只會撤銷一次） */
   undoImprove: (id: string) => void;
   /** 以最新的值同步更新一筆結果的後續狀態（元件已卸載也照樣寫入，進行中的套用不會遺失） */
   updateFollowUp: (id: string, update: (state: FollowUpState) => FollowUpState) => void;
+  /** Updates a result's changes from their latest record; nothing before the first one or once the result left. */
+  updateAdjustments: (id: string, update: (record: RollAdjustments) => RollAdjustments) => void;
+  /**
+   * Chat holds (`stored`) or no longer holds (`removed`: discarded or deleted) this message of
+   * `senderId`. When it changes one of their results on the desk, the desk follows. Safe to call
+   * for any message, any number of times.
+   */
+  adjustmentInChat: (state: "stored" | "removed", senderId: string, roll: DiceRoll | undefined) => void;
   dismiss: () => void;
   claimDock: (id: string) => void;
   releaseDock: (id: string) => void;
   reset: () => void;
 }
 
-/** 一筆結果的後續狀態：外掛自己的純資料 */
-export type FollowUpState = Readonly<Record<string, unknown>>;
+export type { FollowUpState };
 
 const NO_FOLLOW_UP_STATE: FollowUpState = Object.freeze({});
+
+/** A chat retry or echo can settle an adjustment even after the roll left the desk. */
+type StoredListener = (senderId: string, rollId: string, messageId: string) => void;
+const storedListeners = new Set<StoredListener>();
+export function onStoredAdjustment(listener: StoredListener) {
+  storedListeners.add(listener);
+  return () => { storedListeners.delete(listener); };
+}
 
 /** 只留下仍在最近紀錄裡的結果的後續狀態 */
 function keepFollowUps(
@@ -74,6 +111,7 @@ function keepFollowUps(
 
 const INITIAL = {
   audience: "all" as RollAudience,
+  audienceExplicit: false,
   audienceTableId: null as string | null,
   hostCharacterId: null as string | null,
   results: [] as RollPanelEntry[],
@@ -85,12 +123,14 @@ const INITIAL = {
 export const useRollPanelStore = create<RollPanelState>((set, get) => ({
   ...INITIAL,
 
-  setAudience: (audience) => set({ audience }),
+  setAudience: (audience) => set({ audience, audienceExplicit: true }),
+  setDefaultAudience: (audience) => set({ audience, audienceExplicit: false }),
   bindTable: (tableId) => {
     if (get().audienceTableId === tableId) return;
     set({
       audienceTableId: tableId,
       audience: "all",
+      audienceExplicit: false,
       results: [],
       dismissed: false,
       followUps: {},
@@ -105,16 +145,28 @@ export const useRollPanelStore = create<RollPanelState>((set, get) => ({
       followUps: {},
     });
   },
-  recordResult: (entry) =>
+  recordResult: (entry, initialFollowUpState) =>
     set((state) => {
       const results = appendRollHistory(state.results, entry);
-      return { results, dismissed: false, followUps: keepFollowUps(state.followUps, results) };
+      const kept = keepFollowUps(state.followUps, results);
+      const followUps = initialFollowUpState && !Object.hasOwn(kept, entry.id)
+        ? { ...kept, [entry.id]: initialFollowUpState }
+        : kept;
+      return { results, dismissed: false, followUps };
     }),
   patchEntry: (id, patch) =>
     set((state) => ({
       results: state.results.map((entry) =>
         entry.id === id ? { ...entry, ...patch } : entry,
       ),
+    })),
+  settleEntry: (id, patch) =>
+    set((state) => ({
+      results: state.results.map((entry) => {
+        if (entry.id !== id) return entry;
+        const { sending: _sending, ...settled } = entry;
+        return { ...settled, ...patch };
+      }),
     })),
   applyLuckSpend: (id, spend) =>
     set((state) => ({
@@ -158,6 +210,22 @@ export const useRollPanelStore = create<RollPanelState>((set, get) => ({
       const next = update(previous);
       return next === previous ? state : { followUps: { ...state.followUps, [id]: next } };
     }),
+  updateAdjustments: (id, update) =>
+    get().updateFollowUp(id, (state) => {
+      const record = rollAdjustments(state);
+      const next = record && update(record);
+      return next === record ? state : { ...state, [ADJUSTMENTS_KEY]: next };
+    }),
+  adjustmentInChat: (state, senderId, roll) => {
+    if (roll?.type !== "simple" || !roll.adjustment) return;
+    const change = { ...roll, adjustment: roll.adjustment };
+    const { rollId } = change.adjustment;
+    if (state === "stored") for (const listener of storedListeners) listener(senderId, rollId, change.id);
+    if (get().results.find((entry) => entry.id === rollId)?.rollerId !== senderId) return;
+    get().updateAdjustments(rollId, (record) =>
+      state === "stored" ? withStoredAdjustment(record, change) : withoutAdjustment(record, change.id),
+    );
+  },
   dismiss: () => set({ dismissed: true }),
   claimDock: (id) =>
     set((state) =>

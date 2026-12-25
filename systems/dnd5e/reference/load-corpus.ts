@@ -1,3 +1,4 @@
+import { retryableLoad, retryableLocaleLoad } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
 import type { DndKind } from "./tags";
 
 /**
@@ -52,13 +53,12 @@ export interface CorpusParts {
   chapter: Record<string, string>;
 }
 
-let partsPromise: Promise<CorpusParts> | null = null;
-
-/** The part manifest, loaded once (a lazy chunk of its own, like the corpus files). */
-export function loadCorpusParts(): Promise<CorpusParts> {
-  partsPromise ??= import("@skald/system-dnd5e/data/dnd5e-2024/corpus/parts.json").then((module) => (module.default ?? module) as CorpusParts);
-  return partsPromise;
-}
+/**
+ * The part manifest, loaded once (a lazy chunk of its own, like the corpus files). The book reader
+ * reads it with React.use, so a failed load stays until a retry.
+ */
+export const loadCorpusParts = retryableLoad(() =>
+  import("@skald/system-dnd5e/data/dnd5e-2024/corpus/parts.json").then((module) => (module.default ?? module) as CorpusParts));
 
 /**
  * The corpus file (`<kind>` or `<kind>-<part>`) that holds a ref, given what the id says. Creatures
@@ -274,30 +274,19 @@ export interface ReferenceCatalog {
   referenceSearch?: Record<string, unknown>;
 }
 
-const catalogs = new Map<string, Promise<ReferenceCatalog>>();
-
 /**
- * The lazy reference catalog (`messages/reference/<locale>.json`), one load per locale. A rejected
- * load is dropped, so a transient chunk failure is retried on the next open.
+ * The lazy reference catalog (`messages/reference/<locale>.json`), one load per locale. The
+ * creature card reads it with React.use, so a failed load stays until a retry.
  */
-export function loadReferenceMessages(locale: string): Promise<ReferenceCatalog> {
-  const key = locale === "zh-TW" ? "zh-TW" : "en";
-  let found = catalogs.get(key);
-  if (!found) {
-    const pending = (key === "zh-TW"
-      ? import("@skald/system-dnd5e/data/dnd5e-2024/messages/reference/zh-TW.json")
-      : import("@skald/system-dnd5e/data/dnd5e-2024/messages/reference/en.json")
-    ).then((module) => (module.default ?? module) as ReferenceCatalog);
-    found = pending;
-    catalogs.set(key, pending);
-    pending.catch(() => {
-      if (catalogs.get(key) === pending) catalogs.delete(key);
-    });
-  }
-  return found;
-}
+export const loadReferenceMessages = retryableLocaleLoad<ReferenceCatalog>((locale) =>
+  (locale === "zh-TW"
+    ? import("@skald/system-dnd5e/data/dnd5e-2024/messages/reference/zh-TW.json")
+    : import("@skald/system-dnd5e/data/dnd5e-2024/messages/reference/en.json")
+  ).then((module) => (module.default ?? module) as ReferenceCatalog));
 
 function loadReferenceCatalog(locale: string): Promise<RefNames> {
+  // Never read in render: each call is a new attempt at a catalog that failed.
+  loadReferenceMessages.retry(locale);
   return loadReferenceMessages(locale).then((catalog) => catalog.ref ?? {});
 }
 

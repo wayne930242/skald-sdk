@@ -55,6 +55,7 @@
     "tableNoticeLabel": "Rules locked by this table",
     "tableNotice": "This table locks some rules. Only the GM can change them in the table setup.",
     "useTableValue": "Use the table's value: {value}",
+    "useTableRule": "Use the table's rule",
     "apply": "Apply recipe",
     "cancel": "Cancel recipe",
     "close": "Close"

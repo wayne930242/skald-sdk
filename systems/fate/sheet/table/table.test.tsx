@@ -23,7 +23,7 @@ import type { FateSettledSnapshot, FateTableView } from "../../table-rules/domai
 import { FatePlayView } from "../play/play-view";
 import { AspectInvoke, rollTray, SkillTrigger } from "../rolls/index";
 import { resetFateRollStore } from "../rolls/roll-store";
-import { setFateRollDeps } from "../rolls/use-fate-rolls";
+import { setFateRollDeps } from "../rolls/fate-roll-deps";
 import { applyFateCarryOut } from "./carry-out";
 import { fateTableReadsPort, type FateCarryOutRead, type FateTableReads } from "./table-reads-port";
 import { resetFateCopyActivations } from "./use-fate-table";

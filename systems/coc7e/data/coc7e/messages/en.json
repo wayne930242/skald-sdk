@@ -1,0 +1,272 @@
+{
+  "system": {
+    "description": "Call of Cthulhu 7e: a horror game played with percentile dice."
+  },
+  "macros": {
+    "coc": "Characteristic check"
+  },
+  "era": {
+    "1920s": "1920s"
+  },
+  "attr": {
+    "STR": "Strength",
+    "CON": "Constitution",
+    "SIZ": "Size",
+    "DEX": "Dexterity",
+    "APP": "Appearance",
+    "INT": "Intelligence",
+    "POW": "Power",
+    "EDU": "Education"
+  },
+  "armor": {
+    "armorType": "type",
+    "value": "value",
+    "shieldType": "shield",
+    "dmgArmor": "damage/armor"
+  },
+  "field": {
+    "name": "Name",
+    "player": "Player",
+    "occupation": "Occupation",
+    "customOccupation": "Own occupation",
+    "age": "Age",
+    "pronouns": "Pronouns",
+    "birthplace": "Birthplace",
+    "residence": "Residence",
+    "portrait": "Portrait",
+    "luck": "Luck",
+    "majorWound": "Major wound",
+    "unconscious": "Unconscious",
+    "dying": "Dying",
+    "tempInsane": "Temporary insanity",
+    "permInsane": "Permanent insanity",
+    "mov": "MOV",
+    "damageBonus": "Damage bonus",
+    "build": "Build",
+    "armor": "Armor",
+    "skills": "Skills",
+    "skill": "Skill",
+    "weapons": "Weapons",
+    "gear": "Gear",
+    "cash": "Cash",
+    "assets": "Assets",
+    "fellowInvestigators": "Fellow investigators",
+    "impale": "Impales"
+  },
+  "sheet": {
+    "title": "Call of Cthulhu 7e",
+    "page": {
+      "investigator": "Investigator",
+      "backstory": "Backstory"
+    },
+    "section": {
+      "characteristics": "Characteristics",
+      "skills": "Skills",
+      "weapons": "Weapons",
+      "gear": "Gear",
+      "money": "Money",
+      "credit": "Credit",
+      "assets": "Assets",
+      "armor": "Armor",
+      "fellowInvestigators": "Fellow investigators"
+    },
+    "backstory": {
+      "myStory": "Story",
+      "description": "Appearance",
+      "ideology": "Beliefs",
+      "significantPeople": "People who matter",
+      "meaningfulLocations": "Places that matter",
+      "treasuredPossessions": "Treasured things",
+      "traits": "Character",
+      "injuries": "Injuries and scars",
+      "phobias": "Phobias and manias",
+      "arcane": "Tomes and spells",
+      "encounters": "Strange encounters"
+    },
+    "skillCategory": {
+      "interpersonal": "Social",
+      "investigation": "Investigation",
+      "subterfuge": "Covert",
+      "combat": "Combat",
+      "knowledge": "Knowledge",
+      "technical": "Technical",
+      "physical": "Physical",
+      "language": "Language",
+      "art": "Art and Craft",
+      "other": "Other",
+      "custom": "Custom"
+    }
+  },
+  "skill": {
+    "fast_talk": "Fast Talk",
+    "persuade": "Persuade",
+    "appraise": "Appraise",
+    "library_use": "Library Use",
+    "listen": "Listen",
+    "psychology": "Psychology",
+    "spot_hidden": "Spot Hidden",
+    "track": "Track",
+    "disguise": "Disguise",
+    "locksmith": "Locksmith",
+    "sleight_of_hand": "Sleight of Hand",
+    "stealth": "Stealth",
+    "dodge": "Dodge",
+    "fighting:brawl": "Brawl",
+    "firearms:handgun": "Handgun",
+    "firearms:rifle": "Rifle or shotgun",
+    "throw": "Throw",
+    "accounting": "Accounting",
+    "anthropology": "Anthropology",
+    "archaeology": "Archaeology",
+    "cthulhu_mythos": "Cthulhu Mythos",
+    "history": "History",
+    "law": "Law",
+    "medicine": "Medicine",
+    "natural_world": "Natural World",
+    "occult": "Occult",
+    "drive_auto": "Drive Auto",
+    "electrical_repair": "Electrical Repair",
+    "first_aid": "First Aid",
+    "mechanical_repair": "Mechanical Repair",
+    "operate_heavy_machinery": "Operate Heavy Machinery",
+    "psychoanalysis": "Psychoanalysis",
+    "climb": "Climb",
+    "jump": "Jump",
+    "navigate": "Navigate",
+    "ride": "Ride",
+    "swim": "Swim",
+    "language_own": "Own Language",
+    "credit_rating": "Credit Rating",
+    "fighting": "Fighting",
+    "firearms": "Firearms",
+    "science": "Science",
+    "art_craft": "Art and Craft",
+    "language": "Other Language",
+    "science:astronomy": "Astronomy",
+    "science:biology": "Biology",
+    "science:forensics": "Forensics",
+    "science:mathematics": "Mathematics",
+    "science:physics": "Physics",
+    "art_craft:photography": "Photography",
+    "language:french": "French",
+    "language:latin": "Latin"
+  },
+  "skillList": {
+    "rollSkill": "Roll {skill}"
+  },
+  "weaponList": {
+    "tableLabel": "Weapons",
+    "fieldLabel": "{weapon}: {field}",
+    "addWeapon": "Add a weapon",
+    "searchWeapon": "Find a weapon",
+    "customWeapon": "Own weapon",
+    "noResults": "Nothing found",
+    "weaponNamePlaceholder": "Name of the weapon",
+    "unnamedWeapon": "Weapon without a name",
+    "rollSkill": "Roll {skill}",
+    "damageSyntaxHint": "Dice, such as 1D6+DB",
+    "damageSyntaxInvalid": "These dice cannot be rolled",
+    "header": {
+      "weapon": "Weapon",
+      "skill": "Skill",
+      "percent": "%",
+      "half": "½",
+      "fifth": "⅕",
+      "damage": "Damage",
+      "range": "Range",
+      "attacks": "Attacks",
+      "ammo": "Ammo",
+      "malfunction": "Jam",
+      "actions": "Actions"
+    },
+    "fieldName": {
+      "damage": "damage",
+      "range": "range",
+      "attacks": "attacks",
+      "ammo": "ammo",
+      "malfunction": "jam number"
+    },
+    "level": {
+      "regular": "Regular",
+      "hard": "Hard",
+      "extreme": "Extreme"
+    },
+    "cards": {
+      "empty": "No weapons",
+      "attackWith": "Attack: {weapon}",
+      "rollDamage": "Damage: {weapon}",
+      "remove": "Remove {weapon}"
+    }
+  },
+  "talentDisplay": {
+    "none": "No talents",
+    "pick": "Choose"
+  },
+  "occupationSkillsModal": {
+    "title": "Occupation skills",
+    "description": "Mark the skills of this occupation: {occupation}",
+    "characterSkills": "Skills on this sheet",
+    "fixedSkills": "Set skills",
+    "specializationPlaceholder": "Specialty",
+    "selectOccupationFirst": "Choose an occupation first",
+    "skillsNotParsed": "No skill list for this occupation",
+    "personalSpecialty": "Personal choices",
+    "selectPersonalSpecialty": "Choose a skill",
+    "choiceProgress": "{remaining} of {count} left",
+    "select": "Choose",
+    "selectTitle": "Choose: {label}",
+    "choiceMore": "{names} +{more}",
+    "anyOf": "{skill}, any",
+    "anySkill": "Any",
+    "genericSkill": "Skill",
+    "unknownChoice": "A choice",
+    "listSeparator": ", ",
+    "group": {
+      "interpersonal": "Social",
+      "combat": "Combat",
+      "firearms": "Firearms",
+      "fighting": "Fighting",
+      "science": "Science",
+      "art_craft": "Art and Craft",
+      "language": "Language",
+      "pilot": "Pilot",
+      "survival": "Survival"
+    },
+    "warningMissingRequiredDetails": "Not on this sheet: {skills}",
+    "warningChoiceShortage": "{choice}: {selected}/{required}",
+    "warningPersonalShortage": "Personal choices: {selected}/{required}"
+  },
+  "lifeEventsModal": {
+    "title": "Life event",
+    "description": "Choose an event or draw one",
+    "noneOption": "None",
+    "noneOptionDescription": "No event",
+    "noSelection": "Nothing chosen",
+    "random": "Draw",
+    "cancel": "Cancel",
+    "apply": "Apply"
+  },
+  "talentsModal": {
+    "title": "Talents",
+    "description": "Choose talents"
+  },
+  "archetypeSkillsModal": {
+    "title": "Archetype skills",
+    "hint": "Mark the skills of this archetype"
+  },
+  "generalPackageModal": {
+    "title": "Experience package"
+  },
+  "agentTypeModal": {
+    "title": "Agent type"
+  },
+  "creditSettingsModal": {
+    "apply": "Apply",
+    "cancel": "Cancel"
+  },
+  "creditPreset": {},
+  "creditRating": {},
+  "talent": {},
+  "talentCategory": {},
+  "lifeEvent": {}
+}

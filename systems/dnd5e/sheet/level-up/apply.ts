@@ -221,7 +221,7 @@ export function applyLevelUp(
     onSheet.add(feature.ref);
     const choice = feature.choice;
     const option = choice ? choices.options?.[feature.ref] : undefined;
-    // A named option: of a `named` choice, or one a Fighting Style names instead of a feat (UAT F006).
+    // A named option: of a `named` choice, or one a Fighting Style names instead of a feat.
     const named = choice?.kind === "named" ? choice : choice?.kind === "feat" && !option?.ref ? choice.alternatives : undefined;
     if (named && option) {
       const index = named.options.indexOf(option.name);

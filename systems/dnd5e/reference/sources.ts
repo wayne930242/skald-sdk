@@ -229,6 +229,8 @@ export function createBuiltinSource(
       const part = await findSpellPart(id);
       return part ? [part] : [];
     }
+    // Resolving never runs in render, so each call is a new attempt at a manifest that failed.
+    if (MANIFEST_KINDS.has(kind)) loadCorpusParts.retry();
     const parts = MANIFEST_KINDS.has(kind) ? await loadCorpusParts() : { creature: {}, itemMagic: {}, chapter: {} };
     return corpusPartCandidates(kind, id, parts);
   }

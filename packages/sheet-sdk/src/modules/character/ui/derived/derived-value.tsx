@@ -2,6 +2,7 @@
 
 import { useState, type KeyboardEvent } from "react";
 import { RotateCcw } from "lucide-react";
+import { stepIntegerText } from "@skald/sheet-sdk/components/ui/integer-text-input";
 import { InfoTip } from "@skald/sheet-sdk/components/ui/info-tip";
 import { useTranslations } from "next-intl";
 import type { FormulaValue } from "@skald/formula";
@@ -36,7 +37,7 @@ interface DerivedValueDisplayProps {
   label: string;
   /** Shown when the card has no formula runtime (a preview): the value without overrides. */
   fallback?: number | string;
-  /** The displayed form of a value (CoC's Pulp HP × 2, D&D's signed bonus). */
+  /** The displayed form of a value (a doubled maximum, D&D's signed bonus). */
   display?: (value: number | string) => number | string;
   /** Numbers only, rounded (default). An override of a text value (CoC's damage bonus) is text. */
   numeric?: boolean;
@@ -122,6 +123,7 @@ export function DerivedValueView({
     }
   };
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (!numeric) stepIntegerText(event, setDraft);
     if (event.key === "Enter") commit();
     if (event.key === "Escape") setDraft(null);
   };

@@ -4,15 +4,11 @@
  */
 import type { SystemConfig } from "@skald/types/system";
 import type { BuiltinLocalSystemData } from "../builtin-local-system-data";
-import type { SystemPack, SystemPackCategory } from "./format";
+import type { SystemPack } from "./format";
 import type { RuleNode } from "./rule-nodes";
 
-/**
- * `SystemConfig` with the full category list of the `systems` table, which is wider than the
- * built-in systems' type. The file paths name the `system_files` types the parts are stored as.
- */
-export interface SystemPackConfig extends Omit<SystemConfig, "category"> {
-  category: SystemPackCategory;
+/** The file paths name the `system_files` types the pack's parts are stored as. */
+export interface SystemPackConfig extends SystemConfig {
   sheetComponent: "generic";
 }
 

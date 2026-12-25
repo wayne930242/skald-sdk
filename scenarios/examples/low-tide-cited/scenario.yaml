@@ -1,0 +1,30 @@
+schema: skald/scenario-src/v1
+key: low-tide-cited
+system: fate-condensed
+licence: cc0-1.0
+defaultLocale: en
+locales: [en, zh-TW]
+title: { en: The Sunken Bell, zh-TW: 沉鐘 }
+summary:
+  en: The ferry bell rings from the riverbed.
+  zh-TW: 渡船的鐘聲從河底傳來。
+credits:
+  en: [Skald SDK contributors]
+  zh-TW: [Skald SDK 貢獻者]
+chapters: [crossing]
+inventory:
+  - kind: npc
+    key: pilot
+    sheet: pilot
+    citations:
+      - field: Echo Sounding
+        book: The Ferryman's Almanac
+        locator: p. 9
+  - kind: handout
+    key: note
+    locales:
+      en: { title: Repair slip, body: Replace the bell rope at low tide. }
+      zh-TW: { title: 維修單, body: 退潮時更換鐘繩。 }
+newTable:
+  brightness: personal
+  hiddenTabs: [map]

@@ -137,11 +137,18 @@ export function updateFateAspects(
   const { rows } = readFateAspects(data);
   const next = update(rows);
   if (next.length === rows.length && next.every((row, index) => row === rows[index])) return data;
+  return storedAspects(data, next, row => stockLabel(row.kind));
+}
+
+function storedAspects(
+  data: FateCharacterData, next: readonly FateAspectRow[],
+  stockLabel: (row: FateAspectRow, raw: Record<string, unknown>) => string,
+): FateCharacterData {
   // An actually empty list stays empty in v2. b73c8f93 will show default placeholders
   // for an empty array; a fake row would be visible/editable there and pollute saved data.
   const stored = mergeRows(rawAspectList(data) ?? [], next, aspectId, (raw, row) => {
     // The old renderer has no audience filter: do not mirror secret text or custom labels.
-    const merged = { ...raw, ...row, value: row.secret ? "" : row.text, label: (row.secret ? undefined : row.labelOverride) ?? stockLabel(row.kind) };
+    const merged = { ...raw, ...row, value: row.secret ? "" : row.text, label: (row.secret ? undefined : row.labelOverride) ?? stockLabel(row, raw) };
     if (row.labelOverride === undefined) delete merged.labelOverride;
     return merged;
   });
@@ -245,6 +252,10 @@ export function updateFateSplitStress(data: FateCharacterData, field: FateSplitS
   const marks = readFateStress(data[field]);
   const next = readFateStress(update(marks));
   if (next.length === marks.length && next.every((mark, index) => mark === marks[index])) return data;
+  return storedSplitStress(data, field, next);
+}
+
+function storedSplitStress(data: FateCharacterData, field: FateSplitStressField, next: number[]): FateCharacterData {
   const extras = Object.entries(fateRecord(data[field])).filter(([key, value]) => {
     const match = STRESS_KEY.exec(key);
     return !match || integer(Number(match[1]), 1) === undefined || typeof value !== "boolean";
@@ -255,6 +266,23 @@ export function updateFateSplitStress(data: FateCharacterData, field: FateSplitS
   return { ...data, [field]: next, fateV2: {
     ...fateV2, legacyStress: { ...legacyStress, [field]: { ...fateRecord(legacyStress[field]), ...Object.fromEntries(extras) } },
   } };
+}
+
+/**
+ * The card as this sheet's commands store it: a v1 card brought up to v2, and the copies kept for older
+ * sheets (an aspect's `value` and `label`, `refresh`) redone from what they copy.
+ */
+export function fateCurrentForm(data: FateCharacterData): FateCharacterData {
+  let card = storedAspects(data, readFateAspects(data).rows,
+    (row, raw) => stockAspectLabels[row.kind].find(label => label === raw.label) ?? stockAspectLabels[row.kind][0]);
+  for (const field of ["physicalStress", "mentalStress"] as const) {
+    if (!Array.isArray(card[field])) card = storedSplitStress(card, field, readFateStress(card[field]));
+  }
+  const { fatePoints, baseRefresh, earnedRefresh, refreshOverride, effectiveRefresh } = readFateResources(card);
+  const fateV2 = fateRecord(card.fateV2);
+  const refresh: Record<string, unknown> = { ...fateRecord(fateV2.refresh), base: baseRefresh, earned: earnedRefresh, override: refreshOverride };
+  if (refreshOverride === undefined) delete refresh.override;
+  return { ...card, fateV2: { ...fateV2, refresh }, fatePoints, refresh: effectiveRefresh };
 }
 
 export function readFateInjury(injuryText: string, stored: unknown): FateInjury {

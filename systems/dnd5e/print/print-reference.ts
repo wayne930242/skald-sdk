@@ -148,7 +148,7 @@ export function usePrintPacks(): { packs: EffectivePacks | null; settled: boolea
 const NAMED_KINDS = ["class", "subclass", "species", "background"] as const;
 
 /**
- * The print model's names and casting (UAT M10, item 1): the built-in catalog in the viewer's
+ * The print model's names and casting: the built-in catalog in the viewer's
  * locale, then the packs' names for what it does not name, and the packs' subclass entries.
  */
 export function printCasting(naming: PrintNaming, packs: EffectivePacks | null, locale: string): CastingOptions {

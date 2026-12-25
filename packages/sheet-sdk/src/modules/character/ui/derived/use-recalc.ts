@@ -10,7 +10,11 @@ import type { RecalcDataChange, RecalcNoticeInput, RecalcText } from "./recalc-n
 export type { RecalcDataChange, RecalcNoticeInput } from "./recalc-notice";
 
 let presenter: Promise<typeof import("./recalc-notice")> | null = null;
-const loadPresenter = () => (presenter ??= import("./recalc-notice"));
+// A failed chunk is forgotten, so the next call imports it again.
+const loadPresenter = () => (presenter ??= import("./recalc-notice").catch((error: unknown) => {
+  presenter = null;
+  throw error;
+}));
 
 /** Shows the shared recalculation notice; nothing for no rows. The notice loads on first use. */
 export function useRecalcNotice(): (input: RecalcNoticeInput) => void {

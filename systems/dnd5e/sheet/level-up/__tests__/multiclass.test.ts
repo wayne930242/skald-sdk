@@ -122,7 +122,7 @@ describe("levelUpPlan / applyLevelUp with several classes (CLASS-IMPL §7.4)", (
     expect(levelUpPlan({ data: after, classInfo: fighterSb })!.slots).toMatchObject({ before: [2, 0, 0, 0, 0, 0, 0, 0, 0], after: [3, 0, 0, 0, 0, 0, 0, 0, 0], matches: true });
   });
 
-  it("a Fighter 4 who chose later picks Spell Blade at 5: slots 0 → 3, the update on (UAT F002)", () => {
+  it("a Fighter 4 who chose later picks Spell Blade at 5: slots 0 → 3, the update on", () => {
     const fighterSb = info.fighterSb;
     const data = sheet("fighter", 4, { hitDieFaces: 10 });
     const offer = levelUpPlan({ data, classInfo: fighterSb })!;
@@ -136,7 +136,7 @@ describe("levelUpPlan / applyLevelUp with several classes (CLASS-IMPL §7.4)", (
     expect(slotsFor(pick, "subclass:fighter/spell-blade")).toMatchObject({ before: [4, 2, 0, 0, 0, 0, 0, 0, 0], after: [4, 3, 0, 0, 0, 0, 0, 0, 0], matches: true, changed: true });
   });
 
-  it("Fighter 3 (Spell Blade) with no slots set adds Wizard 1: the slots are set (UAT F002)", () => {
+  it("Fighter 3 (Spell Blade) with no slots set adds Wizard 1: the slots are set", () => {
     const fighterSb = info.fighterSb;
     const data = sheet("fighter", 3, {
       hitDieFaces: 10, int: 14, subclass: "Spell Blade",
@@ -155,7 +155,7 @@ describe("levelUpPlan / applyLevelUp with several classes (CLASS-IMPL §7.4)", (
     expect(ok(applyLevelUp({ ...data, slot1Total: 1 }, differs, average, buildRow)).after).toMatchObject({ level: 4, slot1Total: 1 });
   });
 
-  it("legacy Fighter 4 (Spell Blade) with no slots levels to 5: the repair is offered, on, and writes 3 (UAT F002)", () => {
+  it("legacy Fighter 4 (Spell Blade) with no slots levels to 5: the repair is offered, on, and writes 3", () => {
     const data = sheet("fighter", 4, {
       hitDieFaces: 10, int: 14, subclass: "Spell Blade",
       features: [{ id: "f_sc", ref: "subclassFeature:fighter/spell-blade/spellcasting-l3", name: "Spellcasting", level: 3 }],
@@ -166,7 +166,7 @@ describe("levelUpPlan / applyLevelUp with several classes (CLASS-IMPL §7.4)", (
     expect(ok(applyLevelUp(data, offer, average, buildRow)).after).toMatchObject({ level: 5, slot1Total: 3 });
   });
 
-  it("a plain full caster with all slots at 0: the update is offered but starts off (zero may be intended, UAT F002)", () => {
+  it("a plain full caster with all slots at 0: the update is offered but starts off (zero may be intended)", () => {
     const data = sheet("wizard", 3, { hitDieFaces: 6 });
     const offer = levelUpPlan({ data, classInfo: info.wizard })!;
     expect(offer.slots).toMatchObject({ matches: false, unset: false, changed: true });

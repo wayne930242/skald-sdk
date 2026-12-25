@@ -1,0 +1,10 @@
+{
+  "format": "skald/turn-order-profile/v1",
+  "system": "dnd5e-2024",
+  "defaultMode": "initiative",
+  "labels": { "tab": "initiative", "round": "round" },
+  "initiative": { "source": "roll", "field": "initiative" },
+  "ties": "manual",
+  "surprise": { "roll": "disadvantage" },
+  "groups": true
+}

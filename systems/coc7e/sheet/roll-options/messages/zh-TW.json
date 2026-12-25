@@ -1,0 +1,12 @@
+{
+  "hint": "長按或按右鍵，選難度、獎懲骰與送到",
+  "thresholds": "一般 ≤{regular}、困難 ≤{hard}、極難 ≤{extreme}",
+  "oneRoll": "選項只用在這一擲，擲完回到一般、不加獎懲骰",
+  "practice": "練習擲骰：這頁的擲骰不會送到聊天",
+  "rollTarget": "擲骰（目標 ≤{target}）",
+  "rollTargetBonus": "擲骰（目標 ≤{target}，獎勵骰 {count}）",
+  "rollTargetPenalty": "擲骰（目標 ≤{target}，懲罰骰 {count}）",
+  "pin": "把{name}加入常用",
+  "unpin": "把{name}移出常用",
+  "edit": "編輯{name}的數值"
+}

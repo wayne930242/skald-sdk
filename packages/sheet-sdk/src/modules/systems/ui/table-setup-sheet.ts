@@ -32,5 +32,9 @@ export function useTableSetupSheet(): TableSetupSheetPort | null {
 /** A provider's part of the copy's table setup, parsed; null without a setup. */
 export function useTableSetupSheetConfig<C>(provider: TableSetupProvider<C>): C | null {
   const config = useTableSetupSheet()?.setup?.config;
-  return useMemo(() => (config ? provider.parse(provider.configSlot === "sources" ? config.sources : config.system?.[provider.id]).config : null), [config, provider]);
+  return useMemo(() => {
+    if (!config) return null;
+    const part = provider.configSlot === "sources" ? config.sources : provider.configSlot === "options" ? config.options : config.system?.[provider.id];
+    return provider.parse(part).config;
+  }, [config, provider]);
 }

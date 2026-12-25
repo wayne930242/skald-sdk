@@ -11,5 +11,6 @@ export const dndTableSetup: TableSetupProvider<string[]> = {
   summarize: (config) => [{ id: "sources", labelKey: "dndSources.label", valueLabelKey: sourcesLabelKey(config), policy: "locked", scope: "creation" }],
   loadCharacterRules: async () => ({}),
   loadEditor: () => import("./editor").then((m) => m.SourceEditor),
+  loadAfterSaveSteps: () => import("./gm-homebrew-step").then((m) => [m.gmHomebrewStep]),
   loadMessages: async (locale) => (locale === "zh-TW" ? await import("./zh-TW.json") : await import("./en.json")).default,
 };

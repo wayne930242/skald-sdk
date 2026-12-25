@@ -13,7 +13,7 @@ import type { ReferenceContextValue } from "../use-reference-context";
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 vi.mock("../../reference/load-corpus", async () => ({
   // The reference labels ride the lazy catalog (plan T2b §5.10).
-  loadReferenceMessages: async () => (await import("@skald/system-dnd5e/data/dnd5e-2024/messages/reference/zh-TW.json")).default,
+  loadReferenceMessages: Object.assign(async () => (await import("@skald/system-dnd5e/data/dnd5e-2024/messages/reference/zh-TW.json")).default, { retry: () => {} }),
   loadEnglishCorpus: async (part: string) =>
     part === "baseItem"
       ? { "baseItem:dagger": { meta: { type: "M" } }, "baseItem:chain-mail": { meta: { type: "HA" } } }
@@ -109,9 +109,9 @@ describe("compendium (P6, S13)", () => {
     const { data } = await open();
     fireEvent.mouseDown(screen.getByRole("tab", { name: "裝備" }));
     fireEvent.click(screen.getByRole("tab", { name: "裝備" }));
-    fireEvent.click(await screen.findByRole("button", { name: "加為攻擊 · 匕首" }));
+    fireEvent.click(await screen.findByRole("button", { name: "加為攻擊，匕首" }));
     expect(data().weapons).toEqual([expect.objectContaining({ name: "匕首", ability: "dex", damageDice: "1d4", ref: "baseItem:dagger" })]);
-    expect(screen.queryByRole("button", { name: "加為攻擊 · 鏈甲" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "加為攻擊，鏈甲" })).toBeNull();
   });
 
   it.skipIf(zhWithheld("messages/zh-TW.json"))("offers the feat categories on the feats tab", async () => {

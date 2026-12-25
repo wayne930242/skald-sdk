@@ -1,4 +1,5 @@
 import type { FatePresetState } from "./character";
+import { FATE_CUSTOM_OPTION, FATE_LIST_SKILL_PREFIX, readFateCustomOption } from "./custom";
 import type { FateCite, FateHitKind } from "./engine";
 
 /**
@@ -20,13 +21,16 @@ export interface FateSkillListOption {
   trackLinks: Partial<Record<FateHitKind, string>>;
   suggestedAllocation?: string;
   growth?: "slow";
-  cite: FateCite;
+  /** A custom list's own skill names (ADR 0031); catalog lists take theirs from the labels. */
+  names?: Record<string, string>;
+  /** Absent on a table's custom definition. */
+  cite?: FateCite;
 }
 
 export interface FateShapeSlot { rank: number; count: number }
 export type FateAllocationOption =
-  | { id: string; kind: "shape"; slots: FateShapeSlot[]; cap: number; cite: FateCite }
-  | { id: string; kind: "pointBuy"; budget: number; cap: number; cite: FateCite };
+  | { id: string; kind: "shape"; slots: FateShapeSlot[]; cap: number; cite?: FateCite }
+  | { id: string; kind: "pointBuy"; budget: number; cap: number; cite?: FateCite };
 
 export interface FateStressTrackConfig { id: string; hitKinds: FateHitKind[]; links: FateHitKind[] }
 export interface FateStressOption {
@@ -35,7 +39,7 @@ export interface FateStressOption {
   thresholds: { min: number; boxes: number }[];
   /** Capacity when no linked skill exists on the active list. */
   defaultBoxes: number;
-  cite: FateCite;
+  cite?: FateCite;
 }
 
 export interface FateConsequenceSlotConfig {
@@ -56,16 +60,16 @@ export interface FateConditionConfig {
   extraBoxes?: { link: FateHitKind; min: number; count: number; hitKinds: FateHitKind[] };
 }
 export type FateInjuryModelOption =
-  | { id: string; kind: "consequences"; slots: FateConsequenceSlotConfig[]; extraSlots: FateConsequenceSlotConfig[]; cite: FateCite }
-  | { id: string; kind: "conditions"; conditions: FateConditionConfig[]; rowCutoff?: number; cite: FateCite };
+  | { id: string; kind: "consequences"; slots: FateConsequenceSlotConfig[]; extraSlots: FateConsequenceSlotConfig[]; cite?: FateCite }
+  | { id: string; kind: "conditions"; conditions: FateConditionConfig[]; rowCutoff?: number; names?: Record<string, string>; cite?: FateCite };
 
 export type FateExtremeOption =
   | { id: string; enabled: false }
-  | { id: string; enabled: true; value: number; activeWithKinds: FateInjuryModelOption["kind"][]; replacesAspect: boolean; protectedKinds: string[]; cite: FateCite };
+  | { id: string; enabled: true; value: number; activeWithKinds: FateInjuryModelOption["kind"][]; replacesAspect: boolean; protectedKinds: string[]; cite?: FateCite };
 
 export type FateRatingsOption =
   | { id: string; enabled: false }
-  | { id: string; enabled: true; min: number; max: number; weaponOnTie: boolean; armorZeroBoost: boolean; cite: FateCite };
+  | { id: string; enabled: true; min: number; max: number; weaponOnTie: boolean; armorZeroBoost: boolean; cite?: FateCite };
 
 export interface FateScaleMode {
   id: string;
@@ -75,7 +79,7 @@ export interface FateScaleMode {
   requiresOutcome?: ("fail" | "tie" | "success" | "style")[];
   actions?: string[];
 }
-export interface FateScaleOption { id: string; enabled: boolean; tiers: string[]; modes: FateScaleMode[]; cite?: FateCite }
+export interface FateScaleOption { id: string; enabled: boolean; tiers: string[]; modes: FateScaleMode[]; names?: Record<string, string>; cite?: FateCite }
 
 export interface FateEconomyConfig { baseRefresh: number; freeStunts: number; minRefresh: number; sessionStart: "topUp"; cite: FateCite }
 export interface FateRecoveryConfig {
@@ -169,6 +173,7 @@ export type FateRulesIssue =
   | { reason: "unknownPreset"; presetId: string }
   | { reason: "unsupportedVersion"; presetId: string; version: number }
   | { reason: "unknownOption"; axis: FatePresetAxis; value: string }
+  | { reason: "invalidCustom"; axis: FatePresetAxis }
   | { reason: "invalidOverride"; key: string };
 
 /** Numeric overrides a table may configure; everything else comes from the fixture. */
@@ -179,7 +184,8 @@ const positiveInteger = (value: unknown): value is number =>
 
 /**
  * Compose the active rules. Unknown or newer data falls back to the preset's own option and is
- * reported in `issues` so the UI can say so; nothing is rewritten.
+ * reported in `issues` so the UI can say so; nothing is rewritten. An axis set to `custom` takes
+ * the card's own definition (`custom[axis]`, ADR 0031) when it reads, else the preset's option.
  */
 export function resolveFateRules(
   catalog: FatePresetCatalog, state?: Partial<FatePresetState>,
@@ -194,14 +200,23 @@ export function resolveFateRules(
     issues.push({ reason: "unsupportedVersion", presetId: preset.id, version: state.version });
   }
   const selection = { ...preset.axes };
+  const custom: { -readonly [A in FatePresetAxis]?: FateRules[A] } = {};
   for (const axis of FATE_PRESET_AXES) {
     const value = state?.selection?.[axis];
     if (value === undefined) continue;
-    if (fateAxisOptions(catalog, axis).some(option => option.id === value)) selection[axis] = value;
+    if (value === FATE_CUSTOM_OPTION) {
+      const definition = readFateCustomOption(axis, state?.custom?.[axis]);
+      if (definition) {
+        selection[axis] = value;
+        (custom as Record<FatePresetAxis, unknown>)[axis] = definition;
+      } else {
+        issues.push({ reason: "invalidCustom", axis });
+      }
+    } else if (fateAxisOptions(catalog, axis).some(option => option.id === value)) selection[axis] = value;
     else issues.push({ reason: "unknownOption", axis, value });
   }
   const pick = <T extends { id: string }>(list: readonly T[], id: string): T => list.find(option => option.id === id) ?? list[0];
-  let allocation = pick(catalog.allocations, selection.allocation);
+  let allocation = custom.allocation ?? pick(catalog.allocations, selection.allocation);
   const overrides = (state?.overrides ?? {}) as Record<string, unknown>;
   if (allocation.kind === "pointBuy") {
     const budget = overrides.pointBudget;
@@ -219,13 +234,13 @@ export function resolveFateRules(
       presetId: preset.id,
       presetVersion: preset.version,
       selection,
-      skills: pick(catalog.skillLists, selection.skills),
+      skills: custom.skills ?? pick(catalog.skillLists, selection.skills),
       allocation,
-      stress: pick(catalog.stress, selection.stress),
-      injuries: pick(catalog.injuryModels, selection.injuries),
-      extreme: pick(catalog.extreme, selection.extreme),
-      ratings: pick(catalog.ratings, selection.ratings),
-      scale: pick(catalog.scale, selection.scale),
+      stress: custom.stress ?? pick(catalog.stress, selection.stress),
+      injuries: custom.injuries ?? pick(catalog.injuryModels, selection.injuries),
+      extreme: custom.extreme ?? pick(catalog.extreme, selection.extreme),
+      ratings: custom.ratings ?? pick(catalog.ratings, selection.ratings),
+      scale: custom.scale ?? pick(catalog.scale, selection.scale),
       economy: catalog.economy,
       recovery: catalog.recovery,
       advancement: catalog.advancement,
@@ -299,15 +314,17 @@ const rowLevel = (row: FateSkillRowInput | undefined) =>
 
 /**
  * Project the active roster. Rows of other catalogs and hidden rows stay stored and are listed as
- * dormant when they hold a rating; switching back restores them. Custom rows (IDs outside every
- * catalog list) stay active with any list unless hidden. Order follows `order`, then list order.
+ * dormant when they hold a rating; switching back restores them. A table's custom list counts as a
+ * list: its skills (`c-` IDs) go dormant like a catalog's. Custom rows (a player's own skills, IDs
+ * outside every list) stay active with any list unless hidden. Order follows `order`, then list order.
  */
 export function projectFateSkills(
   input: { rows: readonly FateSkillRowInput[]; order?: readonly string[]; hidden?: readonly string[] },
   list: FateSkillListOption,
   catalog: FatePresetCatalog,
 ): { active: FateRosterSkill[]; dormant: FateRosterSkill[] } {
-  const known = catalogSkillIds(catalog);
+  const catalogIds = catalogSkillIds(catalog);
+  const known = { has: (id: string) => catalogIds.has(id) || id.startsWith(FATE_LIST_SKILL_PREFIX) };
   const hidden = new Set(input.hidden ?? []);
   const rows = new Map(input.rows.map(row => [row.id, row]));
   const inList = new Set(list.skills);

@@ -2,7 +2,7 @@
 
 import type { KeyboardEvent, MouseEvent } from "react";
 import { useRollInteractionMode } from "@skald/sheet-sdk/modules/rolls/ui/context/interaction-mode";
-import { useLongPress } from "@skald/sheet-sdk/modules/rolls/ui/dice/use-long-press";
+import { useLongPress } from "@skald/sheet-sdk/components/ui/use-long-press";
 
 export interface FateRollGestureOptions {
   /** Tap, click, Enter or Space: roll now with the defaults. */
@@ -32,7 +32,7 @@ export interface FateRollGestureOptions {
 export function useFateRollGesture({ onRoll, onOptions, enabled: requested, onEdit }: FateRollGestureOptions) {
   const editing = useRollInteractionMode() === "edit";
   const enabled = requested && !editing;
-  const longPress = useLongPress(onOptions, enabled);
+  const longPress = useLongPress(onOptions, { enabled, mouse: true });
 
   const onClick = (event: MouseEvent<HTMLElement>) => {
     event.preventDefault();

@@ -1,5 +1,6 @@
 "use client";
 
+import { PanelSkeleton } from "@skald/sheet-sdk/components/skeletons/panel-skeleton";
 import { Component, useCallback, useEffect, useLayoutEffect, useRef, useState, type ErrorInfo, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
@@ -10,23 +11,26 @@ import { Button } from "@skald/sheet-sdk/components/ui/button";
 import { Label } from "@skald/sheet-sdk/components/ui/label";
 import { Switch } from "@skald/sheet-sdk/components/ui/switch";
 import { ClientSystemIntlProvider } from "@skald/sheet-sdk/components/providers/client-system-intl-provider";
-import { QuillLoader } from "@skald/sheet-sdk/components/skeletons";
+
 import type { PrintPaper, SystemPrint } from "@skald/sheet-sdk/modules/systems/ui/system-print";
 import { useHostPort } from "@skald/sheet-sdk/modules/systems/ui/host-ports";
 import { corePorts } from "@skald/sheet-sdk/modules/systems/ui/core-ports";
+import { PrintPanControls, PAPER_VIEWPORT_ID } from "./print-pan-controls";
 import { PRINT_MARGIN_MM } from "./kit/geometry";
 import { GenericPrintDocument } from "./template-print-document";
 import type { CharacterPrintProps } from "./types";
 import type { PdfDownload } from "./download-pdf";
 import en from "./messages/en.json";
 import zhTW from "./messages/zh-TW.json";
+import { renewFailedLoads } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
 
 export const PRINT_ROOT_ID = "skald-print-root";
 
 const STATUS_ID = "skald-print-status";
 const PDF_OFF_ID = "skald-print-pdf-off";
 
-const GENERIC_PRINT: SystemPrint = { Document: GenericPrintDocument };
+// Reports ready itself: at once, or once the System's book notices are in (template-print-document.tsx).
+const GENERIC_PRINT: SystemPrint = { Document: GenericPrintDocument, signalsReady: true };
 
 export type LoadSystemPrint = (system: LoadedSystem) => Promise<SystemPrint | null>;
 
@@ -129,6 +133,7 @@ class PrintDocumentBoundary extends Component<{ onError: () => void; children: R
 
 function PrintPreviewBody({
   system,
+  characterId,
   data,
   formulaRuntime,
   editable,
@@ -151,6 +156,7 @@ function PrintPreviewBody({
   // Ctrl+P while not ready: a new node in the live region, so the reason is announced again
   const [nudge, setNudge] = useState(0);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const [paperViewport, setPaperViewport] = useState<HTMLDivElement | null>(null);
 
   useEffect(() => {
     let current = true;
@@ -302,9 +308,12 @@ function PrintPreviewBody({
           onDownloadPdf={(note) => void downloadPdf(note)}
           onClose={onClose}
           closeRef={closeRef}
+          panControls={ready && <PrintPanControls key={paper} viewport={paperViewport} />}
         />
         {loaded.status === "failed" && (
           <PrintLoadFailed onRetry={() => {
+            // The document's own cached loads that failed load again.
+            renewFailedLoads();
             setLoaded({ status: "loading" });
             setAttempt((count) => count + 1);
           }} />
@@ -313,9 +322,11 @@ function PrintPreviewBody({
       </PrintMessages>
       {Document && (
         <PrintDocumentBoundary key={attempt} onError={() => setLoaded({ status: "failed" })}>
-          {/* inert: the pages are paper, not a form; nothing in them takes focus or input */}
+          <div id={PAPER_VIEWPORT_ID} ref={setPaperViewport} className="skald-print-paper-viewport">
+          {/* inert: the pages are paper, not a form; the viewport itself can still pan. */}
           <div className="skald-print-pages" inert data-print-paper={paper}>
             <Document
+              characterId={characterId}
               data={data}
               schema={system.schema}
               template={system.template}
@@ -329,6 +340,7 @@ function PrintPreviewBody({
               optionSources={optionSources}
               onReadyChange={onReadyChange}
             />
+          </div>
           </div>
         </PrintDocumentBoundary>
       )}
@@ -359,6 +371,7 @@ function PrintToolbar({
   onDownloadPdf,
   onClose,
   closeRef,
+  panControls,
 }: {
   controls: NonNullable<SystemPrint["controls"]>;
   paper: PrintPaper;
@@ -375,12 +388,13 @@ function PrintToolbar({
   onDownloadPdf: (droppedImagesNote: string) => void;
   onClose: () => void;
   closeRef: React.RefObject<HTMLButtonElement | null>;
+  panControls: ReactNode;
 }) {
   const t = useTranslations("sheetPrint");
   const working = pdf.status === "working";
   const off = pdf.status === "off";
   return (
-    <div className="skald-print-toolbar print:hidden" data-print-toolbar>
+    <div className="skald-print-toolbar print:hidden" data-print-toolbar data-mini-clear="">
       <h2 id="skald-print-title" className="mr-auto font-serif text-base font-semibold">{t("title")}</h2>
       {controls.paper && (
         <div role="group" aria-label={t("paper")} className="flex items-center gap-1">
@@ -448,6 +462,7 @@ function PrintToolbar({
       <Button ref={closeRef} type="button" size="sm" variant="outline" onClick={onClose} aria-label={t("close")}>
         <X className="h-4 w-4" />
       </Button>
+      {panControls}
     </div>
   );
 }
@@ -455,8 +470,8 @@ function PrintToolbar({
 function PrintLoading() {
   const t = useTranslations("sheetPrint");
   return (
-    <div className="flex justify-center py-16 print:hidden" role="status" aria-label={t("loading")}>
-      <QuillLoader size="lg" />
+    <div className="w-full py-16 print:hidden">
+      <PanelSkeleton label={t("loading")} />
     </div>
   );
 }

@@ -1,40 +1,40 @@
 "use client";
 
+import { Button } from "@skald/sheet-sdk/components/ui/button";
+import { InlinePending } from "@skald/sheet-sdk/components/ui/inline-pending";
 import Image from "next/image";
-import { BookOpen, ImagePlus, Loader2 } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { characterPicture } from "@skald/dice";
 import { usePortraitActions } from "@skald/sheet-sdk/modules/character/ui/portrait/portrait-actions";
+import { SheetNameInput } from "@skald/sheet-sdk/modules/character/ui/renderer/sheet-name-input";
 import { useSheetViewer } from "@skald/sheet-sdk/modules/character/ui/renderer/viewer-context";
 import { useRollOptional } from "@skald/sheet-sdk/modules/rolls/ui/context/roll-context";
 import { cn } from "@skald/sheet-sdk/lib/utils";
 import { useFatePlay } from "./play-context";
 import { visibleHighConcept } from "./play-model";
 import { InlineText } from "./inline-text";
-import { CARD, MUTED, TEXT_BUTTON } from "./card-styles";
+import { CARD, MUTED } from "./card-styles";
 import type { FatePlaySlots } from "./slots";
 
 const text = (value: unknown): string => (typeof value === "string" ? value : "");
 
-/**
- * The character's portrait: a view-only thumbnail in play (a tap shows it large), uploadable and
- * replaceable in edit mode only. Without a picture it shows the name's first character.
- */
-function Portrait({ name, editing }: { name: string; editing: boolean }) {
-  const { data, setField } = useFatePlay();
+/** Play and edit share the same portrait actions. The print-only copy stays inert. */
+function Portrait({ name, editing, print }: { name: string; editing: boolean; print?: boolean }) {
+  const { data, setField, editable } = useFatePlay();
   const characterId = useRollOptional()?.characterId ?? null;
-  const src = text(data.portrait).trim() || null;
+  const { src, initial } = characterPicture(data, name);
   const portrait = usePortraitActions({
     src,
     name,
     characterId,
-    editable: editing,
-    onChange: editing ? (url) => setField("portrait", url) : null,
+    editable: editable && !print,
+    onChange: editable && !print ? (url) => setField("portrait", url) : null,
   });
   const frame = cn(
     "relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted",
     editing ? "size-16 @3xl:size-20" : "size-11 @3xl:size-12",
   );
-  const initial = Array.from(name.trim())[0] ?? "?";
   return (
     <div data-fate-portrait>
       {src || portrait.canUpload ? (
@@ -48,11 +48,11 @@ function Portrait({ name, editing }: { name: string; editing: boolean }) {
           {src ? (
             <Image src={src} alt="" fill unoptimized sizes="5rem" className="object-cover" />
           ) : (
-            <ImagePlus className="size-6 text-muted-foreground" aria-hidden />
+            <span className="font-display text-xl text-accent" aria-hidden>{initial}</span>
           )}
           {portrait.uploading && (
             <span className="absolute inset-0 flex items-center justify-center bg-background/60">
-              <Loader2 className="size-5 animate-spin" aria-hidden />
+              <InlinePending />
             </span>
           )}
         </button>
@@ -68,10 +68,10 @@ function RulesButton() {
   const t = useTranslations("fatePlay");
   const { openRules } = useFatePlay();
   return (
-    <button type="button" onClick={() => openRules()} aria-label={t("rules.open")} className={cn(TEXT_BUTTON, "min-w-11 shrink-0 px-2.5 @3xl:px-3")}>
-      <BookOpen className="size-4" aria-hidden />
+    <Button type="button" variant="outline" onClick={() => openRules()} aria-label={t("rules.open")}>
+      <BookOpen aria-hidden />
       <span aria-hidden className="hidden @md:inline">{t("rules.open")}</span>
-    </button>
+    </Button>
   );
 }
 
@@ -93,7 +93,7 @@ function IdentityStrip() {
     <section className="flex min-w-0 items-center gap-3" data-fate-identity>
       {hostShowsPortrait ? (
         <div className="hidden print:block" data-fate-portrait-print>
-          <Portrait name={text(data.name)} editing={false} />
+          <Portrait name={text(data.name)} editing={false} print />
         </div>
       ) : (
         <Portrait name={text(data.name)} editing={false} />
@@ -104,7 +104,6 @@ function IdentityStrip() {
         </p>
         <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground @3xl:text-sm">
           {description && <span className="line-clamp-1 min-w-0 [overflow-wrap:anywhere]" data-fate-description>{description}</span>}
-          {description && player && <span aria-hidden>·</span>}
           {player && <span className="shrink-0" data-fate-player>{t("identity.playerLine", { player })}</span>}
         </p>
       </div>
@@ -128,11 +127,11 @@ function IdentityEditor({ presets: Presets }: { presets?: FatePlaySlots["presets
       <div className="flex min-w-0 flex-1 items-start gap-3">
         <Portrait name={name} editing />
         <div className="grid min-w-0 flex-1 gap-1">
-          <InlineText value={name} field={t("identity.name")} editable onCommit={(value) => setField("name", value)}>
+          <SheetNameInput><InlineText value={name} field={t("identity.name")} editable onCommit={(value) => setField("name", value)}>
             <p className={cn("font-display text-xl leading-tight [overflow-wrap:anywhere]", !name.trim() && "text-muted-foreground")}>
               {name.trim() || t("identity.unnamed")}
             </p>
-          </InlineText>
+          </InlineText></SheetNameInput>
           <InlineText value={player} field={t("identity.player")} editable onCommit={(value) => setField("player", value)}>
             <p className={cn(MUTED, "[overflow-wrap:anywhere]")} data-fate-player>
               {t("identity.playerLine", { player: player.trim() || t("notWritten") })}

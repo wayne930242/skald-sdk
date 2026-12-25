@@ -24,11 +24,32 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.4
-      - run: bun install --frozen-lockfile
-      - run: bun run ci
+      # Run outside the PR tree, including dependency resolution and Bun's config discovery.
+      # The base checker reads proposed data as Git blobs and checks pack signatures there too.
+      - name: Validate scenario submissions with the base SDK
+        id: submissions
+        if: github.event_name == 'pull_request'
+        working-directory: ${{ runner.temp }}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git -C "$GITHUB_WORKSPACE" worktree add --detach "$RUNNER_TEMP/base-sdk" "$BASE"
+          cd "$RUNNER_TEMP/base-sdk"
+          bun install --frozen-lockfile --ignore-scripts
+          bun --no-env-file --no-install scripts/check-submissions.ts "$BASE" "$HEAD_SHA" "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+      - name: Check the trusted SDK for a data-only PR
+        if: steps.submissions.outputs.kind == 'scenario'
+        working-directory: ${{ runner.temp }}/base-sdk
+        run: bun run ci
+      - if: github.event_name == 'push' || steps.submissions.outputs.kind == 'code'
+        run: bun install --frozen-lockfile
+      - if: github.event_name == 'push' || steps.submissions.outputs.kind == 'code'
+        run: bun run ci
 
   protected-paths:
     name: No generated or overlaid files
@@ -49,8 +70,8 @@ jobs:
       # the real gate is the maintainer's reading of the diff and oss:import. No install needed.
       - name: Check the pull request against the base branch's protected paths
         env:
-          BASE_REF: ${{ github.base_ref }}
+          BASE: ${{ github.event.pull_request.base.sha }}
         working-directory: ${{ runner.temp }}
         run: |
-          git -C "$GITHUB_WORKSPACE" show "origin/${BASE_REF}:scripts/check-protected-paths.ts" > check-protected-paths.ts
-          GIT_DIR="$GITHUB_WORKSPACE/.git" bun --no-env-file check-protected-paths.ts "origin/${BASE_REF}"
+          git -C "$GITHUB_WORKSPACE" show "${BASE}:scripts/check-protected-paths.ts" > check-protected-paths.ts
+          GIT_DIR="$GITHUB_WORKSPACE/.git" bun --no-env-file --no-install check-protected-paths.ts "$BASE"

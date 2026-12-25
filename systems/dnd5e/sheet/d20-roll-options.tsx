@@ -26,6 +26,7 @@ const extraLabel = (dice: string) => (dice.startsWith("-") ? `${MINUS}${dice.sli
 
 /** The one-time hint after the first roll, from the dialog's labels (loading them for the dialog too). */
 export function loadHint(locale: string): Promise<string> {
+  loadD20RollMessages.retry(locale);
   return loadD20RollMessages(locale).then((labels) => String(labels.hint));
 }
 

@@ -6,8 +6,27 @@ export {
   evaluateCharacterFormulaRuntime,
   readCharacterFormulaRuntime,
   type CharacterFormulaRuntime,
+  type CharacterFormulaRuntimeResult,
 } from "./domain/character-runtime";
 export { inputDefaultsOf, withInputDefaults, withSchemaInputDefaults } from "./domain/input-defaults";
+export {
+  evaluateCharacterDerivedValues,
+  evaluateListRowFormulaRuntime,
+  listRowInputDefaults,
+  type CharacterDerivedValues,
+} from "./domain/list-row-runtime";
+export {
+  checkSheetDataPatch,
+  describeSheetData,
+  sheetDataContract,
+  type JsonShape,
+  type SheetDataIssue,
+  type SheetDescriptionPage,
+  type SheetOption,
+  type SheetPathDescription,
+  type SheetSlot,
+  type SheetValue,
+} from "./domain/sheet-data-contract";
 export {
   autoOf,
   diffDerived,

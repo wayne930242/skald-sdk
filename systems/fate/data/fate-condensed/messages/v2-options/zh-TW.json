@@ -1,0 +1,73 @@
+{
+  "fateOptionsEditor": {
+    "rule": "規則",
+    "unfinished": "還有欄位沒填好",
+    "required": "請填寫",
+    "number": "請輸入 {min} 到 {max} 的整數",
+    "row": "第 {index} 列",
+    "remove": "移除第 {index} 列",
+    "skills": {
+      "label": "技能",
+      "name": "名稱",
+      "link": "連動壓力",
+      "links": { "none": "無", "physical": "物理", "mental": "心靈", "both": "物理與心靈" },
+      "add": "新增技能",
+      "linkTaken": "物理與心靈壓力各只能連動一個技能"
+    },
+    "allocation": {
+      "method": "方式",
+      "methods": { "shape": "階梯", "pointBuy": "點數購買" },
+      "ranks": "各等級技能數",
+      "rank": "等級",
+      "count": "技能數",
+      "addRank": "新增等級",
+      "repeated": "同一個等級只能有一列",
+      "budget": "點數",
+      "cap": "等級上限"
+    },
+    "stress": {
+      "tracks": "壓力軌",
+      "split": "分軌（{physical}、{mental}）",
+      "unified": "合軌",
+      "thresholds": "壓力格",
+      "min": "連動技能等級",
+      "boxes": "格數",
+      "add": "新增一列",
+      "repeated": "同一個等級只能有一列",
+      "noBase": "需要一列等級 0"
+    },
+    "injuries": {
+      "model": "方式",
+      "consequences": "後果",
+      "conditions": "條件",
+      "unused": "不使用",
+      "noneSet": "至少要有一種後果",
+      "extraMild": "額外輕微後果的連動技能等級",
+      "needsMild": "額外輕微後果需要輕微後果",
+      "name": "名稱",
+      "severity": "嚴重度",
+      "track": "傷害類型",
+      "anyTrack": "不限",
+      "value": "抵銷值",
+      "boxes": "格數",
+      "add": "新增條件"
+    },
+    "extreme": { "value": "抵銷值" },
+    "ratings": {
+      "min": "最低等級",
+      "max": "最高等級",
+      "order": "最低等級不能大於最高等級",
+      "weaponOnTie": "平手時武器仍造成傷害",
+      "armorZeroBoost": "護甲擋下時對方得增益"
+    },
+    "scale": {
+      "tiers": "規模層級",
+      "name": "名稱",
+      "add": "新增層級",
+      "beforeRoll": "擲骰前每級加值",
+      "afterSuccess": "成功後每級加值",
+      "freeInvokes": "每級免費援引",
+      "noMode": "至少一種加值要大於 0"
+    }
+  }
+}

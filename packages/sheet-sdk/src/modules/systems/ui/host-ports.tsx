@@ -1,33 +1,13 @@
 "use client";
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
+import type { HostPort, HostPortBinding } from "../domain/host-port";
 
 /**
- * A capability the host app lends to sheet code: a backend write, a route, a licensed engine.
- * Sheet code (the renderer, rolls, print, plugins) names what it needs with a port and reads it
- * with `useHostPort`; the app registers the implementations once (`HostPortsProvider`). A host
- * that lacks one (the local previewer, a test) leaves it out, and its consumer shows that the
- * feature is unavailable instead of reaching a backend it does not have.
+ * Host ports in React: sheet code reads a port (`../domain/host-port.ts`) with `useHostPort`; the
+ * app registers the implementations once (`HostPortsProvider`).
  */
-export interface HostPort<T> {
-  readonly id: string;
-  /** Carries `T` for type inference only; never set. */
-  readonly __value?: T;
-}
-
-export function defineHostPort<T>(id: string): HostPort<T> {
-  return { id };
-}
-
-/** One registration: the port and the host's implementation of it. */
-export interface HostPortBinding {
-  readonly id: string;
-  readonly value: unknown;
-}
-
-export function bindHostPort<T>(port: HostPort<T>, value: T): HostPortBinding {
-  return { id: port.id, value };
-}
+export { bindHostPort, defineHostPort, type HostPort, type HostPortBinding } from "../domain/host-port";
 
 const HostPortsContext = createContext<ReadonlyMap<string, unknown>>(new Map());
 
@@ -58,9 +38,18 @@ export function useHostPort<T>(port: HostPort<T>): T | null {
   if (!ports.has(port.id)) {
     if (process.env.NODE_ENV === "development" && !reportedMissing.has(port.id)) {
       reportedMissing.add(port.id);
-      console.error(`[host-ports] "${port.id}" is not registered; its feature shows as unavailable.`);
+      console.warn(`[host-ports] "${port.id}" is not registered; its feature shows as unavailable.`);
     }
     return null;
   }
   return ports.get(port.id) as T;
+}
+
+/**
+ * The host's implementation of a port it lends only sometimes (a session's opener of a tab the
+ * viewer may not have), or null, without the development log `useHostPort` writes for a missing one.
+ */
+export function useOptionalHostPort<T>(port: HostPort<T>): T | null {
+  const ports = useContext(HostPortsContext);
+  return ports.has(port.id) ? (ports.get(port.id) as T) : null;
 }

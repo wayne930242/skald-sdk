@@ -4,7 +4,7 @@
   "carry": "Top up to refresh ({refresh}). Keep any surplus.",
   "start": "Confirm new session",
   "scene": "End scene",
-  "stress": "Physical {physical} → 0 · Mental {mental} → 0 · Unified {unified} → 0",
+  "stress": "Physical {physical} → 0, Mental {mental} → 0, Unified {unified} → 0",
   "end": "End scene and clear stress",
   "recovery": "Recovery reminders",
   "recovering": "Treated; waiting for the full interval.",

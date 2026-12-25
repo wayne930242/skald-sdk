@@ -14,6 +14,7 @@ export function readFateSheetPreset(data: FateCharacterData): Partial<FatePreset
     version: int(stored.version),
     selection: Object.fromEntries(Object.entries(fateRecord(stored.selection)).filter((entry): entry is [string, string] => typeof entry[1] === "string")),
     overrides: fateRecord(stored.overrides),
+    custom: fateRecord(stored.custom),
   };
 }
 

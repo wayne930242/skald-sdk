@@ -19,7 +19,8 @@
     "short-relationships": "Relationships",
     "short-roles": "Roles",
     "short-themes": "Themes",
-    "short-values": "Values"
+    "short-values": "Values",
+    "custom": "Custom"
   },
   "skills": {
     "actions-endure": "Endure", "actions-fight": "Fight", "actions-know": "Know", "actions-move": "Move", "actions-notice": "Notice",
@@ -43,11 +44,12 @@
     "pyramid": "Pyramid",
     "diamond": "Diamond",
     "fae": "Approach spread (+3/+2/+2/+1/+1/+0)",
-    "point-buy": "Point buy"
+    "point-buy": "Point buy",
+    "custom": "Custom"
   },
-  "stress": { "split": "Split tracks", "unified": "Unified track" },
+  "stress": { "split": "Split tracks", "unified": "Unified track", "custom": "Custom" },
   "tracks": { "physical": "Physical", "mental": "Mental", "unified": "Stress" },
-  "injuryModels": { "consequences": "Consequences", "conditions": "Conditions", "conditions-separate": "Conditions (kept apart)" },
+  "injuryModels": { "consequences": "Consequences", "conditions": "Conditions", "conditions-separate": "Conditions (kept apart)", "custom": "Custom" },
   "slots": {
     "mild": "Mild", "moderate": "Moderate", "severe": "Severe",
     "extraMild-physical": "Extra mild (physical)", "extraMild-mental": "Extra mild (mental)", "extreme": "Extreme"
@@ -55,9 +57,9 @@
   "conditions": {
     "hurt": "Hurt", "scared": "Scared", "injured": "Injured", "shaken": "Shaken", "wounded": "Wounded", "demoralized": "Demoralized"
   },
-  "extreme": { "off": "Off", "srd": "Extreme consequences" },
-  "ratings": { "off": "Off", "srd": "Weapon and armor ratings" },
-  "scale": { "off": "Off", "srd": "Scale" },
+  "extreme": { "off": "Off", "srd": "Extreme consequences", "custom": "Custom" },
+  "ratings": { "off": "Off", "srd": "Weapon and armor ratings", "custom": "Custom" },
+  "scale": { "off": "Off", "srd": "Scale", "custom": "Custom" },
   "scaleTiers": {
     "mundane": "Mundane", "supernatural": "Supernatural", "otherworldly": "Otherworldly", "legendary": "Legendary", "godlike": "Godlike"
   },

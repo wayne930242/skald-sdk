@@ -1,5 +1,9 @@
 "use client";
 
+import { Button } from "@skald/sheet-sdk/components/ui/button";
+import { choiceCardVariants } from "@skald/sheet-sdk/components/ui/choice-card";
+import { RadioGroup, RadioGroupItem } from "@skald/sheet-sdk/components/ui/radio-group";
+import { ToggleGroup, ToggleGroupItem } from "@skald/sheet-sdk/components/ui/toggle-group";
 import { useRef, useState } from "react";
 import { BookOpen, Diamond } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -11,7 +15,7 @@ import { gradeFateRoll } from "../../domain/roll";
 import { sheetRuleTargets } from "../../reference/rule-ids";
 import { useFatePlay } from "../play/play-context";
 import type { FatePlayAspect } from "../play/play-model";
-import { ICON_BUTTON, MUTED, TEXT_BUTTON } from "../play/card-styles";
+import { MUTED } from "../play/card-styles";
 import { FateToken } from "../play/fate-points";
 import { signed } from "../play/skill-ladder";
 import { FATE_SHEET_DIALOG } from "./roll-options-dialog";
@@ -99,19 +103,12 @@ export function FateInvokeDialog({ rolls, effect: initialEffect, preselect, onCl
       <li key={`${payment}:${aspect.id}`}>
         <label
           className={cn(
-            "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border px-3 py-2",
-            selected && "border-accent bg-accent/15",
+            choiceCardVariants({ selected }),
+            "cursor-pointer items-center",
             !check.ok && "cursor-not-allowed opacity-60",
           )}
         >
-          <input
-            type="radio"
-            name="fate-invoke"
-            className="size-4 accent-[var(--color-accent)]"
-            checked={selected}
-            disabled={!check.ok}
-            onChange={() => setChoice(value)}
-          />
+          <RadioGroupItem value={`${payment}:${aspect.id}`} disabled={!check.ok} />
           <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
             {payment === "free" ? (
               <>
@@ -139,19 +136,27 @@ export function FateInvokeDialog({ rolls, effect: initialEffect, preselect, onCl
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className={cn(FATE_SHEET_DIALOG, "sm:max-w-3xl")} data-fate-invoke-dialog onCloseAutoFocus={returnFocus}>
+      <DialogContent size="2xl" phone="full" className={FATE_SHEET_DIALOG} data-fate-invoke-dialog onCloseAutoFocus={returnFocus}>
         <DialogHeader className="text-left">
           <DialogTitle className="inline-flex items-center gap-1">
             {t("title")}
-            <button type="button" className={ICON_BUTTON} aria-label={t("rules")} onClick={() => openRules(sheetRuleTargets.rollInvoke)}>
-              <BookOpen className="size-4" aria-hidden />
-            </button>
+            <Button type="button" variant="ghost" size="icon-sm" aria-label={t("rules")} onClick={() => openRules(sheetRuleTargets.rollInvoke)}>
+              <BookOpen aria-hidden />
+            </Button>
           </DialogTitle>
           <DialogDescription>{t("subtitle", { action: ta(snapshot.action) })}</DialogDescription>
         </DialogHeader>
 
         <div className="grid min-w-0 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
-          <div className="min-w-0 space-y-3" role="radiogroup" aria-label={t("title")}>
+          <RadioGroup
+            className="min-w-0 content-start"
+            aria-label={t("title")}
+            value={choice ? `${choice.payment}:${choice.aspectId}` : ""}
+            onValueChange={(value) => {
+              const separator = value.indexOf(":");
+              setChoice({ payment: value.slice(0, separator) === "free" ? "free" : "paid", aspectId: value.slice(separator + 1) });
+            }}
+          >
             <section aria-label={t("free")}>
               <h3 className="mb-1 text-sm font-medium text-accent">{t("free")}</h3>
               {free.length === 0 ? <p className={MUTED}>{t("noFree")}</p> : <ul className="space-y-1.5">{free.map((aspect) => option(aspect, "free"))}</ul>}
@@ -163,7 +168,7 @@ export function FateInvokeDialog({ rolls, effect: initialEffect, preselect, onCl
               </div>
               {paid.length === 0 ? <p className={MUTED}>{t("noAspects")}</p> : <ul className="space-y-1.5">{paid.map((aspect) => option(aspect, "paid"))}</ul>}
             </section>
-          </div>
+          </RadioGroup>
 
           <div className="min-w-0 space-y-3">
             <section className="rounded-lg border border-border p-3" aria-label={t("original")}>
@@ -180,20 +185,19 @@ export function FateInvokeDialog({ rolls, effect: initialEffect, preselect, onCl
 
             <div className="space-y-1">
               <span className="text-sm font-medium">{t("effect")}</span>
-              <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("effect")}>
+              <ToggleGroup
+                type="single"
+                variant="outline"
+                spacing={2}
+                className="grid w-full grid-cols-2"
+                aria-label={t("effect")}
+                value={effect}
+                onValueChange={(value) => { if (value === "plus2" || value === "reroll") setEffect(value); }}
+              >
                 {(["plus2", "reroll"] as const).map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    role="radio"
-                    aria-checked={effect === value}
-                    onClick={() => setEffect(value)}
-                    className={cn(TEXT_BUTTON, effect === value && "border-accent bg-accent/15 font-semibold text-accent")}
-                  >
-                    {t(`effects.${value}`)}
-                  </button>
+                  <ToggleGroupItem key={value} value={value} className="h-auto min-h-9 whitespace-normal">{t(`effects.${value}`)}</ToggleGroupItem>
                 ))}
-              </div>
+              </ToggleGroup>
             </div>
 
             {choice && chosenAspect && (
@@ -226,7 +230,7 @@ export function FateInvokeDialog({ rolls, effect: initialEffect, preselect, onCl
         {blocked && mode?.mode === "blocked" && (
           <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm" data-fate-invoke-blocked>
             <p>{t(`blocked.${mode.reason}`)}</p>
-            <button type="button" className={cn(TEXT_BUTTON, "mt-2")} onClick={rolls.keepLocal}>{t("keepLocal")}</button>
+            <Button type="button" variant="outline" className="mt-2" onClick={rolls.keepLocal}>{t("keepLocal")}</Button>
           </div>
         )}
         {playOnly && <p className="text-sm text-muted-foreground" data-fate-play-only>{t("playOnly")}</p>}
@@ -237,16 +241,16 @@ export function FateInvokeDialog({ rolls, effect: initialEffect, preselect, onCl
             {mode?.mode === "chat" ? t("noteChat") : t("noteLocal")} {t("noteNothingYet")}
           </p>
           <div className="flex gap-2">
-            <button type="button" className={cn(TEXT_BUTTON, "min-w-24")} onClick={onClose}>{t("cancel")}</button>
-            <button
+            <Button type="button" variant="outline" className="min-w-24" onClick={onClose}>{t("cancel")}</Button>
+            <Button
               type="button"
-              className={cn(TEXT_BUTTON, "min-w-28 border-accent bg-accent text-accent-foreground hover:bg-accent/90")}
+              className="min-w-28"
               disabled={!canConfirm}
               aria-disabled={!canConfirm}
               onClick={() => void confirm()}
             >
               {mode?.mode === "chat" ? t("confirm") : t("confirmLocal")}
-            </button>
+            </Button>
           </div>
         </DialogFooter>
       </DialogContent>

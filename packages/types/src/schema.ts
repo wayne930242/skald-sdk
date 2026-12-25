@@ -193,6 +193,8 @@ export interface CampaignRules {
 
 /** 欄位基礎屬性 */
 export interface FieldBase {
+  /** Reserved party presentation hint; never authorizes an edit. */
+  partyRole?: "vital" | "status" | "resource" | "quick" | false;
   /** 唯一識別符 */
   id: string;
   /** 顯示標籤 */
@@ -232,6 +234,8 @@ export interface FieldBase {
 /** 文字欄位 */
 export interface TextField extends FieldBase {
   type: "text";
+  /** This text can be an amount or an expression; arrow keys step only a plain integer. */
+  integerArrows?: boolean;
   /** 佔位符 */
   placeholder?: string;
   /** 最大長度 */
@@ -418,6 +422,8 @@ export interface StatListField extends FieldBase {
 /** 計算欄位（唯讀，由公式計算） */
 export interface ComputedField extends FieldBase {
   type: "computed";
+  /** This text can be an amount or an expression; arrow keys step only a plain integer. */
+  integerArrows?: boolean;
   /** 計算公式 */
   formula: string;
   /** 顯示格式 */
@@ -451,7 +457,7 @@ export interface SelectOption {
   value: string;
   label: string;
   description?: string;
-  /** 選擇此選項時套用的資料 */
+  /** Not applied by any sheet: choosing the option changes no other field. */
   applyData?: Record<string, unknown>;
 }
 
@@ -612,7 +618,7 @@ export interface SkillEraConfig {
   /** 此時代的可用性 */
   availability: SkillAvailability;
   /**
-   * 此時代把整個專門技能群組當成單一技能（例如喵蘇魯的「科學」）：
+   * 此時代把整個專門技能群組當成單一技能（例如「科學」）：
    * 預設列只放父技能本身一列，不建立空白專門技能欄位。
    */
   bundled?: boolean;

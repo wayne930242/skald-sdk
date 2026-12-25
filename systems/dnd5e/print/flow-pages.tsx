@@ -145,9 +145,10 @@ function spellLead(spell: SpellbookEntry, labels: PrintLabels): ReactNode[] {
     ...(spell.stats.length > 0
       ? [
         <p key="stats" className="dnd-print-spell-stats" data-m-part="">
-          {spell.stats.map((stat) => (
+          {spell.stats.map((stat, index) => (
             <span key={stat.label}>
-              <span className="dnd-print-label">{stat.label}</span> {stat.value}
+              <span className="dnd-print-label">{stat.label}</span>{labels.print("spellbook.statLabelSeparator")}{stat.value}
+              {index < spell.stats.length - 1 ? labels.print("spellbook.statSeparator") : null}
             </span>
           ))}
         </p>,

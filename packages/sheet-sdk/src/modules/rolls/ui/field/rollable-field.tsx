@@ -10,7 +10,8 @@ import {
   type DeclaredDifficulty,
   type DiceVisibility,
 } from "@skald/dice";
-import { useRollOptional, type RollImproveTarget } from "@skald/sheet-sdk/modules/rolls/ui/context/roll-context";
+import { useRollOptional, type ExecuteRollOptions, type RollImproveTarget } from "@skald/sheet-sdk/modules/rolls/ui/context/roll-context";
+import { RollDeskScope } from "../stores/roll-panel-store";
 import { useRollInteractionMode } from "@skald/sheet-sdk/modules/rolls/ui/context/interaction-mode";
 import { useSystemOptional } from "@skald/sheet-sdk/components/providers/system-provider";
 import { useSystemPluginUi } from "@skald/sheet-sdk/modules/systems/ui/system-plugin-provider";
@@ -73,9 +74,7 @@ export function useFieldInputTarget(ref: React.RefObject<HTMLElement | null>, ac
 }
 
 /** 擲骰時交給擲骰 context 的擲後資訊 */
-export interface RollActionOptions {
-  /** 擲的是哪個欄位或哪一列；SAN、幸運擲骰不能孤注一擲就是靠它判斷 */
-  rollKey?: string;
+export interface RollActionOptions extends Pick<ExecuteRollOptions, "rollKey" | "skillKey"> {
   /**
    * 擲骰當下才呼叫，回傳這一列的「可成長」勾；不能勾（唯讀、不能成長、已經勾了）時回 undefined。
    * 在擲骰時而不是渲染時建立，勾的寫入才不會拿到過期的資料。
@@ -105,6 +104,7 @@ export function useRollAction(
   actionOptions?: RollActionOptions,
 ) {
   const rollContext = useRollOptional();
+  const defaultAudience = React.useContext(RollDeskScope)?.audience;
   const system = useSystemOptional();
   const { rollControls } = useSystemPluginUi();
   const [dialogOpen, setDialogOpen] = React.useState(false);
@@ -206,7 +206,7 @@ export function useRollAction(
     /** More macro arguments from a system's roll options (D&D's extra dice). */
     extraArgs?: Record<string, number>,
     /** Who sees this roll, when the roll's options picked it (CoC's 送到). */
-    visibility?: DiceVisibility,
+    visibility: DiceVisibility | undefined = defaultAudience,
   ) => {
     if (!resolvedRoll || !rollContext) return;
     const { bonusDice, difficulty } = resolvePicked(picked, pickedDifficulty);
@@ -234,6 +234,7 @@ export function useRollAction(
     await rollContext.executeRoll(rollToExecute, context, fieldLabel, argOverrides, {
       ...(difficulty !== "regular" && { difficulty }),
       ...(visibility && { visibility }),
+      ...(actionOptions?.skillKey && { skillKey: actionOptions.skillKey }),
       rollKey: actionOptions?.rollKey,
       improveTarget: actionOptions?.improveTarget?.(),
     });
@@ -270,6 +271,7 @@ export function useRollAction(
     await rollContext.executeRoll(rollWithData(resolvedRoll), context, fieldLabel, argOverrides, {
       ...(difficulty !== "regular" && { difficulty }),
       ...(pendingVisibility && { visibility: pendingVisibility }),
+      ...(actionOptions?.skillKey && { skillKey: actionOptions.skillKey }),
       rollKey: actionOptions?.rollKey,
       improveTarget: actionOptions?.improveTarget?.(),
     });
@@ -358,6 +360,8 @@ export function RollableField({
         maxDice={maxDice}
         onEdit={onEdit}
         editHint={editHint}
+        // A number's label starts its row: the button stands at the other end, clear of the name.
+        className={fieldType === "number" ? "flex items-end justify-end pb-1 pe-1" : undefined}
       />
       {dialog}
     </div>

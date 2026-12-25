@@ -1,0 +1,26 @@
+/* Keep the shared list's add/remove and field renderers. Only this card lays each
+   asset out as a growing name, its template's 96px value, and a separate remove button. */
+[data-coc-edit-card="assets"] [data-list-entry-id] {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+[data-coc-edit-card="assets"] [data-list-entry-id] > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+[data-coc-edit-card="assets"] [data-list-entry-id] > button {
+  position: static;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2.5rem;
+  flex: none;
+  opacity: 1;
+  color: var(--muted-foreground);
+}

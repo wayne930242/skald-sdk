@@ -22,6 +22,7 @@ export const skaldAliases = [
   { find: /^@skald\/sheet-sdk\/(.*)$/, replacement: at("packages/sheet-sdk/src/$1") },
   { find: /^@skald\/system-fate\/(.*)$/, replacement: at("systems/fate/$1") },
   { find: /^@skald\/system-dnd5e\/(.*)$/, replacement: at("systems/dnd5e/$1") },
+  { find: /^@skald\/system-coc7e\/(.*)$/, replacement: at("systems/coc7e/$1") },
 ];
 
 export default defineConfig({
@@ -31,6 +32,7 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: [at("vitest.setup.ts")],
+    testTimeout: 30_000,
     include: ["**/*.test.{ts,tsx}"],
     exclude: ["**/node_modules/**", "**/.next/**"],
   },

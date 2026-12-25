@@ -10,19 +10,27 @@
 //
 // 只有擁有者自己的卡會登記（見 RollShortcutScope），所以隊友的卡不會出現在 chip 裡。
 import { create } from "zustand";
+import type { SkillRollActions } from "../../domain/skill-chip";
 
-export interface RollShortcut {
+export interface RollShortcut extends SkillRollActions {
   /** 技能的顯示名稱（目前語言）；也是 chip 上的字，沒有 key 的舊歷史紀錄靠它比對 */
   label: string;
   /**
-   * 技能的穩定 key（技能 id、列 id），也就是擲骰時交給 RollProvider 的 rollKey。
-   * 擲骰訊息的 skillName 是擲當時的語言，換語言或翻譯組後對不上；chip 優先用 key 對歷史紀錄。
+   * 技能或列的固定識別碼，對應檢定的 rollKey 或技能總值的 skillKey。
+   * 換語言或翻譯組後，技能名稱可能改變，仍用這個識別碼比對紀錄。
    */
   key?: string;
+  /** Only a shortcut for a skill rolled as a total can replay a simple roll's skillKey. */
+  acceptsSkillTotal?: boolean;
+  /** A system can recognize a removed sibling key and veto the legacy name fallback. */
+  acceptsFallbackKey?: (unmatchedKey: string) => boolean;
   /** 卡上目前的目標值；沒有就不顯示 */
   value?: number;
-  /** 擲這個技能。呼叫時才讀卡的最新資料，不是登記當下的 */
-  roll: () => void;
+  /**
+   * 這一列是角色的屬性檢定時，在手機角色抽屜露出列的屬性格上的短名（PLAN D9：感知檢定 → 感知）。
+   * 系統的角色卡自己標；沒有標的系統，露出列只放常用技能。
+   */
+  peekLabel?: string;
 }
 
 interface RollShortcutSource {
@@ -39,8 +47,8 @@ interface RollShortcutState {
 }
 
 /**
- * 名稱、key 與數值都沒變就視為同一份登記。`roll` 不比：登記的 roll 都在呼叫當下才讀卡的最新資料
- * （見 RollShortcut.roll），舊的那個照樣擲得對。
+ * Compare the availability of options, not callback identities. useRollShortcuts forwards
+ * both actions to the current row, even when an unrelated sheet edit leaves the chips unchanged.
  */
 function sameShortcuts(
   current: RollShortcutSource,
@@ -54,7 +62,11 @@ function sameShortcuts(
       return (
         item.label === next[index].label &&
         item.key === next[index].key &&
-        item.value === next[index].value
+        item.acceptsSkillTotal === next[index].acceptsSkillTotal &&
+        item.acceptsFallbackKey === next[index].acceptsFallbackKey &&
+        item.value === next[index].value &&
+        item.peekLabel === next[index].peekLabel &&
+        !!item.adjust === !!next[index].adjust
       );
     })
   );
@@ -83,11 +95,24 @@ export function shortcutsForCharacter(
   sources: Record<string, RollShortcutSource>,
   characterId: string | undefined,
 ): Map<string, RollShortcut> {
-  const merged = new Map<string, RollShortcut>();
-  if (!characterId) return merged;
-  for (const source of Object.values(sources)) {
-    if (source.characterId !== characterId) continue;
-    for (const shortcut of source.shortcuts) merged.set(shortcut.label, shortcut);
+  return shortcutIndexForCharacter(sources, characterId).byName;
+}
+
+/** Last registration wins independently for each stable key and each legacy display name. */
+export function shortcutIndexForCharacter(
+  sources: Record<string, RollShortcutSource>,
+  characterId: string | undefined,
+) {
+  const byName = new Map<string, RollShortcut>();
+  const byKey = new Map<string, RollShortcut>();
+  if (characterId) {
+    for (const source of Object.values(sources)) {
+      if (source.characterId !== characterId) continue;
+      for (const shortcut of source.shortcuts) {
+        byName.set(shortcut.label, shortcut);
+        if (shortcut.key !== undefined) byKey.set(shortcut.key, shortcut);
+      }
+    }
   }
-  return merged;
+  return { byName, byKey };
 }

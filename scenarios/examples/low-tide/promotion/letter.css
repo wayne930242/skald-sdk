@@ -1,0 +1,6 @@
+/* Only these parts can be styled: letter, kicker, title, subtitle, cover, teaser, details. */
+.letter { background: #fff3d6; color: #3d2b2b }
+.title { color: #35586b; font-family: Georgia, serif }
+.kicker, .details { color: #6b4a3c }
+.cover { border-radius: 8px }
+.teaser { line-height: 1.7 }

@@ -2,7 +2,7 @@ import { act } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { loadDndHarness, mountDnd, type DndHarness } from "./dnd-harness";
 
-/** UAT M11 (phone hit dice stacked per die), m24 (opaque bar, vitals condensed once scrolled), m15 (header). */
+/** Phone hit dice stacked per die, an opaque bar with vitals condensed once scrolled, and the header. */
 
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn(), dismiss: vi.fn() }) }));
 
@@ -62,7 +62,7 @@ describe("the phone's vitals", () => {
   it("the header strip shows the class line and level above the tabs (m15)", async () => {
     await mountDnd(harness, { width: 390, locale: "en", extra: { level: 4, className: "Fighter", multiclass: [WIZARD_ROW] } });
     const header = document.querySelector("[data-play-header]") as HTMLElement;
-    expect(header).toHaveTextContent("Fighter 3 / Wizard 1 · Level 4");
+    expect(header).toHaveTextContent("Fighter 3 / Wizard 1, Level 4");
     expect(header.querySelector("[data-play-level-up]")).toBeNull(); // the harness has no level-up helper
   });
 });

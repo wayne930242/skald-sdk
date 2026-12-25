@@ -1,11 +1,11 @@
 /**
  * The host port behind 「GM 的自製內容」 on a table (ADR 0018, homebrew step 8): the frozen copies of
  * homebrew entries that a table's owner and GM assistants brought to it. skald.tw binds it to its
- * database (`share_table_homebrew`, migration 188); a host without it (the SDK previewer) binds
+ * database (`share_table_homebrew`); a host without it (the SDK previewer) binds
  * nothing, and the setup page then hides the option. The client sends ids, never content: the server
  * copies the sharer's own rows. Plugin code reaches storage only through it.
  */
-import { defineHostPort } from "@skald/sheet-sdk/modules/systems/ui/host-ports";
+import { defineHostPort } from "@skald/sheet-sdk/modules/systems";
 import type { HomebrewItemKind } from "./domain/types";
 
 /**

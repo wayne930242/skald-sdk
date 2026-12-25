@@ -1,3 +1,4 @@
+import { chooseFieldValue, openFieldSelect } from "@skald/sheet-sdk/testing/field-select";
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
@@ -14,7 +15,9 @@ const m = messages.homebrew;
 const c = m.class;
 const slow = { timeout: 20_000 };
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
-const fill = (input: Element, value: string) => fireEvent.change(input, { target: { value } });
+const fill = (input: Element, value: string) => input.getAttribute("role") === "combobox" && input.tagName === "BUTTON"
+  ? chooseFieldValue(input as HTMLElement, value)
+  : fireEvent.change(input, { target: { value } });
 const items = (store: MemoryHomebrewStore) => store.snapshot().items;
 const keys = (store: MemoryHomebrewStore) => items(store).map((r) => r.key).sort();
 const level = (n: number) => within(document.querySelector(`[data-class-level="${n}"]`) as HTMLElement);
@@ -59,7 +62,7 @@ function feature(at: number, name: string) {
 
 it("copies Wizard, saves generated rows, then edits, re-levels and changes the ASI ladder", async () => {
   const store = await start(undefined, "wizard");
-  expect(screen.getByLabelText(c.castingKind)).toHaveProperty("value", "full");
+  expect(screen.getByLabelText(c.castingKind)).toHaveTextContent(c.castingOption.full);
   const usage = await store.usage();
   let resume!: () => void;
   const hold = new Promise<void>((resolve) => { resume = resolve; });
@@ -67,7 +70,7 @@ it("copies Wizard, saves generated rows, then edits, re-levels and changes the A
   await save();
   expect(button(m.save)).toBeDisabled();
   expect(button(m.save)).toHaveAttribute("aria-busy", "true");
-  expect(button(m.save).querySelector(".animate-spin")).not.toBeNull();
+  expect(button(m.save).querySelector('[data-slot="pending-spinner"]')).not.toBeNull();
   resume();
   await closed();
   expect(keys(store)).toEqual(["ember-sage", ...WIZARD_GENERATED].sort());
@@ -98,7 +101,7 @@ it("copies Wizard, saves generated rows, then edits, re-levels and changes the A
 
 it("stores a borrowed list and the copied multiclass rules, read back as known rules", async () => {
   const store = await start(undefined, "rogue", "Shade");
-  expect(screen.getByLabelText(c.castingKind)).toHaveProperty("value", "none");
+  expect(screen.getByLabelText(c.castingKind)).toHaveTextContent(c.castingOption.none);
   fill(screen.getByLabelText(c.castingKind), "full");
   fill(screen.getByLabelText(c.list), "druid");
   await save();
@@ -158,7 +161,7 @@ it("offers the saved class as a subclass parent and under a spell's classes, and
 
   fireEvent.click(button(`Add ${m.kind.subclass}`));
   const parent = await screen.findByLabelText(m.subclass.parent, undefined, slow);
-  expect(within(parent).getByRole("option", { name: "Ember Sage" })).toBeTruthy();
+  expect(within(openFieldSelect(parent)).getByRole("option", { name: "Ember Sage" })).toBeTruthy();
   fill(parent, "ember-sage");
   fill(screen.getByLabelText(m.field.nameEn), "Circle of Cinders");
   await waitFor(() => expect(document.querySelector("[data-subclass-preview]")).not.toBeNull(), slow);
@@ -167,8 +170,9 @@ it("offers the saved class as a subclass parent and under a spell's classes, and
 
   fireEvent.click(await screen.findByRole("button", { name: `Add ${m.kind.spell}` }, slow));
   fireEvent.click(await screen.findByRole("button", { name: `Add ${m.field.classes}` }));
-  const classes = screen.getAllByLabelText(m.field.classes).find((el) => el.tagName === "SELECT")!;
-  expect(within(classes).getByRole("option", { name: "Ember Sage" })).toHaveProperty("value", "ember-sage");
+  const classes = screen.getAllByLabelText(m.field.classes).find((el) => el.getAttribute("role") === "combobox")!;
+  expect(within(openFieldSelect(classes)).getByRole("option", { name: "Ember Sage" })).toHaveAttribute("data-field-value", "ember-sage");
+  fireEvent.keyDown(screen.getByRole("listbox"), { key: "Escape" });
 
   const row = screen.getByText(`Class and ${WIZARD_GENERATED.length} features: ${WIZARD_GENERATED.length + 1} entries`).parentElement!;
   const saveItems = vi.spyOn(store, "saveItems");

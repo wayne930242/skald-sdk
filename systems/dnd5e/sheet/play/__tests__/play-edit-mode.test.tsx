@@ -12,6 +12,7 @@ import appZh from "@skald/sheet-sdk/messages/zh-TW.json";
 import systemZh from "@skald/system-dnd5e/data/dnd5e-2024/messages/zh-TW.json";
 import { compileBuiltinFixtureArtifact } from "@skald/sheet-sdk/modules/templates/sheet-artifact";
 import { loadDnd5e2024Data } from "../../../data-access/builtin-local-data";
+import { isAppWrite } from "@skald/sheet-sdk/modules/character/ui/renderer/app-write";
 import { TemplateRenderer } from "@skald/sheet-sdk/modules/character/ui/renderer/template-renderer";
 import { SystemPluginProvider } from "@skald/sheet-sdk/modules/systems/ui/system-plugin-provider";
 import type { BuiltinLocalSystemData } from "@skald/sheet-sdk/modules/systems";
@@ -70,7 +71,7 @@ afterEach(() => {
 
 const setOverride = vi.fn();
 
-const saved: { data: Record<string, unknown> } = { data: {} };
+const saved: { data: Record<string, unknown>; byApp: boolean[] } = { data: {}, byApp: [] };
 
 function Sheet({ mode, schema = local.schema as Schema, extra }: { mode: "play" | "edit"; schema?: Schema; extra?: Record<string, unknown> }) {
   const [data, setData] = useState<Record<string, unknown>>(() => ({ ...structuredClone(local.defaultData), name: "布蘭", level: 1, classId: "fighter", className: "戰士", species: "人類", ...extra }));
@@ -91,7 +92,10 @@ function Sheet({ mode, schema = local.schema as Schema, extra }: { mode: "play" 
       onChange={(path, value) =>
         setData((previous) => ({ ...previous, [path]: typeof value === "function" ? (value as (prev: unknown) => unknown)(previous[path]) : value }))
       }
-      setData={setData}
+      setData={(updater) => {
+        saved.byApp.push(isAppWrite());
+        setData(updater);
+      }}
       characterId="c-bran"
       formulaRuntime={{ templateVersionId: "v", artifact, derivedOverrides: {} }}
       onSetDerivedOverride={setOverride}
@@ -163,6 +167,15 @@ describe("edit mode in the play view", () => {
       fireEvent.change(level, { target: { value: "7" } });
     });
     expect(document.querySelector("[data-class-issue='overflow']")).not.toBeNull();
+  });
+
+  // Such a write is no edit of the player's, so it is not sent for its own sake after the card was out of reach.
+  it.skipIf(zhWithheld("messages/edit/zh-TW.json", "messages/play/zh-TW.json"))("multiclass: brings a stale hpClassAdjust up to date on opening, as the app's own write", async () => {
+    const multiclass = [{ id: "class-1", classId: "wizard", ref: "class:wizard", name: "法師", subclass: "", level: 2, hitDie: 6, hitDiceSpent: 0, spellAbility: "int" }];
+    saved.byApp = [];
+    await mount("edit", undefined, { level: 7, hitDieFaces: 10, multiclass, hpClassAdjust: 0 });
+    expect(saved.data.hpClassAdjust).toBe(-4);
+    expect(saved.byApp).toEqual([true]);
   });
 
   it.skipIf(zhWithheld("messages/edit/zh-TW.json", "messages/play/zh-TW.json"))("multiclass: a starting die changed in the HP editor on 戰鬥 keeps hpClassAdjust current", async () => {

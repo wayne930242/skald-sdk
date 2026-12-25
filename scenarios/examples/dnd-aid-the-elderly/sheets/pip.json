@@ -1,0 +1,58 @@
+{
+  "system": "dnd5e-2024",
+  "data": {
+    "level": 1, "className": "法師 / Wizard", "classId": "wizard", "hitDieFaces": 6,
+    "species": "半身人 / Halfling", "speciesId": "halfling", "size": "small", "background": "賢者 / Sage", "backgroundId": "sage", "alignment": "neutralGood",
+    "str": 8, "dex": 14, "con": 14, "int": 17, "wis": 12, "cha": 10,
+    "intSaveProf": true, "wisSaveProf": true, "arcanaProf": "proficient", "historyProf": "proficient", "religionProf": "proficient", "natureProf": "proficient",
+    "spellAbility": "int", "slot1Total": 2, "weaponProficiencies": "簡易武器 / Simple weapons",
+    "languages": [
+      { "id": "lang_common", "name": "通用語 / Common", "ref": "language:common", "origin": "srd" },
+      { "id": "lang_halfling", "name": "半身人語 / Halfling", "ref": "language:halfling", "origin": "srd" },
+      { "id": "lang_draconic", "name": "龍語 / Draconic", "ref": "language:draconic", "origin": "srd" }
+    ],
+    "toolProficiencies": [{ "id": "tool_ink", "name": "書法家用品 / Calligrapher's Supplies", "ref": "baseItem:calligraphers-supplies", "origin": "srd" }],
+    "speciesTraits": [
+      { "id": "trait_brave", "name": "勇敢 / Brave", "text": "避免或解除恐懼的豁免有優勢。Advantage on saves to avoid or end Frightened." },
+      { "id": "trait_nimble", "name": "半身人的靈活 / Halfling Nimbleness", "text": "可穿過體型較大的生物所占的空間，不能停留。Move through larger creatures' spaces without stopping there." },
+      { "id": "trait_luck", "name": "幸運 / Luck", "text": "D20 檢定骰出 1 可重擲，採用新結果。On a D20 Test reroll a 1 and keep the new roll if you choose to reroll." },
+      { "id": "trait_hide", "name": "天生隱匿 / Naturally Stealthy", "text": "僅靠較大生物遮蔽也能躲藏。You can Hide behind a larger creature." }
+    ],
+    "features": [
+      { "id": "feature_cast", "level": 1, "name": "施法 / Spellcasting", "ref": "classFeature:wizard/spellcasting-l1", "origin": "srd", "text": "智力施法，長休後從書中準備四道一環法術。Use Intelligence. Prepare four level 1 spells from your book after a Long Rest." },
+      { "id": "feature_ritual", "level": 1, "name": "儀式行家 / Ritual Adept", "ref": "classFeature:wizard/ritual-adept-l1", "origin": "srd", "text": "書中儀式法術不必準備，多花十分鐘施展就不花法術位。Take 10 extra minutes to cast a ritual from your book without preparation or a slot." },
+      { "id": "feature_recover", "level": 1, "name": "奧術恢復 / Arcane Recovery", "ref": "classFeature:wizard/arcane-recovery-l1", "origin": "srd", "text": "短休後可補一個一環法術位，長休後才能再用。Regain one level 1 slot after a Short Rest, once per Long Rest." }
+    ],
+    "feats": [{ "id": "feat_magic", "name": "魔法學徒 / Magic Initiate", "ref": "feat:magic-initiate", "origin": "srd", "category": "origin", "text": "法師，智力。光亮術、修復術，另有法師護甲，每次長休可免法術位施展一次。Wizard, Intelligence: Light, Mending and Mage Armor. Cast Mage Armor once per Long Rest without spending a slot." }],
+    "weapons": [
+      { "id": "weapon_staff", "name": "長棍 / Quarterstaff", "ref": "baseItem:quarterstaff", "origin": "srd", "ability": "str", "proficient": true, "magic": 0, "ranged": false, "damageDice": "1d6", "damageType": "鈍擊 / Bludgeoning", "notes": "雙手 / Two hands 1d8" },
+      { "id": "weapon_dagger", "name": "匕首 / Dagger", "ref": "baseItem:dagger", "origin": "srd", "ability": "dex", "proficient": true, "magic": 0, "ranged": false, "damageDice": "1d4", "damageType": "穿刺 / Piercing", "notes": "投擲 / Thrown 20/60 ft." }
+    ],
+    "spells": [
+      { "id": "spell_fire", "name": "火焰箭 / Fire Bolt", "level": 0, "ref": "spell:fire-bolt", "origin": "srd", "source": "class", "prepared": true, "castingTime": "動作 / Action", "range": "120 ft.", "text": "遠程法術攻擊 / Ranged spell attack · 1d10 火焰 / Fire" },
+      { "id": "spell_hand", "name": "法師之手 / Mage Hand", "level": 0, "ref": "spell:mage-hand", "origin": "srd", "source": "class", "prepared": true, "castingTime": "動作 / Action", "range": "30 ft.", "text": "一分鐘，搬動不超過 10 磅的物件。Move objects up to 10 lb. for 1 minute." },
+      { "id": "spell_trick", "name": "魔法伎倆 / Prestidigitation", "level": 0, "ref": "spell:prestidigitation", "origin": "srd", "source": "class", "prepared": true, "castingTime": "動作 / Action", "range": "10 ft.", "text": "點燭、清潔小物或製造小把戲。Light a candle, clean a small object or perform a minor trick." },
+      { "id": "spell_light", "name": "光亮術 / Light", "level": 0, "ref": "spell:light", "origin": "srd", "source": "magic-initiate", "prepared": true, "material": true, "castingTime": "動作 / Action", "range": "觸碰 / Touch", "text": "物品發光一小時，明亮 20 呎，再往外 20 呎微光。An object sheds Bright Light for 20 ft., then Dim Light for another 20 ft., for 1 hour." },
+      { "id": "spell_mend", "name": "修復術 / Mending", "level": 0, "ref": "spell:mending", "origin": "srd", "source": "magic-initiate", "prepared": true, "material": true, "castingTime": "1 分鐘 / 1 min", "range": "觸碰 / Touch", "text": "修補一處不超過 1 呎的破損，不恢復魔法。Repair one break up to 1 ft. across without restoring magic." },
+      { "id": "spell_armor", "name": "法師護甲 / Mage Armor", "level": 1, "ref": "spell:mage-armor", "origin": "srd", "source": "magic-initiate", "prepared": true, "material": true, "castingTime": "動作 / Action", "range": "觸碰 / Touch", "text": "未穿護甲時護甲等級改為 13＋敏捷調整值，八小時。Unarmoured AC becomes 13 + Dexterity modifier for 8 hours." },
+      { "id": "spell_detect", "name": "偵測魔法 / Detect Magic", "level": 1, "ref": "spell:detect-magic", "origin": "srd", "source": "class", "prepared": false, "concentration": true, "ritual": true, "castingTime": "動作 / Action", "range": "自身 / Self", "text": "偵測 30 呎內的魔法，至多十分鐘。Sense magic within 30 ft. for up to 10 minutes." },
+      { "id": "spell_read", "name": "通曉語言 / Comprehend Languages", "level": 1, "ref": "spell:comprehend-languages", "origin": "srd", "source": "class", "prepared": false, "ritual": true, "material": true, "castingTime": "動作 / Action", "range": "自身 / Self", "text": "一小時內理解字面意思，閱讀須觸碰文字所在表面。Understand literal meanings for 1 hour. Touch the writing to read it." },
+      { "id": "spell_fall", "name": "羽落術 / Feather Fall", "level": 1, "ref": "spell:feather-fall", "origin": "srd", "source": "class", "prepared": true, "material": true, "castingTime": "反應 / Reaction", "range": "60 ft.", "text": "至多五個墜落中的生物緩降一分鐘。Slow the fall of up to five creatures for 1 minute." },
+      { "id": "spell_shield", "name": "護盾術 / Shield", "level": 1, "ref": "spell:shield", "origin": "srd", "source": "class", "prepared": true, "castingTime": "反應 / Reaction", "range": "自身 / Self", "text": "被命中或被魔法飛彈鎖定時，護甲等級＋5 並擋下魔法飛彈，至下回合開始。When hit or targeted by Magic Missile, +5 AC and block Magic Missile until your next turn starts." },
+      { "id": "spell_missile", "name": "魔法飛彈 / Magic Missile", "level": 1, "ref": "spell:magic-missile", "origin": "srd", "source": "class", "prepared": true, "castingTime": "動作 / Action", "range": "120 ft.", "text": "三枚飛彈，每枚造成 1d4＋1 點力場傷害。Three darts, 1d4 + 1 Force damage each." },
+      { "id": "spell_sleep", "name": "睡眠術 / Sleep", "level": 1, "ref": "spell:sleep", "origin": "srd", "source": "class", "prepared": true, "concentration": true, "material": true, "castingTime": "動作 / Action", "range": "60 ft.", "text": "選半徑 5 呎內的生物。睿知豁免失敗則失能，下回合結束時再失敗則昏迷，至多一分鐘。受傷或被人用動作搖醒即解除。不睡覺或免疫力竭者自動成功。Choose creatures in a 5 ft. radius. Failed Wisdom save: Incapacitated. Fail again at the end of its next turn: Unconscious, up to 1 minute. Damage or an action to shake it awake ends the spell. Non-sleepers and creatures immune to Exhaustion save automatically." }
+    ],
+    "equipment": [
+      { "id": "equipment_focus", "name": "長棍（奧術法器）/ Quarterstaff (Arcane Focus)", "qty": 1 },
+      { "id": "equipment_book", "name": "法術書 / Spellbook", "qty": 1 },
+      { "id": "equipment_dagger", "name": "匕首 / Dagger", "qty": 2 },
+      { "id": "equipment_robe", "name": "長袍 / Robe", "qty": 2 },
+      { "id": "equipment_pack", "name": "學者背包 / Scholar's Pack", "qty": 1 },
+      { "id": "equipment_ink", "name": "書法家用品 / Calligrapher's Supplies", "qty": 1 },
+      { "id": "equipment_history", "name": "史書 / History book", "qty": 1 },
+      { "id": "equipment_paper", "name": "羊皮紙 / Parchment", "qty": 8 },
+      { "id": "equipment_staff", "name": "備用長棍 / Spare Quarterstaff", "qty": 1 }
+    ],
+    "gp": 13, "backstory": "你用抄信換午飯，連孩子畫在信紙邊上的小花都照樣描下來。You copy letters for lunch, down to the flowers the children draw in the margins."
+  }
+}

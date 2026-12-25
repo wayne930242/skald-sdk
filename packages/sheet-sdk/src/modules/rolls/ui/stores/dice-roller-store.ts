@@ -47,6 +47,13 @@ interface DiceRollerState {
   /** 擲骰結果回調（用於發送到聊天室） */
   onRollResult: ((roll: DiceRoll) => void) | null;
 
+  /**
+   * Starts the 3D dice engine of the canvas on screen, which loads only when the page is idle:
+   * a roll before it is ready calls this and uses the virtual dice meanwhile.
+   */
+  warmUp: (() => void) | null;
+  registerWarmUp: (warmUp: (() => void) | null) => void;
+
   /** 註冊 Dice Roller */
   registerRoller: (ref: DiceRollerRef) => void;
 
@@ -79,6 +86,9 @@ export const useDiceRollerStore = create<DiceRollerState>((set, get) => ({
   userId: null,
   userName: null,
   onRollResult: null,
+  warmUp: null,
+
+  registerWarmUp: (warmUp) => set({ warmUp }),
 
   registerRoller: (ref) => {
     set({ rollerRef: ref });
@@ -102,7 +112,8 @@ export const useDiceRollerStore = create<DiceRollerState>((set, get) => ({
     const { rollerRef, userId, userName, onRollResult } = get();
 
     if (!rollerRef?.isReady) {
-      console.warn("[DiceRollerStore] Roller not ready");
+      // the engine starts now; this roll falls back to the caller's virtual dice
+      get().warmUp?.();
       return null;
     }
 

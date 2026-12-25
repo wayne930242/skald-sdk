@@ -92,6 +92,7 @@ function useCatalog(): { catalog: Catalog | null; settled: boolean } {
   const [state, setState] = useState<{ catalog: Catalog | null; settled: boolean }>({ catalog: null, settled: false });
   useEffect(() => {
     let live = true;
+    loadCatalog.retry();
     loadCatalog().then(
       (catalog) => live && setState({ catalog, settled: true }),
       () => live && setState({ catalog: null, settled: true }),
@@ -122,6 +123,7 @@ function DndPrintPages({ data, formulaRuntime, paper, blanks, onReadyChange }: P
   const model = useMemo(() => {
     const collator = new Intl.Collator(locale);
     return buildDndPrintModel({
+      locale,
       values,
       blanks,
       snapshotLabels,

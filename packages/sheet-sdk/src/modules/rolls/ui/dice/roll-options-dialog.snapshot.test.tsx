@@ -1,5 +1,5 @@
-// B-021: the shared roll options dialog grew a frame that D&D fills with its own body. CoC and
-// KC show the same dialog as before: these snapshots were taken before the frame was split out.
+// The shared roll options dialog has a frame that D&D fills with its own body. CoC
+// shows the same dialog as before: these snapshots were taken before the frame was split out.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";

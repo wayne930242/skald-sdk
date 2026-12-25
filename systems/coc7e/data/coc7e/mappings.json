@@ -1,0 +1,18 @@
+{
+  "eraMappings": {
+    "1920s": "1920s"
+  },
+  "categoryMappings": {
+    "interpersonal": "interpersonal",
+    "investigation": "investigation",
+    "subterfuge": "subterfuge",
+    "combat": "combat",
+    "knowledge": "knowledge",
+    "technical": "technical",
+    "physical": "physical",
+    "language": "language",
+    "art": "art",
+    "other": "other",
+    "custom": "custom"
+  }
+}

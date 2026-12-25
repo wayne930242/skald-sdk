@@ -1,6 +1,7 @@
 {
   "fateTable": {
     "loading": "Loading table rules…",
+    "charactersUnavailable": "Could not load readable table characters or aspects",
     "offline": "Offline. Table rules are read-only until you reconnect",
     "version": "This table uses a different rules version. Reload the table to continue",
     "confirming": "Confirming…",
@@ -11,7 +12,6 @@
     "pointsUnknown": "Balance unavailable",
     "chooseCharacter": "Choose a character",
     "characterUnknown": "Unavailable character",
-    "charactersUnavailable": "Could not load readable table characters or aspects",
     "error": {
       "forbidden": "You no longer have permission to do that",
       "not_found": "The item is no longer available at this table",
@@ -79,7 +79,7 @@
       "deleteGuidance": "To delete the table, first close any open scene and deactivate the rules"
     },
     "gm": {
-      "lifecycle": "Host the table"
+      "tools": "Scene tools"
     },
     "session": {
       "start": "Start a new play session",
@@ -88,7 +88,6 @@
     },
     "scene": {
       "none": "No open scene",
-      "waiting": "The GM has not opened a scene yet",
       "empty": "No zones, aspects, or free invokes yet",
       "number": "Scene {count}",
       "title": "Scene title (optional)",
@@ -133,14 +132,14 @@
       "secretOption": "GM only: {text}",
       "reveal": "Reveal to the table",
       "revealHint": "Revealing this aspect makes its text and free invokes visible to the table",
-      "remove": "Remove aspect",
       "text": "Aspect text",
       "add": "Add aspect",
       "source": "Aspect source",
       "sourceCharacter": "Which character’s sheet?",
       "cardAspect": "Character sheet",
       "select": "Aspect",
-      "choose": "Choose an aspect"
+      "choose": "Choose an aspect",
+      "removeNamed": "Remove “{text}”"
     },
     "grants": {
       "manage": "Manage free invokes",
@@ -155,7 +154,8 @@
       "transferTo": "Transfer to",
       "transfer": "Transfer free invokes",
       "transferBoost": "Transfer boost",
-      "expireBoost": "Expire boost"
+      "expireBoost": "Expire boost",
+      "gm": "GM"
     },
     "wallets": {
       "own": "Your table wallets",
@@ -245,6 +245,20 @@
       "tooManyAspects": "A scene preset holds at most {max} situation aspects. Remove some before saving.",
       "applyConflict": "This scene already loaded this preset with different content, so it cannot load again. Open a new scene and try there.",
       "applySceneChanged": "The scene changed while loading: {count} items went into the earlier scene and the rest stopped. Press again to load into this scene."
+    },
+    "overview": {
+      "scene": "Scene aspects",
+      "wholeScene": "Whole scene",
+      "openScene": "Open a scene",
+      "characters": "Characters",
+      "secret": "Secret",
+      "openSheet": "Open {name}’s sheet",
+      "edit": "Edit",
+      "editNamed": "Edit {name}",
+      "clear": "Clear",
+      "handIn": "{points}. Hand in Fate points",
+      "aspectOf": "{name}: {text}",
+      "saveFailed": "Not saved to the sheet. Try again"
     }
   }
 }

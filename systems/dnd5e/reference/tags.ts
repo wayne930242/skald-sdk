@@ -23,15 +23,24 @@ export type TagLabel =
 /** The labels tier A names (`reference.tag.*`); the others live in the lazy reference catalog. */
 export const TIER_A_TAG_LABELS: ReadonlySet<TagLabel> = new Set(["hit", "attack", "save", "saveFail", "saveSuccess", "trigger", "response", "recharge"]);
 
+/** The tag behind a rollable rules text (`{@hit 4}`, `{@damage 1d6 + 2}`, `{@dice 2d8}`, `{@recharge 5}`). */
+export interface TagRoll {
+  tag: string;
+  args: string[];
+}
+
+/** Rules tags a creature card can turn into a roll button (`EntriesRenderContext.renderRoll`). */
+const ROLL_TAGS: ReadonlySet<string> = new Set(["hit", "damage", "dice", "recharge"]);
+
 export type TagStyle = "bold" | "italic" | "underline" | "strike" | "note" | "sup" | "sub" | "code" | "highlight";
 
 export type TextToken =
   | { type: "text"; text: string }
   | { type: "styled"; style: TagStyle; children: TextToken[] }
   /** Inline rules text (`DC 15`, `+5`, `50%`, dice) and out-of-scope tags: plain display text. */
-  | { type: "plain"; text: string }
+  | { type: "plain"; text: string; roll?: TagRoll }
   /** A localized label the renderer looks up (`{@h}` → "Hit:", `{@actSave dex}` → "Dexterity Saving Throw:"). */
-  | { type: "label"; key: TagLabel; text: string; value?: string }
+  | { type: "label"; key: TagLabel; text: string; value?: string; roll?: TagRoll }
   /** An in-scope link: candidate refs in order; the first that resolves wins, else display text. */
   | { type: "link"; refs: string[]; text: string };
 
@@ -241,6 +250,18 @@ export function parseTags(input: string): TextToken[] {
     tokens.push(tagToken(tag, rest));
     cursor = close + 1;
   }
+  // Some translated entries retain the English separator around a linked term. Drop only
+  // horizontal spaces at Chinese word boundaries, not English word spacing or line breaks.
+  for (const [i, token] of tokens.entries()) {
+    if (token.type !== "link") continue;
+    const left = tokens[i - 1], right = tokens[i + 1];
+    if (left?.type === "text" && /^\p{Script=Han}/u.test(token.text)) {
+      left.text = left.text.replace(/(?<=[\p{Script=Han}\p{P}])[ \t]+$/u, "");
+    }
+    if (right?.type === "text" && /\p{Script=Han}$/u.test(token.text)) {
+      right.text = right.text.replace(/^[ \t]+(?=[\p{Script=Han}\p{P}])/u, "");
+    }
+  }
   return mergeText(tokens);
 }
 
@@ -248,7 +269,10 @@ function tagToken(tag: string, rest: string): TextToken {
   const style = STYLE_TAGS[tag];
   if (style) return { type: "styled", style, children: parseTags(stripColor(tag, rest)) };
   const args = rest.split("|");
-  if (RULE_TAGS.has(tag)) return ruleText(tag, args);
+  if (RULE_TAGS.has(tag)) {
+    const token = ruleText(tag, args);
+    return ROLL_TAGS.has(tag) && (token.type === "plain" || token.type === "label") ? { ...token, roll: { tag, args } } : token;
+  }
   if (LINK_TAGS.has(tag)) {
     const text = (OWN_TEXT_TAGS.has(tag) ? args[0] ?? "" : displayText(args, tag)).replace(/\s*\[[^\]]*\]$/, "");
     const refs = linkRefs(tag, args);

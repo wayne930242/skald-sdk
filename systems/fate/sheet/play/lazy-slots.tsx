@@ -1,61 +1,42 @@
 "use client";
 
-import { Component, lazy, Suspense, useState, type ComponentType, type ReactNode } from "react";
+import { Button } from "@skald/sheet-sdk/components/ui/button";
+import { Suspense, type ComponentType, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@skald/sheet-sdk/lib/utils";
-import { ASPECT_ACTION, MUTED, SKILL_CHIP, TEXT_BUTTON } from "./card-styles";
+import { LoadBoundary } from "@skald/sheet-sdk/modules/systems/ui/load-boundary";
+import { renewFailedLoads, retryableLazy } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
+import { MUTED, SKILL_CHIP } from "./card-styles";
 import type { FateAspectActionProps, FatePlaySlots, FateSkillTriggerProps } from "./slots";
 
-class SlotBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
-}
-
-function SlotError({ onRetry }: { onRetry: () => void }) {
+function SlotError() {
   const t = useTranslations();
   return (
     <div role="alert" className={cn(MUTED, "flex flex-wrap items-center gap-2")}>
       {t("common.error")}
-      <button type="button" className={TEXT_BUTTON} onClick={onRetry}>{t("errorPages.error.retry")}</button>
+      <Button type="button" variant="outline" onClick={renewFailedLoads}>{t("errorPages.error.retry")}</Button>
     </div>
   );
 }
 
 /**
  * A slot fetched with its own chunk on first render, so the shell chunk carries none of it. A
- * failed chunk load shows a retry (React keeps a rejected `lazy` for good, so a retry makes a new
- * one); `pending` and `failed` let a slot keep a working look meanwhile (a skill chip as text).
+ * failed chunk load shows a retry, which loads the slot's chunk and any part inside it again;
+ * `pending` and `failed` let a slot keep a working look meanwhile (a skill chip as text). A slot
+ * without a retry of its own comes back with any other's (`LoadBoundary`).
  */
 export function lazySlot<P extends object>(
   load: () => Promise<ComponentType<P>>,
-  render: { pending?: (props: P) => ReactNode; failed?: (props: P, retry: () => void) => ReactNode } = {},
+  render: { pending?: (props: P) => ReactNode; failed?: (props: P) => ReactNode } = {},
 ): ComponentType<P> {
-  const make = () => lazy(() => load().then((component) => ({ default: component })));
-  const current = { generation: 0, Loaded: make() };
-  /** A retry after a failure: one new `lazy` per failed generation, shared by every instance. */
-  const renew = (seen: number) => {
-    if (seen === current.generation) {
-      current.generation += 1;
-      current.Loaded = make();
-    }
-    return current.generation;
-  };
+  const Loaded = retryableLazy<ComponentType<P>>(() => load().then((component) => ({ default: component })));
   function Slot(props: P) {
-    const [attempt, setAttempt] = useState(current.generation);
-    const retry = () => setAttempt(renew(attempt));
-    const Loaded = current.Loaded;
-    const fallback = render.failed ? render.failed(props, retry) : <SlotError onRetry={retry} />;
     return (
-      <SlotBoundary key={attempt} fallback={fallback}>
+      <LoadBoundary error={render.failed ? render.failed(props) : <SlotError />}>
         <Suspense fallback={render.pending?.(props) ?? null}>
           <Loaded {...props} />
         </Suspense>
-      </SlotBoundary>
+      </LoadBoundary>
     );
   }
   return Slot;
@@ -69,12 +50,12 @@ function PlainSkill({ skill, children }: FateSkillTriggerProps) {
 /** An aspect card's action while its chunk loads or when it cannot: the same button, inert. */
 function InertInvoke({ name }: FateAspectActionProps) {
   const t = useTranslations("fatePlay.aspects");
-  return <button type="button" className={ASPECT_ACTION} disabled aria-label={t("invokeNamed", { name })}>{t("invoke")}</button>;
+  return <Button type="button" variant="outline" size="sm" disabled aria-label={t("invokeNamed", { name })}>{t("invoke")}</Button>;
 }
 
 function InertCompel() {
   const t = useTranslations("fatePlay.aspects");
-  return <button type="button" className={cn(ASPECT_ACTION, "text-accent")} disabled>{t("compel")}</button>;
+  return <Button type="button" variant="outline" size="sm" className="h-auto min-h-8 min-w-0 max-w-full shrink whitespace-normal py-1 text-accent" disabled>{t("compel")}</Button>;
 }
 
 /**

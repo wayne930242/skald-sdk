@@ -1,0 +1,73 @@
+{
+  "fateOptionsEditor": {
+    "rule": "Rule",
+    "unfinished": "Some fields are not filled in",
+    "required": "Required",
+    "number": "A whole number from {min} to {max}",
+    "row": "Row {index}",
+    "remove": "Remove row {index}",
+    "skills": {
+      "label": "Skills",
+      "name": "Name",
+      "link": "Stress link",
+      "links": { "none": "None", "physical": "Physical", "mental": "Mental", "both": "Physical and mental" },
+      "add": "Add skill",
+      "linkTaken": "Physical and mental stress each link to one skill at most"
+    },
+    "allocation": {
+      "method": "Method",
+      "methods": { "shape": "Shape", "pointBuy": "Point buy" },
+      "ranks": "Skills per rating",
+      "rank": "Rating",
+      "count": "Skills",
+      "addRank": "Add rating",
+      "repeated": "One row per rating",
+      "budget": "Points",
+      "cap": "Rating cap"
+    },
+    "stress": {
+      "tracks": "Stress tracks",
+      "split": "Split ({physical}, {mental})",
+      "unified": "Unified",
+      "thresholds": "Stress boxes",
+      "min": "Linked skill rating",
+      "boxes": "Boxes",
+      "add": "Add row",
+      "repeated": "One row per rating",
+      "noBase": "Needs a row for rating 0"
+    },
+    "injuries": {
+      "model": "Method",
+      "consequences": "Consequences",
+      "conditions": "Conditions",
+      "unused": "Not used",
+      "noneSet": "Needs at least one consequence",
+      "extraMild": "Linked skill rating for an extra mild consequence",
+      "needsMild": "An extra mild consequence needs a mild one",
+      "name": "Name",
+      "severity": "Severity",
+      "track": "Harm type",
+      "anyTrack": "Any",
+      "value": "Shifts absorbed",
+      "boxes": "Boxes",
+      "add": "Add condition"
+    },
+    "extreme": { "value": "Shifts absorbed" },
+    "ratings": {
+      "min": "Lowest rating",
+      "max": "Highest rating",
+      "order": "The lowest rating cannot be above the highest",
+      "weaponOnTie": "Weapons hit on a tie",
+      "armorZeroBoost": "Armor stopping a hit gives a boost"
+    },
+    "scale": {
+      "tiers": "Scale tiers",
+      "name": "Name",
+      "add": "Add tier",
+      "beforeRoll": "Bonus per tier before the roll",
+      "afterSuccess": "Bonus per tier after a success",
+      "freeInvokes": "Free invokes per tier",
+      "noMode": "At least one bonus must be above 0"
+    }
+  }
+}

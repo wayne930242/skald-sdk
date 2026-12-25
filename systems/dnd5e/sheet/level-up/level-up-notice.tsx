@@ -8,7 +8,7 @@ import { undoLevelUp, type LevelUpUndo, type UndoResult } from "./apply";
 import { useListText } from "./list-text";
 
 /**
- * The level-up notice (UAT M2, M3): one toast per level up, its id shared so a newer level up
+ * The level-up notice: one toast per level up, its id shared so a newer level up
  * replaces it, holding 已升到 N 級, what the sheet recalculated and 復原, gone after 20 s. Only the
  * latest level up can be undone, from that toast or from the dialog's result screen.
  */

@@ -22,6 +22,8 @@ export function D20Icon({ className }: { className?: string }) {
 
 interface PlayRollButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick" | "children"> {
   roll: RollConfig | undefined;
+  /** Only a skill row supplies its stable ID, never a save, attack or ability check. */
+  skillKey?: string;
   /** The roll's data: the character's values, or a row's values over them. */
   data: Record<string, unknown>;
   /** Shown on the result card and in the chat. */
@@ -41,12 +43,12 @@ interface PlayRollButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
  * a modifier, extra dice). A d20 Test is reduced by Exhaustion (A2-08), on a tap too.
  * In edit mode (B-023) a tap opens `onEdit` instead: the value's editor.
  */
-export function PlayRollButton({ roll, data, label, children, icon = true, damage = false, className, disabled, onEdit, ...rest }: PlayRollButtonProps) {
+export function PlayRollButton({ roll, skillKey, data, label, children, icon = true, damage = false, className, disabled, onEdit, ...rest }: PlayRollButtonProps) {
   const tRenderer = useTranslations("renderer");
   const { values } = usePlay();
   const editing = usePlayEditing();
   const level = exhaustionLevel(values);
-  const action = useRollAction(exhaustionRollData(data, level), roll, label);
+  const action = useRollAction(exhaustionRollData(data, level), roll, label, { skillKey });
   const canRoll = action.canRoll && !disabled;
   const gesture = useD20RollGesture({
     d20: action.showBonusDice,

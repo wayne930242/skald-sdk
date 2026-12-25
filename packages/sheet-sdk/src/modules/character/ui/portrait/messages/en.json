@@ -1,0 +1,10 @@
+{
+  "portraitMenu": {
+    "add": "Add a portrait",
+    "empty": "{name} has no portrait yet.",
+    "device": "Choose an image from your device.",
+    "create": "Create portrait",
+    "createHint": "Choose facial features. Nothing is saved until you confirm.",
+    "createHintWide": "Choose facial features.\nConfirm to save."
+  }
+}

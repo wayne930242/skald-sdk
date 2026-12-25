@@ -101,30 +101,28 @@ export function OtherPlaybookMoves({
               {t("movesList.selectFromOtherPlaybook")}
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col">
+          <DialogContent size="reading" className="flex flex-col overflow-hidden">
             <DialogHeader>
               <DialogTitle>{t("movesList.otherPlaybookMoves")}</DialogTitle>
             </DialogHeader>
-            <div className="flex-1 overflow-auto">
-              {!viewingPlaybook ? (
-                // Playbook selection
-                <div className="grid grid-cols-2 gap-2">
-                  {otherPlaybooks.map((playbook) => (
-                    <Button
-                      key={playbook.id}
-                      variant="outline"
-                      className="h-auto py-3 justify-start"
-                      onClick={() => setViewingPlaybook(playbook.id)}
-                    >
-                      <span className="font-medium">
-                        {getLocalizedText(playbook.name, locale)}
-                      </span>
-                    </Button>
-                  ))}
-                </div>
-              ) : (
-                // Moves from selected playbook
-                <div className="space-y-2">
+            <div className={cn("grid min-h-0 flex-1 gap-4 overflow-auto", viewingPlaybook && "sm:grid-cols-[minmax(12rem,25%)_minmax(0,1fr)]")}>
+              <div className={cn("grid content-start grid-cols-2 gap-2 overflow-y-auto", viewingPlaybook && "max-sm:hidden sm:grid-cols-1")}>
+                {otherPlaybooks.map((playbook) => (
+                  <Button
+                    key={playbook.id}
+                    variant={viewingPlaybook === playbook.id ? "secondary" : "outline"}
+                    aria-pressed={viewingPlaybook === playbook.id}
+                    className="h-auto py-3 justify-start"
+                    onClick={() => setViewingPlaybook(playbook.id)}
+                  >
+                    <span className="font-medium">
+                      {getLocalizedText(playbook.name, locale)}
+                    </span>
+                  </Button>
+                ))}
+              </div>
+              {viewingPlaybook && (
+                <div className="min-w-0 space-y-2 overflow-y-auto">
                   <Button
                     variant="ghost"
                     size="sm"

@@ -1,5 +1,11 @@
 "use client";
 
+import { Button } from "@skald/sheet-sdk/components/ui/button";
+import { Checkbox } from "@skald/sheet-sdk/components/ui/checkbox";
+import { choiceCardVariants } from "@skald/sheet-sdk/components/ui/choice-card";
+import { ToggleGroup, ToggleGroupItem } from "@skald/sheet-sdk/components/ui/toggle-group";
+import { FieldSelect, FieldSelectItem, FieldSelectTrigger } from "@skald/sheet-sdk/components/ui/field-select";
+import { SelectValue, SelectContent } from "@skald/sheet-sdk/components/ui/select";
 import { useId, useMemo, useState } from "react";
 import { BookOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -20,7 +26,7 @@ import {
 import { sheetRuleTargets } from "../../reference/rule-ids";
 import { useFatePlay } from "../play/play-context";
 import type { FatePlaySkill } from "../play/play-model";
-import { ICON_BUTTON, MUTED, TEXT_BUTTON } from "../play/card-styles";
+import { MUTED } from "../play/card-styles";
 import { signed } from "../play/skill-ladder";
 import { OUTCOME_TONE, useLadderText } from "./roll-format";
 import type { FateRollRules } from "./roll-rules";
@@ -29,7 +35,7 @@ import { useReturnFocus } from "./return-focus";
 
 /** Phone: a bottom sheet over the page; wider: a centred dialog (frames 08 and 16). */
 export const FATE_SHEET_DIALOG =
-  "max-h-[92dvh] overflow-y-auto max-sm:top-auto max-sm:bottom-0 max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none max-sm:p-4 sm:max-w-xl";
+  "max-h-[92dvh] overflow-y-auto max-sm:top-auto max-sm:bottom-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:p-4";
 
 const ADVANTAGE_TARGETS = ["new", "known", "unknown"] as const satisfies readonly FateAdvantageTarget[];
 const OPPOSITION_RANGE = { min: -10, max: 20 } as const;
@@ -40,20 +46,6 @@ const PREVIEW_TONE: Record<FateOutcome, string> = {
   success: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
   style: "bg-emerald-500/30 text-emerald-800 dark:text-emerald-200",
 };
-
-function Choice({ selected, onSelect, children }: { selected: boolean; onSelect: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={selected}
-      onClick={onSelect}
-      className={cn(TEXT_BUTTON, "min-w-0 flex-1", selected && "border-accent bg-accent/15 font-semibold text-accent")}
-    >
-      {children}
-    </button>
-  );
-}
 
 export interface FateRollOptionsDialogProps {
   skill: FatePlaySkill;
@@ -121,7 +113,7 @@ export function FateRollOptionsDialog({ skill, label, rules, onRoll, onClose }: 
   const returnFocus = useReturnFocus();
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className={FATE_SHEET_DIALOG} data-fate-roll-options onCloseAutoFocus={returnFocus}>
+      <DialogContent size="lg" phone="full" className={FATE_SHEET_DIALOG} data-fate-roll-options onCloseAutoFocus={returnFocus}>
         <DialogHeader className="text-left">
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription className="font-medium text-accent">{t("subtitle", { skill: label, rating: ladder(skill.rating) })}</DialogDescription>
@@ -130,21 +122,43 @@ export function FateRollOptionsDialog({ skill, label, rules, onRoll, onClose }: 
         <fieldset className="min-w-0 space-y-2">
           <legend className="mb-1 inline-flex items-center gap-1 text-sm font-medium">
             {t("action")}
-            <button type="button" className={ICON_BUTTON} aria-label={t("rules", { section: t("action") })} onClick={() => openRules(sheetRuleTargets.actions)}>
-              <BookOpen className="size-4" aria-hidden />
-            </button>
+            <Button type="button" variant="ghost" size="icon-sm" aria-label={t("rules", { section: t("action") })} onClick={() => openRules(sheetRuleTargets.actions)}>
+              <BookOpen aria-hidden />
+            </Button>
           </legend>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label={t("action")}>
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            spacing={2}
+            className="grid w-full grid-cols-2 sm:grid-cols-4"
+            aria-label={t("action")}
+            value={options.action}
+            onValueChange={(value) => {
+              const action = FATE_ACTIONS.find((item) => item === value);
+              if (action) chooseAction(action);
+            }}
+          >
             {FATE_ACTIONS.map((action) => (
-              <Choice key={action} selected={options.action === action} onSelect={() => chooseAction(action)}>{ta(action)}</Choice>
+              <ToggleGroupItem key={action} value={action} className="h-auto min-h-9 whitespace-normal">{ta(action)}</ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
           {options.action === "createAdvantage" && (
-            <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t("advantage.title")}>
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              spacing={2}
+              className="grid w-full grid-cols-3"
+              aria-label={t("advantage.title")}
+              value={options.advantage}
+              onValueChange={(value) => {
+                const advantage = ADVANTAGE_TARGETS.find((item) => item === value);
+                if (advantage) set({ advantage });
+              }}
+            >
               {ADVANTAGE_TARGETS.map((target) => (
-                <Choice key={target} selected={options.advantage === target} onSelect={() => set({ advantage: target })}>{t(`advantage.${target}`)}</Choice>
+                <ToggleGroupItem key={target} value={target} className="h-auto min-h-9 whitespace-normal">{t(`advantage.${target}`)}</ToggleGroupItem>
               ))}
-            </div>
+            </ToggleGroup>
           )}
         </fieldset>
 
@@ -170,12 +184,10 @@ export function FateRollOptionsDialog({ skill, label, rules, onRoll, onClose }: 
             <div className="min-w-0 space-y-1" data-fate-scale-options>
               <span className="text-sm font-medium">{t("scale.title")}</span>
               <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  className="size-4 accent-[var(--color-accent)]"
+                <Checkbox
                   checked={options.scale !== null}
-                  onChange={(event) => set({
-                    scale: event.target.checked
+                  onCheckedChange={(checked) => set({
+                    scale: checked === true
                       ? { selfTier: gear.scaleTierId && rules.scale.tiers.includes(gear.scaleTierId) ? gear.scaleTierId : rules.scale.tiers[0] ?? "", otherTier: rules.scale.tiers[0] ?? "", modeId: scaleModes[0].id }
                       : null,
                   })}
@@ -187,24 +199,48 @@ export function FateRollOptionsDialog({ skill, label, rules, onRoll, onClose }: 
                   {(["selfTier", "otherTier"] as const).map((side) => (
                     <label key={side} className="grid grid-cols-[5rem_minmax(0,1fr)] items-center gap-2 text-sm">
                       <span>{t(`scale.${side}`)}</span>
-                      <select
-                        className="h-11 min-w-0 rounded-md border border-input bg-background px-2 @3xl:h-9"
+                      <FieldSelect
                         value={options.scale?.[side] ?? ""}
-                        onChange={(event) => setOptions((current) => (current.scale ? { ...current, scale: { ...current.scale, [side]: event.target.value } } : current))}
+                        onValueChange={(selectedValue) =>
+                          setOptions((current) =>
+                            current.scale ? { ...current, scale: { ...current.scale, [side]: selectedValue } } : current,
+                          )
+                        }
                       >
-                        {rules.scale.tiers.map((tier) => <option key={tier} value={tier}>{t.has(`scale.tiers.${tier}`) ? t(`scale.tiers.${tier}`) : tier}</option>)}
-                      </select>
+                        <FieldSelectTrigger className="w-full min-w-0">
+                          <SelectValue />
+                        </FieldSelectTrigger>
+                        <SelectContent>
+                          {rules.scale.tiers.map((tier) => (
+                            <FieldSelectItem key={tier} value={tier}>
+                              {t.has(`scale.tiers.${tier}`) ? t(`scale.tiers.${tier}`) : tier}
+                            </FieldSelectItem>
+                          ))}
+                        </SelectContent>
+                      </FieldSelect>
                     </label>
                   ))}
                   <label className="grid grid-cols-[5rem_minmax(0,1fr)] items-center gap-2 text-sm">
                     <span>{t("scale.mode")}</span>
-                    <select
-                      className="h-11 min-w-0 rounded-md border border-input bg-background px-2"
+                    <FieldSelect
                       value={options.scale.modeId}
-                      onChange={(event) => setOptions((current) => (current.scale ? { ...current, scale: { ...current.scale, modeId: event.target.value } } : current))}
+                      onValueChange={(selectedValue) =>
+                        setOptions((current) =>
+                          current.scale ? { ...current, scale: { ...current.scale, modeId: selectedValue } } : current,
+                        )
+                      }
                     >
-                      {scaleModes.map((mode) => <option key={mode.id} value={mode.id}>{t(`scale.modes.${mode.timing}`, { value: mode.perTier })}</option>)}
-                    </select>
+                      <FieldSelectTrigger className="w-full min-w-0">
+                        <SelectValue />
+                      </FieldSelectTrigger>
+                      <SelectContent>
+                        {scaleModes.map((mode) => (
+                          <FieldSelectItem key={mode.id} value={mode.id}>
+                            {t(`scale.modes.${mode.timing}`, { value: mode.perTier })}
+                          </FieldSelectItem>
+                        ))}
+                      </SelectContent>
+                    </FieldSelect>
                   </label>
                   <p className={cn(MUTED, "text-xs")}>{scaleProblem ? t("scale.notHigher") : t("scale.difference", { tiers: scaleDifference })}</p>
                 </div>
@@ -241,14 +277,13 @@ export function FateRollOptionsDialog({ skill, label, rules, onRoll, onClose }: 
               return (
                 <label
                   key={stunt.stuntId}
-                  className={cn("flex min-h-11 items-start gap-3 rounded-lg border border-border p-3", checked && "border-accent bg-accent/10", !stunt.available && "opacity-60")}
+                  className={cn(choiceCardVariants({ selected: checked }), !stunt.available && "opacity-60")}
                 >
-                  <input
-                    type="checkbox"
-                    className="mt-1 size-4 accent-[var(--color-accent)]"
+                  <Checkbox
+                    className="mt-1"
                     checked={checked}
                     disabled={!stunt.available}
-                    onChange={(event) => toggleStunt(stunt.stuntId, stunt.bonus, event.target.checked)}
+                    onCheckedChange={(value) => toggleStunt(stunt.stuntId, stunt.bonus, value === true)}
                   />
                   <span className="min-w-0 [overflow-wrap:anywhere]">
                     <span className="block font-medium text-accent">{stunt.title || t("stunt")} {signed(stunt.bonus)}</span>
@@ -280,15 +315,15 @@ export function FateRollOptionsDialog({ skill, label, rules, onRoll, onClose }: 
         </section>
 
         <DialogFooter className="gap-2 sm:gap-2">
-          <button type="button" className={cn(TEXT_BUTTON, "min-w-24")} onClick={onClose}>{t("cancel")}</button>
-          <button
+          <Button type="button" variant="outline" className="min-w-24" onClick={onClose}>{t("cancel")}</Button>
+          <Button
             type="button"
-            className={cn(TEXT_BUTTON, "min-w-28 border-accent bg-accent text-accent-foreground hover:bg-accent/90")}
+            className="min-w-28"
             disabled={Boolean(scaleProblem)}
             onClick={() => onRoll(options)}
           >
             {t("roll")}
-          </button>
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -1,0 +1,641 @@
+{
+  "$schema": "../schemas/template.schema.json",
+  "id": "coc7e-standard",
+  "name": "CoC 7e",
+  "version": "1.0.0",
+  "schemaId": "coc7e-investigator",
+  "schemaVersion": "1.0.0",
+  "description": "Call of Cthulhu 7e character sheet layout",
+  "author": "Skald",
+  "printSettings": {
+    "pageSize": "A4",
+    "orientation": "portrait",
+    "margins": {
+      "top": "10mm",
+      "right": "10mm",
+      "bottom": "10mm",
+      "left": "10mm"
+    },
+    "printBackground": false
+  },
+  "header": {
+    "portrait": "portrait"
+  },
+  "pages": [
+    {
+      "id": "page1",
+      "title": "{{i18n:sheet.page.investigator}}",
+      "size": "A4",
+      "orientation": "portrait",
+      "margin": "sm",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "sm"
+      },
+      "children": [
+        {
+          "id": "sheet-title",
+          "type": "heading",
+          "level": 2,
+          "text": "{{i18n:sheet.title}}"
+        },
+        {
+          "id": "basic-info",
+          "type": "section",
+          "layout": {
+            "type": "stack",
+            "direction": "row",
+            "gap": "md"
+          },
+          "mobileLayout": {
+            "type": "stack",
+            "direction": "column",
+            "gap": "sm"
+          },
+          "children": [
+            {
+              "id": "basic-info-fields",
+              "type": "section",
+              "layout": {
+                "type": "stack",
+                "direction": "column",
+                "gap": "xs"
+              },
+              "sectionLayout": {
+                "width": "fill"
+              },
+              "children": [
+                {
+                  "id": "identity-names",
+                  "type": "section",
+                  "layout": {
+                    "type": "grid",
+                    "columns": 3,
+                    "gap": "md"
+                  },
+                  "children": [
+                    {
+                      "type": "field-ref",
+                      "fieldId": "name"
+                    },
+                    {
+                      "type": "field-ref",
+                      "fieldId": "player"
+                    },
+                    {
+                      "type": "field-ref",
+                      "fieldId": "occupation"
+                    }
+                  ]
+                },
+                {
+                  "id": "identity-person",
+                  "type": "section",
+                  "layout": {
+                    "type": "grid",
+                    "columns": 2,
+                    "gap": "md"
+                  },
+                  "children": [
+                    {
+                      "type": "field-ref",
+                      "fieldId": "age"
+                    },
+                    {
+                      "type": "field-ref",
+                      "fieldId": "pronouns"
+                    }
+                  ]
+                },
+                {
+                  "id": "identity-places",
+                  "type": "section",
+                  "layout": {
+                    "type": "grid",
+                    "columns": 2,
+                    "gap": "md"
+                  },
+                  "children": [
+                    {
+                      "type": "field-ref",
+                      "fieldId": "birthplace"
+                    },
+                    {
+                      "type": "field-ref",
+                      "fieldId": "residence"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "field-ref",
+              "fieldId": "portrait",
+              "layout": {
+                "width": "100px",
+                "height": "120px"
+              }
+            }
+          ]
+        },
+        {
+          "id": "characteristics",
+          "type": "section",
+          "title": "{{i18n:sheet.section.characteristics}}",
+          "titleVariant": "underlined",
+          "layout": {
+            "type": "grid",
+            "columns": 8,
+            "gap": "xs",
+            "baseColumns": 4
+          },
+          "children": [
+            {
+              "type": "field-ref",
+              "fieldId": "str",
+              "roll": "{{#coc[@str]}}"
+            },
+            {
+              "type": "field-ref",
+              "fieldId": "con",
+              "roll": "{{#coc[@con]}}"
+            },
+            {
+              "type": "field-ref",
+              "fieldId": "siz",
+              "roll": "{{#coc[@siz]}}"
+            },
+            {
+              "type": "field-ref",
+              "fieldId": "dex",
+              "roll": "{{#coc[@dex]}}"
+            },
+            {
+              "type": "field-ref",
+              "fieldId": "app",
+              "roll": "{{#coc[@app]}}"
+            },
+            {
+              "type": "field-ref",
+              "fieldId": "int",
+              "roll": "{{#coc[@int]}}"
+            },
+            {
+              "type": "field-ref",
+              "fieldId": "pow",
+              "roll": "{{#coc[@pow]}}"
+            },
+            {
+              "type": "field-ref",
+              "fieldId": "edu",
+              "roll": "{{#coc[@edu]}}"
+            }
+          ]
+        },
+        {
+          "id": "vitals",
+          "type": "section",
+          "layout": {
+            "type": "grid",
+            "columns": 4,
+            "gap": "sm",
+            "baseColumns": 2
+          },
+          "children": [
+            {
+              "type": "field-ref",
+              "fieldId": "hp"
+            },
+            {
+              "type": "field-ref",
+              "fieldId": "mp"
+            },
+            {
+              "type": "field-ref",
+              "fieldId": "san",
+              "roll": {
+                "expression": "{{#coc[@san_current]}}",
+                "bonusDice": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "type": "field-ref",
+              "fieldId": "luck_track",
+              "roll": {
+                "expression": "{{#coc[@luck_current]}}",
+                "bonusDice": {
+                  "enabled": false
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "skills-section",
+          "type": "section",
+          "title": "{{i18n:sheet.section.skills}}",
+          "titleVariant": "underlined",
+          "layout": {
+            "type": "stack",
+            "direction": "column",
+            "gap": "none"
+          },
+          "children": [
+            {
+              "type": "field-ref",
+              "fieldId": "skills"
+            }
+          ]
+        },
+        {
+          "id": "weapons",
+          "type": "section",
+          "title": "{{i18n:sheet.section.weapons}}",
+          "titleVariant": "underlined",
+          "layout": {
+            "type": "stack",
+            "direction": "column",
+            "gap": "none"
+          },
+          "children": [
+            {
+              "type": "field-ref",
+              "fieldId": "weapons"
+            }
+          ]
+        },
+        {
+          "id": "combat-values",
+          "type": "section",
+          "layout": {
+            "type": "grid",
+            "columns": 3,
+            "gap": "sm"
+          },
+          "children": [
+            {
+              "type": "field-ref",
+              "fieldId": "mov"
+            },
+            {
+              "type": "field-ref",
+              "fieldId": "damageBonus"
+            },
+            {
+              "type": "field-ref",
+              "fieldId": "build"
+            }
+          ]
+        },
+        {
+          "id": "credit-gear-assets",
+          "type": "section",
+          "layout": {
+            "type": "stack",
+            "direction": "row",
+            "gap": "sm"
+          },
+          "mobileLayout": {
+            "type": "stack",
+            "direction": "column",
+            "gap": "sm"
+          },
+          "children": [
+            {
+              "id": "gear",
+              "type": "section",
+              "title": "{{i18n:sheet.section.gear}}",
+              "titleVariant": "underlined",
+              "layout": {
+                "type": "stack",
+                "direction": "column",
+                "gap": "none"
+              },
+              "sectionLayout": {
+                "width": "fill"
+              },
+              "border": "solid",
+              "children": [
+                {
+                  "type": "field-ref",
+                  "fieldId": "gear"
+                }
+              ]
+            },
+            {
+              "id": "belongings",
+              "type": "section",
+              "layout": {
+                "type": "stack",
+                "direction": "column",
+                "gap": "sm"
+              },
+              "sectionLayout": {
+                "width": "240px"
+              },
+              "children": [
+                {
+                  "id": "money",
+                  "type": "section",
+                  "title": "{{i18n:sheet.section.money}}",
+                  "titleVariant": "underlined",
+                  "layout": {
+                    "type": "stack",
+                    "direction": "column",
+                    "gap": "xs"
+                  },
+                  "border": "solid",
+                  "children": [
+                    {
+                      "type": "field-ref",
+                      "fieldId": "cash"
+                    },
+                    {
+                      "type": "field-ref",
+                      "fieldId": "assets"
+                    }
+                  ]
+                },
+                {
+                  "id": "armor",
+                  "type": "section",
+                  "title": "{{i18n:sheet.section.armor}}",
+                  "titleVariant": "underlined",
+                  "layout": {
+                    "type": "stack",
+                    "direction": "column",
+                    "gap": "none"
+                  },
+                  "border": "solid",
+                  "children": [
+                    {
+                      "type": "field-ref",
+                      "fieldId": "armor",
+                      "label": ""
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "page2",
+      "title": "{{i18n:sheet.page.backstory}}",
+      "size": "A4",
+      "orientation": "portrait",
+      "margin": "sm",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "sm"
+      },
+      "children": [
+        {
+          "id": "story-myStory",
+          "type": "section",
+          "title": "{{i18n:sheet.backstory.myStory}}",
+          "titleVariant": "underlined",
+          "border": "solid",
+          "layout": {
+            "type": "stack",
+            "direction": "column",
+            "gap": "none"
+          },
+          "children": [
+            {
+              "type": "field-ref",
+              "fieldId": "backstory_myStory",
+              "label": ""
+            }
+          ]
+        },
+        {
+          "id": "story-entries",
+          "type": "section",
+          "layout": {
+            "type": "grid",
+            "columns": 2,
+            "gap": "md"
+          },
+          "children": [
+            {
+              "id": "story-description",
+              "type": "section",
+              "title": "{{i18n:sheet.backstory.description}}",
+              "titleVariant": "underlined",
+              "border": "solid",
+              "layout": {
+                "type": "stack",
+                "direction": "column",
+                "gap": "none"
+              },
+              "children": [
+                {
+                  "type": "field-ref",
+                  "fieldId": "backstory_description",
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": "story-ideology",
+              "type": "section",
+              "title": "{{i18n:sheet.backstory.ideology}}",
+              "titleVariant": "underlined",
+              "border": "solid",
+              "layout": {
+                "type": "stack",
+                "direction": "column",
+                "gap": "none"
+              },
+              "children": [
+                {
+                  "type": "field-ref",
+                  "fieldId": "backstory_ideology",
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": "story-significantPeople",
+              "type": "section",
+              "title": "{{i18n:sheet.backstory.significantPeople}}",
+              "titleVariant": "underlined",
+              "border": "solid",
+              "layout": {
+                "type": "stack",
+                "direction": "column",
+                "gap": "none"
+              },
+              "children": [
+                {
+                  "type": "field-ref",
+                  "fieldId": "backstory_significantPeople",
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": "story-meaningfulLocations",
+              "type": "section",
+              "title": "{{i18n:sheet.backstory.meaningfulLocations}}",
+              "titleVariant": "underlined",
+              "border": "solid",
+              "layout": {
+                "type": "stack",
+                "direction": "column",
+                "gap": "none"
+              },
+              "children": [
+                {
+                  "type": "field-ref",
+                  "fieldId": "backstory_meaningfulLocations",
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": "story-treasuredPossessions",
+              "type": "section",
+              "title": "{{i18n:sheet.backstory.treasuredPossessions}}",
+              "titleVariant": "underlined",
+              "border": "solid",
+              "layout": {
+                "type": "stack",
+                "direction": "column",
+                "gap": "none"
+              },
+              "children": [
+                {
+                  "type": "field-ref",
+                  "fieldId": "backstory_treasuredPossessions",
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": "story-traits",
+              "type": "section",
+              "title": "{{i18n:sheet.backstory.traits}}",
+              "titleVariant": "underlined",
+              "border": "solid",
+              "layout": {
+                "type": "stack",
+                "direction": "column",
+                "gap": "none"
+              },
+              "children": [
+                {
+                  "type": "field-ref",
+                  "fieldId": "backstory_traits",
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": "story-injuries",
+              "type": "section",
+              "title": "{{i18n:sheet.backstory.injuries}}",
+              "titleVariant": "underlined",
+              "border": "solid",
+              "layout": {
+                "type": "stack",
+                "direction": "column",
+                "gap": "none"
+              },
+              "children": [
+                {
+                  "type": "field-ref",
+                  "fieldId": "backstory_injuries",
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": "story-phobias",
+              "type": "section",
+              "title": "{{i18n:sheet.backstory.phobias}}",
+              "titleVariant": "underlined",
+              "border": "solid",
+              "layout": {
+                "type": "stack",
+                "direction": "column",
+                "gap": "none"
+              },
+              "children": [
+                {
+                  "type": "field-ref",
+                  "fieldId": "backstory_phobias",
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": "story-arcane",
+              "type": "section",
+              "title": "{{i18n:sheet.backstory.arcane}}",
+              "titleVariant": "underlined",
+              "border": "solid",
+              "layout": {
+                "type": "stack",
+                "direction": "column",
+                "gap": "none"
+              },
+              "children": [
+                {
+                  "type": "field-ref",
+                  "fieldId": "backstory_arcane",
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": "story-encounters",
+              "type": "section",
+              "title": "{{i18n:sheet.backstory.encounters}}",
+              "titleVariant": "underlined",
+              "border": "solid",
+              "layout": {
+                "type": "stack",
+                "direction": "column",
+                "gap": "none"
+              },
+              "children": [
+                {
+                  "type": "field-ref",
+                  "fieldId": "backstory_encounters",
+                  "label": ""
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fellows",
+          "type": "section",
+          "title": "{{i18n:sheet.section.fellowInvestigators}}",
+          "titleVariant": "underlined",
+          "layout": {
+            "type": "stack",
+            "direction": "column",
+            "gap": "none"
+          },
+          "border": "solid",
+          "children": [
+            {
+              "type": "field-ref",
+              "fieldId": "fellowInvestigators",
+              "label": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -5,8 +5,7 @@
  *   build <dir> --out <file>   Compiles the folder, checks the result, and writes it.
  *   check <file>               Checks a file and lists every issue by code and JSON Pointer.
  *
- * The site checks more than this command can: formulas, scoped CSS compile, macros, the wizard
- * against the pack's game data, and the upgrade of existing characters (ADR 0003).
+ * The site checks more than this command does: macros, the wizard against the pack's game data, and the upgrade of existing characters (ADR 0003).
  *
  * Exit codes: 0 the pack is valid, 1 it is not, 2 a usage, file or build error.
  */
@@ -15,9 +14,12 @@ import path from "node:path";
 import {
   issuePointer,
   parseSystemPack,
+  toSystemData,
   type SystemPack,
   type SystemPackIssue,
 } from "@skald/sheet-sdk/modules/systems";
+import type { JsonObject } from "@skald/sheet-sdk/modules/sheet-schema";
+import { findSheetIssues, findUnknownPageFields } from "@skald/sheet-sdk/modules/templates/sheet-artifact";
 import { buildSystemPack, systemPackText } from "./build";
 import { SystemPackBuildError } from "./markdown";
 
@@ -56,6 +58,17 @@ export function issueLine(issue: SystemPackIssue): string {
   return `${issue.code} ${issuePointer(issue.path)}: ${issue.message}`;
 }
 
+/** Parses the file, then compiles its sheet as the previewer and the site do. */
+async function checkText(text: string): Promise<{ pack: SystemPack; lines: string[] } | { pack?: undefined; lines: string[] }> {
+  const { pack, issues } = await parseSystemPack(text, { gameIconNames: await loadGameIconNames() });
+  if (!pack) return { lines: issues.map(issueLine) };
+  const slug = `sp-${pack.manifest.packId}`;
+  const lines = findSheetIssues(slug, toSystemData(pack, slug).data).map(
+    ({ code, path: at, message }) => `${code} ${issuePointer(at)}: ${message}`,
+  );
+  return lines.length > 0 ? { lines } : { pack, lines };
+}
+
 function describe(pack: SystemPack, bytes: number, io: SystemPackCliIo): void {
   const { manifest } = pack;
   const collections = pack.entries?.collections ?? [];
@@ -65,13 +78,18 @@ function describe(pack: SystemPack, bytes: number, io: SystemPackCliIo): void {
   io.log(`  entries: ${entries} in ${collections.length} collections`);
   io.log(`  game data: ${Object.keys(pack.gameData ?? {}).length} keys`);
   io.log(`  hash: ${pack.hash}`);
+  // The site takes such a pack; the field just never shows, so the author hears of it here.
+  const { schema, template } = pack.system;
+  for (const { code, path: at, message } of findUnknownPageFields({ schema, template } as unknown as JsonObject)) {
+    io.error(`warning: ${code} ${issuePointer(at)}: ${message}`);
+  }
 }
 
 async function check(text: string, io: SystemPackCliIo): Promise<number> {
-  const { pack, issues } = await parseSystemPack(text, { gameIconNames: await loadGameIconNames() });
+  const { pack, lines } = await checkText(text);
   if (!pack) {
-    io.error(`refused: ${issues.length} issue${issues.length === 1 ? "" : "s"}`);
-    for (const issue of issues) io.error(`  ${issueLine(issue)}`);
+    io.error(`refused: ${lines.length} issue${lines.length === 1 ? "" : "s"}`);
+    for (const line of lines) io.error(`  ${line}`);
     return 1;
   }
   describe(pack, new TextEncoder().encode(text).byteLength, io);
@@ -90,10 +108,10 @@ async function build(dir: string, out: string, io: SystemPackCliIo): Promise<num
     throw error;
   }
   const text = systemPackText(file);
-  const { pack, issues } = await parseSystemPack(text, { gameIconNames: await loadGameIconNames() });
+  const { pack, lines } = await checkText(text);
   if (!pack) {
-    io.error(`refused: ${issues.length} issue${issues.length === 1 ? "" : "s"}; nothing written`);
-    for (const issue of issues) io.error(`  ${issueLine(issue)}`);
+    io.error(`refused: ${lines.length} issue${lines.length === 1 ? "" : "s"}; nothing written`);
+    for (const line of lines) io.error(`  ${line}`);
     return 1;
   }
   io.write(out, text);

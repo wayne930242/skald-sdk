@@ -194,6 +194,24 @@ button.skald-tile-roll:focus-visible,
   font-variant-numeric: tabular-nums;
 }
 
+/* A tile number that changed after the first paint flashes once (TileValue remounts it per
+   change); with reduced motion it just changes. */
+@media (prefers-reduced-motion: no-preference) {
+  .skald-tile-value[data-changed] {
+    animation: skald-value-flash 250ms cubic-bezier(0.22, 1, 0.36, 1);
+    border-radius: 0.25rem;
+  }
+}
+
+@keyframes skald-value-flash {
+  from {
+    background-color: var(--sheet-accent);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
 .skald-tile-fractions {
   display: flex;
   gap: 0.5rem;

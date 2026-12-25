@@ -1,12 +1,13 @@
 "use client";
 
+import { Button } from "@skald/sheet-sdk/components/ui/button";
 import { BookOpen, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@skald/sheet-sdk/lib/utils";
 import { sheetRuleTargets } from "../../reference/rule-ids";
 import { useFatePlay } from "./play-context";
 import { fateLadderRows, type FatePlaySkill, type FateSpreadHint } from "./play-model";
-import { CARD, CARD_HEAD, CARD_TITLE, ICON_BUTTON, MUTED, SKILL_CHIP } from "./card-styles";
+import { CARD, CARD_HEAD, CARD_TITLE, MUTED, SKILL_CHIP } from "./card-styles";
 import type { FatePlaySlots } from "./slots";
 import { useSkillName } from "./use-skill-name";
 
@@ -53,9 +54,9 @@ export function SkillLadder({ trigger, hint, shape }: SkillLadderProps) {
       <div className={CARD_HEAD}>
         <span className="inline-flex items-center gap-1">
           <h2 className={CARD_TITLE}>{t("skills.title")}</h2>
-          <button type="button" onClick={() => openRules(sheetRuleTargets.ladder)} aria-label={t("rules.section", { section: t("skills.title") })} className={ICON_BUTTON}>
-            <BookOpen className="size-4" aria-hidden />
-          </button>
+          <Button type="button" variant="ghost" size="icon-sm" onClick={() => openRules(sheetRuleTargets.ladder)} aria-label={t("rules.section", { section: t("skills.title") })}>
+            <BookOpen aria-hidden />
+          </Button>
         </span>
         <p
           className={cn("inline-flex flex-wrap items-center gap-x-2 text-sm tabular-nums", hint.complete ? "text-emerald-500 dark:text-emerald-400" : "text-muted-foreground")}

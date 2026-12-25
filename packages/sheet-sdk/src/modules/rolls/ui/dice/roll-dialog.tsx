@@ -9,6 +9,7 @@ import {
   DialogFooter,
 } from "@skald/sheet-sdk/components/ui/dialog";
 import { Button } from "@skald/sheet-sdk/components/ui/button";
+import { useFocusReturn } from "@skald/sheet-sdk/components/ui/use-focus-return";
 import { Input } from "@skald/sheet-sdk/components/ui/input";
 import { Label } from "@skald/sheet-sdk/components/ui/label";
 import { Checkbox } from "@skald/sheet-sdk/components/ui/checkbox";
@@ -43,6 +44,7 @@ export function RollDialog({
   title,
 }: RollDialogProps) {
   const t = useTranslations("dice");
+  const focusReturn = useFocusReturn();
   const [inputValue, setInputValue] = React.useState<string>("");
   const [selectedOptions, setSelectedOptions] = React.useState<Set<number>>(
     new Set(),
@@ -105,7 +107,11 @@ export function RollDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent
+        size="md"
+        onOpenAutoFocus={focusReturn.remember}
+        onCloseAutoFocus={focusReturn.restore}
+      >
         <DialogHeader>
           <DialogTitle>{title ?? t("rollDialog.title")}</DialogTitle>
         </DialogHeader>

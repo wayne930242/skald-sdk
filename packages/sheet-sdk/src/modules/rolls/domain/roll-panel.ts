@@ -2,7 +2,15 @@
 //
 // 擲骰台與擲骰選項視窗用的純函式：獎懲骰選項、門檻、結果卡資料。
 // 沒有 React、沒有 store，所以可以直接測。
-import type { CheckDisplay, DeclaredDifficulty, DiceVisibility, RollExpressionResult } from "@skald/dice";
+import type {
+  CheckDisplay,
+  DeclaredDifficulty,
+  DiceVisibility,
+  RollExpressionResult,
+  SimpleDiceRoll,
+  SkillCheckRoll,
+  SuccessPoolRow,
+} from "@skald/dice";
 import type { RollConfig } from "@skald/dice/roll-expression";
 
 /** 擲骰對象：只有「所有人」與「暗骰」（GM 與擲骰者）。RLS 讓桌主看得到所有訊息，所以沒有「僅自己」 */
@@ -12,6 +20,9 @@ export const ROLL_AUDIENCES: readonly RollAudience[] = ["all", "gm"];
 
 /** 擲骰台保留的最近結果數（只在本次頁面記憶體） */
 export const ROLL_PANEL_HISTORY_LIMIT = 4;
+
+/** 一筆結果的後續狀態：外掛自己的純資料 */
+export type FollowUpState = Readonly<Record<string, unknown>>;
 
 /** 獎懲骰的範圍（系統巨集宣告的 `bonusDice` min／max），擲骰選項視窗用 */
 export interface NextRollRange {
@@ -43,7 +54,7 @@ export function thresholdsFor(target: number): RollThresholds {
   };
 }
 
-/** 重擲同一檢定（孤注一擲）需要的原始輸入；只存在記憶體，不進聊天 */
+/** 重擲同一檢定（強推）需要的原始輸入；只存在記憶體，不進聊天 */
 export interface RollReplay {
   config: RollConfig;
   context: Record<string, number>;
@@ -64,10 +75,45 @@ export type RollImproveState =
     }
   | { status: "withheld-blind" };
 
+/**
+ * What happened to a roll's chat message, on its first send or a resend.
+ * - `accepted`: posted to the table's chat; away from a table, rolled (there is no chat to wait for).
+ * - `pending`: at a table, the message did not post; the desk keeps it (`unsent`) to send again,
+ *   same id and same faces (when it knows the table it was meant for).
+ * - `duplicate`: the table refused it because it already has the follow-up this roll names (one
+ *   push per roll, the `table_messages_roll_follow_up_once` index): this roll was not posted, and
+ *   the table's follow-up may be another one.
+ * - `failed`: nothing was posted and nothing is kept to send again.
+ */
+export type RollDeliveryState = "accepted" | "pending" | "duplicate" | "failed";
+
+/** An entry's delivery, for an entry recorded before it carried one. */
+export function entryDelivery(entry: Pick<RollPanelEntry, "delivery" | "sentToChat" | "unsent">): RollDeliveryState {
+  return entry.delivery ?? (entry.sentToChat ? "accepted" : entry.unsent ? "pending" : "accepted");
+}
+
+/** A chat message that did not post, and the table it was meant for. */
+export interface UnsentRoll {
+  roll: SkillCheckRoll | SimpleDiceRoll;
+  tableId: string;
+}
+
 /** 擲骰台上的一筆結果 */
 export interface RollPanelEntry {
+  faceResult?: string;
+  /** Show the full label when it describes the result rather than just naming the roll. */
+  labelIsResult?: boolean;
   pool?: RollExpressionResult["pool"];
+  /** A success pool's die evidence; `total` is then its successes, `rolls` its faces. */
+  successPool?: SuccessPoolRow;
+  /**
+   * In a table, the chat message that did not post: the desk can send this same roll again (same
+   * id, same faces), and never rolls it again. Dropped once it posts.
+   */
+  unsent?: UnsentRoll;
   id: string;
+  /** The account that rolled it; absent for a roll away from a table. Only that account may change it. */
+  rollerId?: string;
   timestamp: number;
   label: string;
   total: number;
@@ -101,6 +147,13 @@ export interface RollPanelEntry {
   visibility: DiceVisibility;
   /** 這筆結果是否真的送進聊天 */
   sentToChat: boolean;
+  /** What happened to its chat message, first send or resend (`RollDeliveryState`). */
+  delivery?: RollDeliveryState;
+  /**
+   * Shown before its chat row is stored (a plain roll at a table): `sentToChat` is not known yet,
+   * and the follow-ups that point at the row wait for it.
+   */
+  sending?: true;
   /** The chat row's id, when the caller's own delivery (`ExecuteRollOptions.deliver`) posted it. */
   messageId?: string;
   /** 套用哪一組擲骰規則（`coc7`）；擲後動作從這組規則取 */
@@ -109,11 +162,11 @@ export interface RollPanelEntry {
   rollKey?: string;
   /** 擲骰的角色卡；擲骰台只對同一張卡的結果開動作 */
   characterId?: string;
-  /** 這筆結果本身是孤注一擲 */
+  /** 這筆結果本身是強推 */
   pushed?: boolean;
-  /** 已經從這筆結果孤注一擲過 */
+  /** 已經從這筆結果強推過 */
   wasPushed?: boolean;
-  /** 孤注一擲時，被重擲的那筆結果的 id */
+  /** 強推時，被重擲的那筆結果的 id */
   followsId?: string;
   /** 這筆結果已花掉的幸運（累計） */
   luckSpent?: number;
@@ -126,6 +179,7 @@ export interface RollPanelEntry {
 }
 
 export interface BuildRollPanelEntryInput {
+  faceResult?: string;
   id: string;
   timestamp: number;
   label: string;
@@ -144,6 +198,7 @@ export interface BuildRollPanelEntryInput {
 }
 
 export function buildRollPanelEntry({
+  faceResult,
   id,
   timestamp,
   label,
@@ -172,6 +227,7 @@ export function buildRollPanelEntry({
     timestamp,
     label,
     total: result.rolled,
+    ...(faceResult && { faceResult }),
     ...(result.pool && { pool: result.pool }),
     targetValue: result.targetValue,
     // 十位／個位的百分骰才有「一般／困難／極限」三個門檻

@@ -1,6 +1,7 @@
 "use client";
 
-import { forwardRef, lazy, Suspense, useState, useSyncExternalStore, type ComponentType } from "react";
+import { Button } from "@skald/sheet-sdk/components/ui/button";
+import { forwardRef, useState, useSyncExternalStore, type ComponentType } from "react";
 import { BookOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { OverrideMark } from "@skald/sheet-sdk/modules/character/ui/derived/override-mark";
@@ -8,7 +9,7 @@ import { cn } from "@skald/sheet-sdk/lib/utils";
 import { readFateResources } from "../../domain/normalize";
 import { sheetRuleTargets } from "../../reference/rule-ids";
 import { useFatePlay } from "./play-context";
-import { CARD, CARD_TITLE, ICON_BUTTON } from "./card-styles";
+import { CARD, CARD_TITLE } from "./card-styles";
 import { fateCoinPhonePx, fateCoinRow, fateCoinTier, type FateCoinState } from "./coin-model";
 import { FateCoin } from "./fate-coin";
 import { FATE_REFRESH_ID } from "./derived";
@@ -16,11 +17,13 @@ import { useFateTableMode } from "../table/use-fate-table";
 import { fateTableReadsPort } from "../table/table-reads-port";
 import { useSheetViewer } from "@skald/sheet-sdk/modules/character/ui/renderer/viewer-context";
 import { useHostPort } from "@skald/sheet-sdk/modules/systems/ui/host-ports";
+import { PlayLoadBoundary } from "@skald/sheet-sdk/modules/systems/ui/play-load-boundary";
+import { retryableLazy } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
 
 // Edit mode only: the override input loads with the first edit, never with the play shell.
-const FateRefreshEditor = lazy(() => import("./refresh-value").then((module) => ({ default: module.FateRefreshEditor })));
+const FateRefreshEditor = retryableLazy(() => import("./refresh-value").then((module) => ({ default: module.FateRefreshEditor })));
 // The owner's carry-out from a table copy (plan-r2 T3): loads only for an owner who could use it.
-const FateCarryOut = lazy(() => import("../table/carry-out").then((module) => ({ default: module.FateCarryOut })));
+const FateCarryOut = retryableLazy(() => import("../table/carry-out").then((module) => ({ default: module.FateCarryOut })));
 
 /** A fate point as a small coin beside text (sticky strip, invoke cost): 24 px, simple face. */
 export function FateToken() {
@@ -104,9 +107,9 @@ export const FatePointsCard = forwardRef<HTMLElement, { session?: ComponentType 
         <div className="rounded-lg border border-border bg-muted/30 px-3 py-2" data-fate-table-points={tableNotice}>
           <span className="inline-flex items-center">
             <h2 className={CARD_TITLE}>{t("points.title")}</h2>
-            <button type="button" onClick={() => openRules(sheetRuleTargets.fatePoints)} aria-label={t("rules.section", { section: t("points.title") })} className={ICON_BUTTON}>
-              <BookOpen className="size-4" aria-hidden />
-            </button>
+            <Button type="button" variant="ghost" size="icon-sm" onClick={() => openRules(sheetRuleTargets.fatePoints)} aria-label={t("rules.section", { section: t("points.title") })}>
+              <BookOpen aria-hidden />
+            </Button>
           </span>
           <p className="text-sm text-muted-foreground">{t(`points.table.${tableNotice}`)}</p>
         </div>
@@ -114,9 +117,9 @@ export const FatePointsCard = forwardRef<HTMLElement, { session?: ComponentType 
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-border bg-muted/30 py-1 pl-2 pr-1 @3xl:grid @3xl:grid-cols-[minmax(0,1fr)_auto] @3xl:gap-x-3 @3xl:gap-y-1 @3xl:py-1.5 @3xl:pl-3 @3xl:[grid-template-areas:'title_refresh'_'coins_count']">
         <span className="inline-flex items-center @3xl:[grid-area:title]">
           <h2 className={CARD_TITLE}>{t("points.title")}</h2>
-          <button type="button" onClick={() => openRules(sheetRuleTargets.fatePoints)} aria-label={t("rules.section", { section: t("points.title") })} className={ICON_BUTTON}>
-            <BookOpen className="size-4" aria-hidden />
-          </button>
+          <Button type="button" variant="ghost" size="icon-sm" onClick={() => openRules(sheetRuleTargets.fatePoints)} aria-label={t("rules.section", { section: t("points.title") })}>
+            <BookOpen aria-hidden />
+          </Button>
         </span>
         <span className="font-display text-2xl leading-none tabular-nums text-accent @3xl:justify-self-end @3xl:pr-2 @3xl:text-4xl @3xl:[grid-area:count]" aria-hidden>
           {fatePoints}
@@ -149,9 +152,9 @@ export const FatePointsCard = forwardRef<HTMLElement, { session?: ComponentType 
             )}
           </span>
           <span className="inline-flex items-center @3xl:justify-self-end @3xl:[grid-area:refresh]">
-            <button type="button" onClick={() => openRules(sheetRuleTargets.refresh)} className={cn(ICON_BUTTON, "px-2 text-sm")}>
+            <Button type="button" variant="ghost" size="sm" onClick={() => openRules(sheetRuleTargets.refresh)} className="px-2">
               {t("points.refresh", { refresh: effectiveRefresh })}
-            </button>
+            </Button>
             {/* B-024: a refresh the player set by hand is marked; edit mode shows the editor instead. */}
             {!structural && <OverrideMark fieldId={FATE_REFRESH_ID} overridden={refreshOverride !== undefined} className="-ml-1 pr-1" />}
           </span>
@@ -160,14 +163,14 @@ export const FatePointsCard = forwardRef<HTMLElement, { session?: ComponentType 
       )}
       {table.kind === "table" && table.wallet && <p className="mt-1 text-xs text-muted-foreground" data-fate-table-points="wallet">{t("points.table.managed")}</p>}
       {structural && (
-        <Suspense fallback={null}>
+        <PlayLoadBoundary marker="fate">
           <FateRefreshEditor />
-        </Suspense>
+        </PlayLoadBoundary>
       )}
       {offersCarryOut && (
-        <Suspense fallback={null}>
+        <PlayLoadBoundary marker="fate">
           <FateCarryOut />
-        </Suspense>
+        </PlayLoadBoundary>
       )}
       {Session && (
         <div className="mt-2" data-fate-slot="session">

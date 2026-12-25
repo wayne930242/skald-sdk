@@ -64,7 +64,7 @@ export type FieldMigrationPlan =
 
 type JsonObject = { [key: string]: Json | undefined };
 
-/** `<system>/<converter>@<version>`, for example `coc7e/keeper-companion-skills@1`. */
+/** `<system>/<converter>@<version>`, for example `my-system/skill-ids@1`. */
 export const SYSTEM_CONVERTER_ID_PATTERN =
   /^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*@[1-9][0-9]*$/;
 

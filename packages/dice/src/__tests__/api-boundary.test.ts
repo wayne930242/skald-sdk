@@ -3,6 +3,10 @@ import * as diceModule from "../index";
 
 describe("API Boundary", () => {
   describe("public API exports", () => {
+    it.each(["parseBoundedDice", "totalDice", "dieFace", "assertNonnegativeInteger"] as const)("exports %s", name => {
+      expect(typeof diceModule[name]).toBe("function");
+    });
+
     it("should export executeRollExpression", () => {
       expect(diceModule.executeRollExpression).toBeDefined();
       expect(typeof diceModule.executeRollExpression).toBe("function");

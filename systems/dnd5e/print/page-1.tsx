@@ -190,7 +190,7 @@ export function Page1({ model, labels, paper, frames, identity: identityView }: 
         <Box region="hitDice" className="dnd-print-hd">
           <h3>{print("hitDice.title")}</h3>
           {model.hitDicePools.length > 1 ? (
-            // Several die sizes (UAT m17, M13): one line per die, the labels above the values.
+            // Several die sizes: one line per die, the labels above the values.
             <div className="dnd-print-hd-lines" data-print-hit-dice-lines>
               <span />
               <span className="dnd-print-label">{print("hitDice.spent")}</span>

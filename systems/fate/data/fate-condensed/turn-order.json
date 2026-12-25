@@ -1,0 +1,6 @@
+{
+  "format": "skald/turn-order-profile/v1",
+  "system": "fate-condensed",
+  "defaultMode": "popcorn",
+  "labels": { "tab": "turnSequence", "round": "exchange" }
+}

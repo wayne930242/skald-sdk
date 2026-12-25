@@ -1,5 +1,5 @@
 "use client";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { ScrollText } from "lucide-react";
 import { InfoTip } from "@skald/sheet-sdk/components/ui/info-tip";
 import { useTranslations } from "next-intl";
@@ -16,9 +16,7 @@ import {
 import { Button } from "@skald/sheet-sdk/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@skald/sheet-sdk/components/ui/dialog";
 import { Input } from "@skald/sheet-sdk/components/ui/input";
-import { cn } from "@skald/sheet-sdk/lib/utils";
 import { fateRecord, readFateResources, readFateHarm } from "../../domain/normalize";
-import { ASPECT_ACTION, ICON_BUTTON, TEXT_BUTTON } from "../play/card-styles";
 import { useFatePlay } from "../play/play-context";
 import { signed } from "../play/skill-ladder";
 import type { FateAspectActionProps } from "../play/slots";
@@ -32,7 +30,9 @@ import {
 } from "./commands";
 import { useSessionLabels } from "./labels";
 import { useFateTableMode } from "../table/use-fate-table";
-const Milestone = lazy(() =>
+import { retryableLazy } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
+import { PlayLoadBoundary } from "@skald/sheet-sdk/modules/systems/ui/play-load-boundary";
+const Milestone = retryableLazy(() =>
   import("./milestone-form").then((m) => ({ default: m.MilestoneForm })),
 );
 type Boundary = "session" | "scene";
@@ -77,31 +77,33 @@ function Panel() {
     setAmount("");
   }
   const action = (kind: Boundary) => (
-    <button
+    <Button
       type="button"
-      className={cn(TEXT_BUTTON, "min-w-0 flex-1 flex-col gap-0 px-2 py-1 leading-tight")}
+      variant="outline"
+      className="h-auto min-h-9 min-w-0 flex-1 whitespace-normal px-2 leading-tight"
       disabled={kind === "session" ? !pointsEditable : !editable}
       aria-label={t(kind === "session" ? "startLabel" : "endLabel")}
       onClick={() => setConfirm(kind)}
       data-fate-boundary={kind}
     >
       {t(kind)}
-    </button>
+    </Button>
   );
   return (
     <>
       <div className="flex min-w-0 items-stretch gap-2">
         {action("session")}
         {action("scene")}
-        <button
+        <Button
           type="button"
-          className={cn(ICON_BUTTON, "border border-border")}
+          variant="outline"
+          size="icon"
           aria-label={t("manage")}
           title={t("manageHint")}
           onClick={() => setOpen(true)}
         >
-          <ScrollText className="size-4" aria-hidden />
-        </button>
+          <ScrollText aria-hidden />
+        </Button>
         <InfoTip label={t("boundaryInfo")} className="self-center">
           <p>{t("boundaryHint")}</p>
           {writable && structural && <p className="mt-1" data-fate-play-only>{t("playOnly")}</p>}
@@ -147,15 +149,15 @@ function Panel() {
       >
         <DialogContent
           aria-describedby={undefined}
-          className="max-h-[85dvh] overflow-y-auto sm:max-w-3xl"
+          size="reading"
         >
           <DialogHeader>
             <DialogTitle>{t("manage")}</DialogTitle>
           </DialogHeader>
           {milestone && writable ? (
-            <Suspense>
+            <PlayLoadBoundary marker="fate">
               <Milestone kind={milestone} close={() => setMilestone(null)} />
-            </Suspense>
+            </PlayLoadBoundary>
           ) : (
             <div className="grid items-start gap-4 md:grid-cols-[3fr_2fr]">
               <div className="min-w-0 space-y-4">
@@ -163,7 +165,7 @@ function Panel() {
                   <h3>{t("recovery")}</h3>
                   {reminders(data).map((i) => (
                     <p key={i.key}>
-                      {i.text} · {t(i.status)}
+                      {i.text}, {t(i.status)}
                     </p>
                   ))}
                 </section>
@@ -283,16 +285,18 @@ export function AspectCompel({ aspect }: FateAspectActionProps) {
     setDone(true);
   };
   return (
-    <button
+    <Button
       type="button"
-      className={cn(ASPECT_ACTION, "border-accent/50 text-accent")}
+      variant="outline"
+      size="sm"
+      className="h-auto min-h-8 min-w-0 max-w-full shrink whitespace-normal py-1 border-accent/50 text-accent aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
       disabled={!editable}
       aria-disabled={done || undefined}
       onClick={accept}
       data-fate-compel={aspect.id}
     >
       {done ? t("compelDone") : t("compel")}
-    </button>
+    </Button>
   );
 }
 

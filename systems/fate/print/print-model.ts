@@ -9,7 +9,7 @@ import { stuntProse } from "../sheet/stunts/commands";
 
 const text = (value: unknown) => typeof value === "string" ? value.trim() : "";
 
-export function buildFatePrintModel(data: FateCharacterData, skillsField: FateSkillPyramidField | undefined, catalog: FatePresetCatalog, blanks: boolean) {
+export function buildFatePrintModel(data: FateCharacterData, skillsField: FateSkillPyramidField | undefined, catalog: FatePresetCatalog, blanks: boolean, locale = "en") {
   const { roster, rules, harm, injuries } = projectFateSheet(data, catalog);
   const resources = readFateResources(data);
   const { permanent, held } = projectFatePlayAspects(data, "unknown");
@@ -49,7 +49,7 @@ export function buildFatePrintModel(data: FateCharacterData, skillsField: FateSk
   const identity = { name: text(data.name), player: text(data.player), description: text(data.description), portrait: text(data.portrait) };
   const extras = text(data.extras);
   const notes = text(data.notes);
-  const stunts = readFateStunts(data).map(row => ({ id: row.id, title: text(row.title), text: text(stuntProse(row)), oncePerSession: row.oncePerSession }))
+  const stunts = readFateStunts(data).map(row => ({ id: row.id, title: text(row.title), text: text(stuntProse(row, locale)), oncePerSession: row.oncePerSession }))
     .filter(row => row.title || row.text);
   // The toolbar's pencil-space switch does not turn a populated character into a blank sheet.
   const blankSheet = !Object.values(identity).some(Boolean) && !extras && !notes && !stunts.length

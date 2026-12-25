@@ -1,6 +1,6 @@
 "use client";
 
-import { lazy, Suspense, use, useCallback, useMemo, useRef, useState } from "react";
+import { Suspense, use, useCallback, useMemo, useRef, useState } from "react";
 import { NextIntlClientProvider, useLocale, useMessages, useTranslations } from "next-intl";
 import type { FateSkillPyramidField } from "@skald/types/schema";
 import type { LoadedSystem } from "@skald/types/system";
@@ -8,10 +8,12 @@ import { useSchemaData, useSchemaStatic } from "@skald/sheet-sdk/modules/charact
 import { useSheetMode } from "@skald/sheet-sdk/modules/character/ui/renderer/sheet-mode";
 import { useSheetViewer } from "@skald/sheet-sdk/modules/character/ui/renderer/viewer-context";
 import { useRecalcOnEditExit } from "@skald/sheet-sdk/modules/character/ui/derived/use-recalc";
+import { PlayLoadBoundary } from "@skald/sheet-sdk/modules/systems/ui/play-load-boundary";
 import { cn } from "@skald/sheet-sdk/lib/utils";
 import type { RuleId } from "../../reference/rule-ids";
 import { FatePlayContext, useFatePlay, type FateCharacterUpdater, type FatePlayContextValue } from "./play-context";
 import { projectFateSheet } from "../presets/sheet-state";
+import { withFateRuleNames } from "../../domain/custom";
 import { fateSpreadHint, projectFatePlayAspects, projectFatePlaySkills, readFateVitalsSummary, type FateSecretAccess, type FateSpreadHint, type FateVitalsSummary } from "./play-model";
 import { loadFatePlayMessages } from "./play-messages";
 import { loadFatePlayRules, type FatePlayRules } from "./play-rules";
@@ -27,9 +29,10 @@ import { FATE_REFRESH_ID, fateDerivedSnapshot, fateOutOfCap, fateRecalcTriggers 
 import { setFateRefreshOverride } from "../../domain/normalize";
 import { FateTableModeProvider } from "../table/use-fate-table";
 import { FateTableSetupPrompt } from "../presets/table-setup-prompt";
+import { retryableLazy } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
 
 // The reader and both books load when a rules button is first pressed, never with the sheet.
-const FateRulesDialog = lazy(() => import("../../reference/fate-rules-dialog").then((module) => ({ default: module.FateRulesDialog })));
+const FateRulesDialog = retryableLazy(() => import("../../reference/fate-rules-dialog").then((module) => ({ default: module.FateRulesDialog })));
 
 export interface FatePlayViewProps {
   system: LoadedSystem;
@@ -158,9 +161,9 @@ function PlayLayout({ slots, hint, shape, summary, labels }: PlayLayoutProps) {
  */
 export function FatePlayView(props: FatePlayViewProps) {
   return (
-    <Suspense fallback={null}>
+    <PlayLoadBoundary marker="fate">
       <PlayViewBody {...props} />
-    </Suspense>
+    </PlayLoadBoundary>
   );
 }
 
@@ -173,7 +176,7 @@ function PlayViewBody({ system, slots = FATE_PLAY_SLOTS, secretAccess: accessOve
   const playMessages = loadFatePlayMessages(locale);
   const playRules = loadFatePlayRules(locale);
   const play = use(playMessages);
-  const { catalog, labels } = use(playRules);
+  const { catalog, labels: presetLabels } = use(playRules);
   const messages = useMessages();
   const data = useSchemaData();
   const { schema, editable, setupMode, setData, onBlur } = useSchemaStatic();
@@ -202,6 +205,8 @@ function PlayViewBody({ system, slots = FATE_PLAY_SLOTS, secretAccess: accessOve
   // One projection of the active preset for the ladder, the spread hint and the sticky strip, so
   // they follow a recipe (approaches, unified stress, conditions) like the vitals card does.
   const sheet = useMemo(() => projectFateSheet(data, catalog), [data, catalog]);
+  // A table's custom list, conditions and scale tiers carry their own names (ADR 0031).
+  const labels = useMemo(() => withFateRuleNames(presetLabels, sheet.rules), [presetLabels, sheet.rules]);
   const skills = useMemo(() => projectFatePlaySkills(data, skillsField, sheet.roster.active), [data, skillsField, sheet]);
   const hint = useMemo(() => fateSpreadHint(sheet.roster.active, sheet.rules.allocation), [sheet]);
   const summary = useMemo(() => readFateVitalsSummary(data, sheet.harm), [data, sheet]);

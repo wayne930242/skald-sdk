@@ -72,8 +72,8 @@ export function Page2({ model, labels, paper, frames, portrait, attribution, car
                   <Box region="casting" className="dnd-print-cast">
                     {casting.classes.map((line) => (
                       <div key={line.name} className="dnd-print-cast-ability" data-print-casting-line>
-                        <span className="dnd-print-label">{`${line.name} · ${sheet(`option.spellAbility.${line.ability}`)} ${signed(line.mod)}`}</span>
-                        <span className="dnd-print-value">{`DC ${line.dc} · ${signed(line.attack)}`}</span>
+                        <span className="dnd-print-label">{`${line.name}, ${sheet(`option.spellAbility.${line.ability}`)} ${signed(line.mod)}`}</span>
+                        <span className="dnd-print-value">{`DC ${line.dc}, ${signed(line.attack)}`}</span>
                       </div>
                     ))}
                   </Box>

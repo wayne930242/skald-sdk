@@ -88,6 +88,11 @@ function walk(value: unknown, visit: (node: Record<string, unknown>) => void) {
 }
 
 describe("entries renderer", () => {
+  it("sets linked Chinese words flush without joining words in English", () => {
+    const { container } = render(<EntriesRenderer entries={["採取 {@action Disengage|XPHB|撤離} 或 {@action Hide|XPHB|躲藏} 動作。", "Take the {@action Hide} action."]} context={context()} />);
+    expect(container).toHaveTextContent("採取撤離或躲藏動作。");
+    expect(container).toHaveTextContent("Take the Hide action.");
+  });
   it.each(Object.keys(SAMPLES))("renders the %s entry type", (type) => {
     const { container } = render(<EntriesRenderer entries={[SAMPLES[type]]} context={context()} />);
     const expected = EXPECTED_TEXT[type];

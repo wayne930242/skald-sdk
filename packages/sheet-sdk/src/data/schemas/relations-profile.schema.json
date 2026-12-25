@@ -1,0 +1,229 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "skald/relations-profile/v1",
+  "title": "Skald relations profile",
+  "description": "A System's entities, attributes, tie types and write rules on its relations board (ADR 0025). The structure only: validateRelationsProfile (modules/systems/domain/table-relations.ts) and the database's table_relations__profile_problem also check references between parts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "system", "tab", "kinds", "ties"],
+  "definitions": {
+    "kind": { "type": "string", "enum": ["faction", "organization", "character", "npc", "person", "group"] },
+    "kinds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/definitions/kind" }
+    },
+    "word": { "type": "string", "maxLength": 40, "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+    "slug": { "type": "string", "maxLength": 40, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "dataKey": { "type": "string", "maxLength": 40, "pattern": "^[A-Za-z][A-Za-z0-9]*$" },
+    "label": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["labelKey"],
+      "properties": {
+        "labelKey": { "type": "string", "maxLength": 100, "pattern": "^[A-Za-z][A-Za-z0-9]*(\\.[A-Za-z][A-Za-z0-9]*)*$" }
+      }
+    },
+    "tableKind": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A kind of the table's own rows (organization sheets, character copies): no options."
+    },
+    "attribute": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "type", "min", "max"],
+          "properties": {
+            "id": { "$ref": "#/definitions/word" },
+            "type": { "const": "int" },
+            "min": { "type": "integer", "minimum": -1000, "maximum": 1000 },
+            "max": { "type": "integer", "minimum": -1000, "maximum": 1000 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "type", "values"],
+          "properties": {
+            "id": { "$ref": "#/definitions/word" },
+            "type": { "const": "enum" },
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "uniqueItems": true,
+              "items": { "$ref": "#/definitions/slug" }
+            }
+          }
+        }
+      ]
+    },
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "max"],
+      "properties": {
+        "id": { "$ref": "#/definitions/word" },
+        "max": { "type": "integer", "minimum": 1, "maximum": 1000 }
+      }
+    },
+    "entityKind": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origins"],
+      "properties": {
+        "origins": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["catalog", "custom"] },
+          "description": "catalog: ids the System's data lists. custom: made at the table (id custom-<8 hex>). npc is custom only; person and group are catalog only."
+        },
+        "catalog": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Exactly one of ids (a closed list) or open: true (any dotted slug id).",
+          "properties": {
+            "gameData": { "$ref": "#/definitions/dataKey" },
+            "ids": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 500,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "maxLength": 80,
+                "pattern": "^(?!custom-)[a-z0-9]+(-[a-z0-9]+)*(\\.[a-z0-9]+(-[a-z0-9]+)*)*$"
+              }
+            },
+            "open": { "const": true }
+          }
+        },
+        "group": { "enum": ["required", "optional"], "description": "Whether a custom entity names a group slug." },
+        "customLimit": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "attributes": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "$ref": "#/definitions/attribute" } },
+        "texts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": { "$ref": "#/definitions/text" },
+          "description": "What the GM writes on such an entity for everyone who sees it, by id (distinct), each of at most max characters. Private notes go in the GM note."
+        },
+        "hideable": { "type": "boolean" },
+        "claimable": { "type": "boolean", "description": "Its ids may hold map turf. At most one kind." },
+        "clocks": { "type": "boolean" },
+        "gmNote": { "type": "boolean" },
+        "memberOf": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["faction", "npc", "person", "group"] }
+        }
+      }
+    },
+    "tie": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "from", "to", "directed", "cardinality", "write", "visibility"],
+      "properties": {
+        "id": { "$ref": "#/definitions/word" },
+        "from": { "$ref": "#/definitions/kinds" },
+        "to": { "$ref": "#/definitions/kinds" },
+        "directed": { "type": "boolean" },
+        "cardinality": { "enum": ["pair", "items"] },
+        "scale": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["min", "max"],
+          "properties": {
+            "min": { "type": "integer", "minimum": -100, "maximum": 100 },
+            "max": { "type": "integer", "minimum": -100, "maximum": 100 }
+          }
+        },
+        "zero": { "enum": ["delete", "keep"] },
+        "write": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "contains": { "const": "gm" },
+          "items": { "enum": ["gm", "edits-from-organization", "edits-from-character", "controls-from-character", "controls-either-character", "player"] }
+        },
+        "visibility": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["public", "gm"] }
+        },
+        "note": { "type": "integer", "minimum": 1, "maximum": 500 },
+        "pairs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 36,
+          "uniqueItems": true,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": { "$ref": "#/definitions/kind" }
+          }
+        },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 5000 }
+      },
+      "if": { "properties": { "cardinality": { "const": "pair" } } },
+      "then": { "required": ["scale", "zero"] },
+      "else": { "required": ["note"], "not": { "anyOf": [{ "required": ["scale"] }, { "required": ["zero"] }] } }
+    }
+  },
+  "properties": {
+    "format": { "const": "skald/relations-profile/v1" },
+    "system": { "type": "string", "maxLength": 60, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "tab": { "$ref": "#/definitions/label" },
+    "period": { "$ref": "#/definitions/label" },
+    "kinds": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "faction": { "$ref": "#/definitions/entityKind" },
+        "npc": {
+          "description": "A note page of the table: the page holds the name, picture and text, so this kind has no group, texts or gmNote, and holds no turf.",
+          "allOf": [
+            { "$ref": "#/definitions/entityKind" },
+            {
+              "not": {
+                "anyOf": [
+                  { "required": ["group"] },
+                  { "required": ["texts"] },
+                  { "required": ["claimable"] },
+                  { "required": ["gmNote"] }
+                ]
+              }
+            }
+          ]
+        },
+        "person": { "$ref": "#/definitions/entityKind" },
+        "group": { "$ref": "#/definitions/entityKind" },
+        "organization": { "$ref": "#/definitions/tableKind" },
+        "character": { "$ref": "#/definitions/tableKind" }
+      }
+    },
+    "ties": { "type": "array", "minItems": 1, "maxItems": 32, "items": { "$ref": "#/definitions/tie" } },
+    "seed": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tie", "fromOrganizationData"],
+        "properties": {
+          "tie": { "$ref": "#/definitions/word" },
+          "fromOrganizationData": { "$ref": "#/definitions/dataKey" }
+        }
+      }
+    }
+  }
+}

@@ -266,7 +266,7 @@ describe("built-in names in the viewer's locale (A2-10)", () => {
     openTab("Spells");
     const row = spellRow("spell:cure-wounds");
     expect(row).toHaveTextContent("Cure Wounds");
-    expect(row).toHaveTextContent("1 action · Touch");
+    expect(row).toHaveTextContent("1 action, Touch");
     expect(row).not.toHaveTextContent("治療傷口");
     expect(within(row).getByRole("button", { name: "Cast Cure Wounds" })).toBeInTheDocument();
   });

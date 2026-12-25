@@ -29,25 +29,54 @@ export function RollShortcutScope({
   );
 }
 
+/** A sheet can skip mounting its shortcut-only actions outside the owner's scope. */
+export function useRollShortcutCharacterId() {
+  return React.useContext(RollShortcutScopeContext)?.characterId;
+}
+
 /**
  * 把這個列表目前擲得出的技能登記給聊天欄；列表變動時更新、卸載時撤掉。
  * 不在 RollShortcutScope 裡什麼都不做。`shortcuts` 傳 null 表示現在擲不出（沒有擲骰環境、
  * 會開對話框的列）。
  */
 export function useRollShortcuts(shortcuts: RollShortcut[] | null) {
-  const scope = React.useContext(RollShortcutScopeContext);
   const sourceId = React.useId();
-  const characterId = scope?.characterId;
 
-  // 列表變動只更新登記，不先撤掉再登記：撤掉那一下會讓聊天欄的 chip 閃一次、白重畫
+  // The store keeps an equal registration. Resolve its actions against the latest committed
+  // rows, never a namesake from another card or a different row with the same label.
+  const scope = React.useContext(RollShortcutScopeContext);
+  const live = React.useRef<{ scope: RollShortcutScopeValue; rows: RollShortcut[] } | null>(null);
+  React.useLayoutEffect(() => {
+    live.current = scope && shortcuts ? { scope, rows: shortcuts } : null;
+    return () => { live.current = null; };
+  }, [scope, shortcuts]);
+
+  // Replace a changed list in one step so the chat never sees a gap between registrations.
   React.useEffect(() => {
     const store = useRollShortcutStore.getState();
-    if (!characterId || !shortcuts) {
+    if (!scope || !shortcuts) {
       store.removeSource(sourceId);
       return;
     }
-    store.setSource(sourceId, characterId, shortcuts);
-  }, [characterId, shortcuts, sourceId]);
+    const previous = store.sources[sourceId];
+    const priorRows = previous?.characterId === scope.characterId ? previous.shortcuts : undefined;
+    store.setSource(sourceId, scope.characterId, shortcuts.map((shortcut, index) => {
+      // A sibling edit replaces the array, not the pressed target. Retain the forwarding
+      // functions for this source and row, even when a reorder changed its index.
+      const { key, label } = shortcut;
+      const matches = (row: RollShortcut) => row.key === key && row.label === label;
+      const prior = priorRows?.[index] && matches(priorRows[index]) ? priorRows[index] : priorRows?.findLast(matches);
+      if (prior && !!prior.adjust === !!shortcut.adjust) {
+        return { ...shortcut, roll: prior.roll, adjust: prior.adjust };
+      }
+      const current = () => live.current?.scope === scope ? live.current.rows.findLast(matches) : undefined;
+      return {
+        ...shortcut,
+        roll: () => current()?.roll(),
+        adjust: shortcut.adjust ? () => current()?.adjust?.() : undefined,
+      };
+    }));
+  }, [scope, shortcuts, sourceId]);
 
   React.useEffect(() => () => useRollShortcutStore.getState().removeSource(sourceId), [sourceId]);
 }

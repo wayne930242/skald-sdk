@@ -118,6 +118,8 @@ export type WizardApplyOp =
       key: string;
       set: Record<WizardId, WizardValueSource>;
       choose?: WizardChooseSpec;
+      /** Add to an existing row's numeric column, or to the new row's initial value. */
+      increase?: { field: WizardId; by: number; max: number };
     }
   /** Updates existing entries only. */
   | {
@@ -423,6 +425,13 @@ export interface WizardPickStep extends WizardStepBase {
    * dropped. Nothing is written until the user completes the step.
    */
   retainInputs?: boolean;
+  /**
+   * The screen starts with the first item it offers picked, as a suggestion
+   * the user may change (a book's "if you can't decide, take the first").
+   * Nothing is written until the user completes the step; a run that already
+   * picked keeps its pick.
+   */
+  preselectFirst?: boolean;
   grants?: WizardSlotGrants;
   /** Custom names count alongside picked ids and provide {id,label} to apply. */
   countedCustom?: WizardCountedCustom;
@@ -466,6 +475,14 @@ export interface WizardPickStep extends WizardStepBase {
     detail?: string;
     /** Item path to the URL of an image shown as the item's thumbnail. Optional per item. */
     icon?: string;
+    /**
+     * Number fields the pick sets from its items, in order, shown as one
+     * aligned row of signed numbers: on each card (then one card per row), and
+     * in the summary in place of the fields' own rows. Each field is a
+     * character field that a `set` op of `apply` fills with an item value;
+     * every item holds a number there. The labels are the fields' own.
+     */
+    statStrip?: WizardId[];
   };
   reference?: WizardPickReference;
   apply: WizardApplyOp[];

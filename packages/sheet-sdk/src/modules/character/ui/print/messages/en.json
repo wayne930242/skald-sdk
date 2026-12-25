@@ -2,6 +2,9 @@
   "sheetPrint": {
     "title": "Print preview",
     "paper": "Paper",
+    "panPaper": "Scroll sideways to see the whole sheet",
+    "scrollLeft": "Scroll left",
+    "scrollRight": "Scroll right",
     "paperA4": "A4",
     "paperLetter": "Letter",
     "blanks": "Keep blanks to fill in by hand",
@@ -26,6 +29,9 @@
       "forbidden": "You cannot download a PDF of this system's sheet.",
       "layoutChanged": "The layout changed while the PDF was being made. Select Download PDF again.",
       "failed": "The PDF could not be made. Try again, or use Print instead."
-    }
+    },
+    "noticesLoading": "Loading the rulebooks' license notices…",
+    "noticesMissing": "Some content on this sheet has no rulebook license notice, so it cannot be printed.",
+    "noticesFailed": "The rulebooks' license notices could not be loaded. Close the preview and try again."
   }
 }

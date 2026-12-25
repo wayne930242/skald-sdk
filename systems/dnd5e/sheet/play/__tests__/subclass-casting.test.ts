@@ -6,7 +6,7 @@ import { spellLibrary } from "../spells-tab";
 import { originName, sheetNamesFrom, subclassIdOf } from "../sheet-names";
 
 /**
- * UAT item 1 (astra Major): casting a subclass grants counts as a casting class on a multiclass sheet.
+ * Casting a subclass grants counts as a casting class on a multiclass sheet.
  * `fighter/spell-blade` stands in for a built-in subclass with its own Spellcasting feature.
  */
 
@@ -119,7 +119,7 @@ describe("subclass-granted spellcasting", () => {
   });
 });
 
-describe("names in the viewer's locale (UAT M10)", () => {
+describe("names in the viewer's locale", () => {
   const en = sheetNamesFrom({
     class: { fighter: "Fighter", wizard: "Wizard" },
     subclass: { "fighter/champion": "Champion" },
@@ -140,7 +140,7 @@ describe("names in the viewer's locale (UAT M10)", () => {
   };
 
   it("resolves built-in classes, subclasses, species and backgrounds from their ids", () => {
-    expect(classLine(zhSheet, { separator: " / ", level: String }, en)).toBe("Fighter 3 · Champion / Wizard 1");
+    expect(classLine(zhSheet, { separator: " / ", level: String }, en)).toBe("Fighter 3, Champion / Wizard 1");
     expect(classLine(zhSheet, { separator: " / ", level: String }, en, { subclasses: false })).toBe("Fighter 3 / Wizard 1");
     expect(subclassLine(zhSheet, " / ", en)).toBe("Champion");
     expect(originName(zhSheet, "species", en)).toBe("Elf");
@@ -149,8 +149,8 @@ describe("names in the viewer's locale (UAT M10)", () => {
 
   it("keeps the stored text for custom entries and without names", () => {
     const custom = { ...zhSheet, classId: "", className: "Spellsword", speciesId: "", multiclass: [] };
-    expect(classLine(custom, { separator: " / ", level: String }, en)).toBe("Spellsword · zh-champion");
+    expect(classLine(custom, { separator: " / ", level: String }, en)).toBe("Spellsword, zh-champion");
     expect(originName(custom, "species", en)).toBe("zh-elf");
-    expect(classLine(zhSheet, { separator: " / ", level: String })).toBe("zh-fighter 3 · zh-champion / zh-wizard 1");
+    expect(classLine(zhSheet, { separator: " / ", level: String })).toBe("zh-fighter 3, zh-champion / zh-wizard 1");
   });
 });

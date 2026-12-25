@@ -1,0 +1,33 @@
+{
+  "system": "coc7e",
+  "data": {
+    "age": 25,
+    "customOccupationName": "業餘天文愛好者 / Amateur astronomer",
+    "str": { "value": 50, "half": 25, "fifth": 10 },
+    "con": { "value": 60, "half": 30, "fifth": 12 },
+    "siz": { "value": 70, "half": 35, "fifth": 14 },
+    "int": { "value": 80, "half": 40, "fifth": 16 },
+    "pow": { "value": 90, "half": 45, "fifth": 18 },
+    "dex": { "value": 35, "half": 17, "fifth": 7 },
+    "app": { "value": 50, "half": 25, "fifth": 10 },
+    "edu": { "value": 90, "half": 45, "fifth": 18 },
+    "hp": { "current": 13, "max": 13 },
+    "mp": { "current": 18, "max": 18 },
+    "san": { "current": 12, "start": 90, "max": 99 },
+    "mov": 7,
+    "build": 0,
+    "damageBonus": "0",
+    "luck": { "value": 90, "half": 45, "fifth": 18, "current": 90 },
+    "skills": [
+      { "id": "dodge", "name": "dodge", "category": "combat", "baseValue": 17, "value": 17 },
+      { "id": "fighting:brawl", "name": "fighting:brawl", "category": "combat", "baseValue": 25, "value": 25, "isSpecialization": true },
+      { "id": "spot_hidden", "name": "spot_hidden", "category": "investigation", "baseValue": 25, "value": 55 },
+      { "id": "listen", "name": "listen", "category": "investigation", "baseValue": 20, "value": 20 },
+      { "id": "science:astronomy", "name": "science:astronomy", "category": "knowledge", "baseValue": 1, "value": 95, "isSpecialization": true }
+    ],
+    "weapons": [
+      { "id": "weapon_0", "name": "徒手 / Unarmed", "skill": "fighting:brawl", "damage": "1D3+@DB", "range": "接觸 / Touch", "attacks": "1", "ammo": "-", "malfunction": "-" }
+    ],
+    "gear": "望遠鏡、觀測簿 / Telescope, observing book"
+  }
+}

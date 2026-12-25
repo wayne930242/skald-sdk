@@ -2,6 +2,9 @@
   "sheetPrint": {
     "title": "列印預覽",
     "paper": "紙張",
+    "panPaper": "左右滑動查看整張角色卡",
+    "scrollLeft": "向左捲動",
+    "scrollRight": "向右捲動",
     "paperA4": "A4",
     "paperLetter": "Letter",
     "blanks": "保留手寫空白",
@@ -26,6 +29,9 @@
       "forbidden": "你沒有這個系統的使用權，無法下載 PDF。",
       "layoutChanged": "版面在產生 PDF 時變更了，請再按一次「下載 PDF」。",
       "failed": "PDF 產生失敗。請再試一次，或改用「列印」。"
-    }
+    },
+    "noticesLoading": "正在載入規則書的授權聲明…",
+    "noticesMissing": "這張角色卡有內容找不到規則書的授權聲明，不能列印。",
+    "noticesFailed": "無法載入規則書的授權聲明，請關閉預覽後再試一次。"
   }
 }

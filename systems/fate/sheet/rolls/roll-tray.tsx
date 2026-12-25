@@ -1,5 +1,9 @@
 "use client";
 
+import { Button } from "@skald/sheet-sdk/components/ui/button";
+import { Input } from "@skald/sheet-sdk/components/ui/input";
+import { FieldSelect, FieldSelectItem, FieldSelectTrigger } from "@skald/sheet-sdk/components/ui/field-select";
+import { SelectValue, SelectContent } from "@skald/sheet-sdk/components/ui/select";
 import { Suspense, useState } from "react";
 import { BookOpen } from "lucide-react";
 import { nanoid } from "nanoid";
@@ -11,7 +15,7 @@ import { readFateStunts } from "../../domain/normalize";
 import type { FateOutcome, FateOutcomeOffer, FateRollModifier } from "../../domain/roll";
 import { sheetRuleTargets } from "../../reference/rule-ids";
 import { useFatePlay } from "../play/play-context";
-import { CARD_HEAD, CARD_TITLE, ICON_BUTTON, MUTED, TEXT_BUTTON } from "../play/card-styles";
+import { CARD_HEAD, CARD_TITLE, MUTED } from "../play/card-styles";
 import { signed } from "../play/skill-ladder";
 import { FateInvokeDialog } from "./invoke-dialog";
 import { FateTableInvokeDialog } from "../table/table-invoke-dialog";
@@ -65,9 +69,9 @@ function Revision({ revision, latest, settled, rolls, atTable }: { revision: Fat
     <li className="flex flex-wrap items-center justify-between gap-2" data-fate-revision={revision.operationId} data-status={revision.status}>
       <span>{atTable ? tt("revisionPosted") : t(revision.status)}</span>
       {latest && !settled && revision.status === "rejected" && rolls.editable && !rolls.structural && (
-        <button type="button" className={TEXT_BUTTON} disabled={rolls.busy} onClick={() => rolls.reverse(revision.operationId)}>
+        <Button type="button" variant="outline" disabled={rolls.busy} onClick={() => rolls.reverse(revision.operationId)}>
           {t("reverse")}
-        </button>
+        </Button>
       )}
     </li>
   );
@@ -85,9 +89,9 @@ function Claim({ offer, rolls }: { offer: FateOutcomeOffer; rolls: Rolls }) {
   const [aspectId, setAspectId] = useState(targets[0]?.id ?? "");
   if (!open) {
     return (
-      <button type="button" className={TEXT_BUTTON} onClick={() => setOpen(true)}>
+      <Button type="button" variant="outline" onClick={() => setOpen(true)}>
         {BOOST_OFFERS.has(offer.id) ? t("takeBoost") : t("takeInvokes", { count: offer.id === "freeInvokes" ? offer.freeInvokes : 0 })}
-      </button>
+      </Button>
     );
   }
   const confirm = () => {
@@ -102,19 +106,28 @@ function Claim({ offer, rolls }: { offer: FateOutcomeOffer; rolls: Rolls }) {
       {needsNew ? (
         <label className="grid gap-1 text-sm">
           <span>{BOOST_OFFERS.has(offer.id) ? t("boostText") : t("aspectText")}</span>
-          <input className="h-11 rounded-md border border-input bg-background px-2 @3xl:h-9" value={text} onChange={(event) => setText(event.target.value)} />
+          <Input className="max-sm:min-h-11" value={text} onChange={(event) => setText(event.target.value)} />
         </label>
       ) : (
         <label className="grid gap-1 text-sm">
           <span>{t("which")}</span>
-          <select className="h-11 rounded-md border border-input bg-background px-2 @3xl:h-9" value={aspectId} onChange={(event) => setAspectId(event.target.value)}>
-            {targets.map((aspect) => <option key={aspect.id} value={aspect.id}>{t("option", { kind: tk(aspect.kind), name: aspectName(aspect.id) })}</option>)}
-          </select>
+          <FieldSelect value={aspectId} onValueChange={(selectedValue) => setAspectId(selectedValue)}>
+            <FieldSelectTrigger className="w-full min-w-0">
+              <SelectValue />
+            </FieldSelectTrigger>
+            <SelectContent>
+              {targets.map((aspect) => (
+                <FieldSelectItem key={aspect.id} value={aspect.id}>
+                  {t("option", { kind: tk(aspect.kind), name: aspectName(aspect.id) })}
+                </FieldSelectItem>
+              ))}
+            </SelectContent>
+          </FieldSelect>
         </label>
       )}
       <div className="flex gap-2">
-        <button type="button" className={TEXT_BUTTON} onClick={() => setOpen(false)}>{t("cancel")}</button>
-        <button type="button" className={cn(TEXT_BUTTON, "border-accent text-accent")} disabled={needsNew ? !text.trim() : !aspectId} onClick={confirm}>{t("confirm")}</button>
+        <Button type="button" variant="outline" onClick={() => setOpen(false)}>{t("cancel")}</Button>
+        <Button type="button" disabled={needsNew ? !text.trim() : !aspectId} onClick={confirm}>{t("confirm")}</Button>
       </div>
     </div>
   );
@@ -125,7 +138,8 @@ function Tray() {
   const ta = useTranslations("fateRolls.action");
   const to = useTranslations("fateRolls.offers");
   const tt = useTranslations("fateRolls.table");
-  const { openRules, structural } = useFatePlay();
+  const card = useFatePlay();
+  const { openRules, structural } = card;
   const rolls = useFateRolls();
   const ladder = useLadderText();
   const outcomeText = useOutcomeText();
@@ -136,9 +150,9 @@ function Tray() {
     <div className={CARD_HEAD}>
       <span className="inline-flex items-center gap-1">
         <h2 className={CARD_TITLE}>{t("title")}</h2>
-        <button type="button" onClick={() => openRules(sheetRuleTargets.outcomes)} aria-label={t("rules")} className={ICON_BUTTON}>
-          <BookOpen className="size-4" aria-hidden />
-        </button>
+        <Button type="button" variant="ghost" size="icon-sm" onClick={() => openRules(sheetRuleTargets.outcomes)} aria-label={t("rules")}>
+          <BookOpen aria-hidden />
+        </Button>
       </span>
       {tray && <span className={MUTED}>{t("last", { skill: tray.skillLabel, rating: signed(tray.snapshot.rating) })}</span>}
     </div>
@@ -156,8 +170,8 @@ function Tray() {
         <div className="flex flex-wrap items-center gap-2" data-fate-table-root-pending>
           <p className="w-full text-xs text-muted-foreground">{tt("rootPending")}</p>
           {/* The roll waits (busy) on these: they stay usable while it does. */}
-          <button type="button" className={TEXT_BUTTON} onClick={() => void rootPending.resend()} data-fate-table-root-confirm>{tt("rootConfirm")}</button>
-          <button type="button" className={TEXT_BUTTON} onClick={rootPending.abandon} data-fate-table-root-abandon>{tt("rootAbandon")}</button>
+          <Button type="button" variant="outline" onClick={() => void rootPending.resend()} data-fate-table-root-confirm>{tt("rootConfirm")}</Button>
+          <Button type="button" variant="outline" onClick={rootPending.abandon} data-fate-table-root-abandon>{tt("rootAbandon")}</Button>
         </div>
       )}
     </div>
@@ -210,17 +224,17 @@ function Tray() {
           </div>
         </div>
         <div className="col-span-2 grid min-w-0 grid-cols-2 gap-2 @2xl:col-span-1 @2xl:flex @2xl:w-44 @2xl:flex-col">
-          <button
+          <Button
             type="button"
-            className={cn(TEXT_BUTTON, "border-accent bg-accent text-accent-foreground hover:bg-accent/90")}
+            className="h-auto min-h-9 min-w-0 max-w-full shrink whitespace-normal"
             disabled={!canInvoke}
             onClick={() => setPicker("plus2")}
           >
             {t("invokePlus2")}
-          </button>
-          <button type="button" className={TEXT_BUTTON} disabled={!canInvoke} onClick={() => setPicker("reroll")}>
+          </Button>
+          <Button type="button" variant="outline" className="h-auto min-h-9 min-w-0 max-w-full shrink whitespace-normal" disabled={!canInvoke} onClick={() => setPicker("reroll")}>
             {t("invokeReroll")}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -240,12 +254,12 @@ function Tray() {
           </li>
         ))}
         <li>
-          <button type="button" className={cn(MUTED, "underline underline-offset-2")} onClick={() => openRules(OUTCOME_RULE[result.outcome])}>
+          <Button type="button" variant="link" className="h-auto whitespace-normal p-0 text-left font-normal text-muted-foreground underline" onClick={() => openRules(OUTCOME_RULE[result.outcome])}>
             {t("outcomeHelp", { outcome: outcomeText(result.outcome, result.shifts) })}
-          </button>{" "}
-          <button type="button" className={cn(MUTED, "underline underline-offset-2")} onClick={() => openRules(sheetRuleTargets[snapshot.action])}>
+          </Button>{" "}
+          <Button type="button" variant="link" className="h-auto whitespace-normal p-0 text-left font-normal text-muted-foreground underline" onClick={() => openRules(sheetRuleTargets[snapshot.action])}>
             {t("actionHelp", { action: ta(snapshot.action) })}
-          </button>
+          </Button>
         </li>
       </ul>
 
@@ -268,13 +282,13 @@ function Tray() {
       </div>
       {failure}
       {atTable && tray.tablePending && (
-        <button type="button" className={cn(TEXT_BUTTON, "mt-2")} disabled={rolls.busy} onClick={() => void rolls.confirmAtTable()} data-fate-table-confirm>
+        <Button type="button" variant="outline" className="mt-2 h-auto min-h-9 min-w-0 max-w-full shrink whitespace-normal" disabled={rolls.busy} onClick={() => void rolls.confirmAtTable()} data-fate-table-confirm>
           {tt("confirmAgain")}
-        </button>
+        </Button>
       )}
 
       {picker && (atTable
-        ? <FateTableInvokeDialog rolls={rolls} effect={picker} onClose={() => setPicker(null)} />
+        ? <FateTableInvokeDialog rolls={rolls} card={card} effect={picker} onClose={() => setPicker(null)} />
         : <FateInvokeDialog rolls={rolls} effect={picker} onClose={() => setPicker(null)} />)}
     </div>
   );

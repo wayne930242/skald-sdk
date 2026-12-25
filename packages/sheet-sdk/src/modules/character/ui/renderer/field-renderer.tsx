@@ -24,7 +24,7 @@ import { TileRollScope, isTileDisplay } from "./stat-tile";
 import { useSchemaI18n } from "@skald/sheet-sdk/lib/i18n/use-schema-i18n";
 import { resolveI18nDeep } from "@skald/sheet-sdk/lib/i18n/schema-i18n";
 import { cn } from "@skald/sheet-sdk/lib/utils";
-import { useSystemOptional } from "@skald/sheet-sdk/components/providers/system-provider";
+import { useRendererSystemId } from "./renderer-system-scope";
 import { useSystemPluginUi } from "@skald/sheet-sdk/modules/systems/ui/system-plugin-provider";
 import { fieldRendererKey } from "@skald/sheet-sdk/modules/systems/ui/system-plugin-ui";
 
@@ -75,8 +75,8 @@ function FieldRendererComponent({ field, fieldRef }: FieldRendererProps) {
   const { schema, viewMode, editable, wrapCanvasElement } = useSchemaStatic();
   const { resolveI18n } = useSchemaI18n();
   const t = useTranslations("renderer");
-  const { fieldRenderers } = useSystemPluginUi();
-  const systemId = useSystemOptional()?.systemId;
+  const { fieldRenderers, integerTextFields } = useSystemPluginUi();
+  const systemId = useRendererSystemId();
   const hasSemanticGrid = !!fieldRef?.printGrid;
   // 只有 views.web 底下才有斷點；舊版面是 null，下面的 display／at 都不生效
   const breakpoint = useSheetBreakpoint();
@@ -137,6 +137,10 @@ function FieldRendererComponent({ field, fieldRef }: FieldRendererProps) {
         roll: expandedRoll,
       };
 
+  if ((mergedField.type === "text" || mergedField.type === "computed") && mergedField.integerArrows === undefined &&
+      systemId && integerTextFields?.get(systemId)?.(resolvedField)) {
+    mergedField.integerArrows = true;
+  }
   const i18nField = resolveI18nDeep(mergedField, resolveI18n);
 
   // Build layout style for flexbox containers

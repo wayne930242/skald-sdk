@@ -7,6 +7,8 @@ import type { Row } from "./print-model";
 
 export interface SpellStatLabels {
   school: (code: string) => string | null;
+  list: (items: readonly string[]) => string;
+  material: (material: string) => string;
   /** `duration.<key>` of the print catalog with `amount` or `time`. */
   duration: (key: string, values?: Record<string, string | number>) => string;
 }
@@ -51,16 +53,16 @@ export function durationText(duration: unknown, labels: SpellStatLabels): string
 }
 
 /** V, S, M (material) as the books write them. */
-export function componentsText(components: unknown, row: Row): string {
+function componentsText(components: unknown, row: Row, labels: SpellStatLabels): string {
   if (!isRecord(components)) return row.material === true ? "M" : "";
   const parts: string[] = [];
   if (components.v === true) parts.push("V");
   if (components.s === true) parts.push("S");
   if (components.m === true || typeof components.m === "string") {
     const material = text(components.mText) || (typeof components.m === "string" ? components.m : "");
-    parts.push(material ? `M (${material})` : "M");
+    parts.push(material ? labels.material(material) : "M");
   }
-  return parts.join(", ");
+  return labels.list(parts);
 }
 
 /**
@@ -78,7 +80,7 @@ export function spellStats(
     school,
     castingTime: line.castingTime,
     range: line.range,
-    components: componentsText(meta?.components, row),
+    components: componentsText(meta?.components, row, labels),
     duration: meta ? durationText(meta.duration, labels) : "",
   };
 }

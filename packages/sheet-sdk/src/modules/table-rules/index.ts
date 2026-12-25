@@ -1,3 +1,4 @@
+export type { PartyResourceReader } from "./domain/party-resource-reader";
 export {
   settleTableOffer,
   tableRulesViewer,
@@ -7,6 +8,12 @@ export {
   type TableOffer,
   type TableOfferTarget,
   type TableOfferTerminal,
+  type PartyStatusAccess,
+  type PartyStatusMax,
+  type PartyStatusSource,
+  type PartyStatusSpec,
+  type ResolvePartyStatusSource,
+  type TablePartyStatus,
   type TablePartySummary,
   type TablePartySummaryRow,
   type TableResource,
@@ -30,6 +37,8 @@ export {
   type TableSceneChange,
   type TableSceneSettlementPort,
 } from "./domain/contracts";
+
+export { PartyStatusFields } from "./domain/party-status-fields";
 
 export type {
   MountedTableRules,

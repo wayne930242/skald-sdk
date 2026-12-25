@@ -12,7 +12,7 @@ const labels: PrintLabels = {
   print: (key) => key,
   sheet: () => "",
   list: (items) => items.join("、"),
-  stats: { school: () => null, duration: (key) => key },
+  stats: { school: () => null, duration: (key) => key, list: (items) => items.join("、"), material: (value) => value },
 };
 
 const text = (body: string): PrintText => ({ status: "ok", body, higher: "", meta: null });

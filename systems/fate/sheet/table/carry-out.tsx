@@ -1,5 +1,6 @@
 "use client";
 
+import { Button, buttonVariants } from "@skald/sheet-sdk/components/ui/button";
 import { createElement, useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
@@ -22,15 +23,15 @@ import { changeFatePoints, fateLedgerHas } from "../../domain/lifecycle";
 import { fateRecord, readFateResources } from "../../domain/normalize";
 import type { FateSettledSnapshot } from "../../table-rules/domain/view";
 import { useFatePlay } from "../play/play-context";
-import { MUTED, TEXT_BUTTON } from "../play/card-styles";
+import { MUTED } from "../play/card-styles";
 import { useFateCarryOut } from "./use-fate-table";
 
 /** One carry-out per booked wallet state: the same snapshot never lands twice. */
 export const fateCarryOutOperationId = (tableId: string, walletRevision: number) => `carry-out:${tableId}:${walletRevision}`;
 
 /**
- * Write the table's booked balance into this copy's own fate points (boss decision 3: the card's
- * owner chooses to take it). Only the balance: free invokes, deferred credits, offers and receipts
+ * Write the table's booked balance into this copy's own fate points (the card's owner
+ * chooses to take it). Only the balance: free invokes, deferred credits, offers and receipts
  * stay at the table. Through the normal Fate setter, so the Character write-back carries it as any
  * other edit; a ledger entry records where it came from. A replay of one snapshot is a no-op.
  */
@@ -71,14 +72,14 @@ export function FateCarryOut() {
   if (!characterId || !read || read === "loading" || read.status === "none" || read.status === "error") return null;
   if (read.status === "sceneOpen") return (
     <div className="mt-2 flex flex-wrap items-center gap-2" data-fate-carry-out="sceneOpen">
-      <button type="button" className={cn(TEXT_BUTTON, "disabled:opacity-50")} disabled aria-describedby={hintId}>{t("button")}</button>
+      <Button type="button" variant="outline" disabled aria-describedby={hintId}>{t("button")}</Button>
       <p id={hintId} className={cn(MUTED, "text-xs")}>{t("sceneOpen")}</p>
     </div>
   );
   // a host that cannot open the full sheet shows the entry off, with the reason
   if (!editable && !Link) return (
     <div className="mt-2 flex flex-wrap items-center gap-2" data-fate-carry-out="noFullSheet">
-      <button type="button" className={cn(TEXT_BUTTON, "disabled:opacity-50")} disabled aria-describedby={hintId}>{t("button")}</button>
+      <Button type="button" variant="outline" disabled aria-describedby={hintId}>{t("button")}</Button>
       <p id={hintId} className={cn(MUTED, "text-xs")}>{t("noFullSheet")}</p>
     </div>
   );
@@ -86,7 +87,7 @@ export function FateCarryOut() {
     <div className="mt-2 flex flex-wrap items-center gap-2" data-fate-carry-out="fullSheet">
       {/* the host's link component, the same one on every render */}
       {createElement(Link, {
-        className: TEXT_BUTTON,
+        className: buttonVariants({ variant: "outline" }),
         href: `/sheets/${system.config.id}/${characterId}`,
         target: "_blank",
         rel: "noopener",
@@ -104,7 +105,7 @@ export function FateCarryOut() {
   };
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2" data-fate-carry-out="ready">
-      <button type="button" className={TEXT_BUTTON} onClick={() => setPending(snapshot)}>{t("button")}</button>
+      <Button type="button" variant="outline" onClick={() => setPending(snapshot)}>{t("button")}</Button>
       {done !== null && <span className={cn(MUTED, "text-xs")} role="status">{t("done", { points: done })}</span>}
       <AlertDialog open={pending === snapshot} onOpenChange={(open) => { if (!open) setPending(null); }}>
         <AlertDialogContent>

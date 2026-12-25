@@ -1,0 +1,10 @@
+{
+  "ammo": "Ammo",
+  "ammoCount": "{current}/{max}",
+  "ammoState": "{weapon} ammo: {current}/{max}",
+  "spend": "Spend one round of {weapon}",
+  "reload": "Reload",
+  "reloadWeapon": "Reload {weapon}",
+  "undo": "Undo",
+  "undoReload": "Undo reload"
+}

@@ -159,5 +159,115 @@
     "fantastic": "驚人 (+6)",
     "epic": "史詩 (+7)",
     "legendary": "傳奇 (+8)"
+  },
+  "fateOptions": {
+    "slots": {
+      "skills": "技能表",
+      "allocation": "起始配點",
+      "stress": "壓力",
+      "injuries": "傷勢",
+      "extreme": "極端後果",
+      "ratings": "武器與護甲",
+      "scale": "規模",
+      "pointBudget": "點數預算",
+      "pointCap": "等級上限"
+    },
+    "fields": {
+      "option": "規則",
+      "skills": "技能",
+      "method": "方式",
+      "ranks": "各等級技能數",
+      "budget": "點數",
+      "cap": "等級上限",
+      "tracks": "壓力軌",
+      "thresholds": "壓力格",
+      "model": "方式",
+      "mild": "輕微後果",
+      "moderate": "中度後果",
+      "severe": "嚴重後果",
+      "extraMild": "額外輕微後果",
+      "conditions": "條件",
+      "extremeValue": "抵銷值",
+      "min": "最低等級",
+      "max": "最高等級",
+      "weaponOnTie": "平手時武器仍造成傷害",
+      "armorZeroBoost": "護甲擋下時對方得增益",
+      "tiers": "規模層級",
+      "beforeRoll": "擲骰前每級加值",
+      "afterSuccess": "成功後每級加值",
+      "freeInvokes": "每級免費援引"
+    },
+    "columns": {
+      "id": "代號",
+      "name": "名稱",
+      "link": "連動壓力",
+      "rank": "等級",
+      "count": "數量",
+      "min": "技能等級",
+      "boxes": "格數",
+      "severity": "嚴重度",
+      "value": "數值",
+      "track": "傷害類型"
+    },
+    "methods": {
+      "shape": "階梯",
+      "pointBuy": "點數購買"
+    },
+    "tracks": {
+      "split": "分軌",
+      "unified": "合軌"
+    },
+    "models": {
+      "consequences": "後果",
+      "conditions": "條件"
+    },
+    "choices": {
+      "skills": {
+        "condensed": "濃縮版",
+        "core": "核心",
+        "short-actions": "行動",
+        "short-approaches": "取向",
+        "short-aptitudes": "資質",
+        "short-attributes": "屬性",
+        "short-relationships": "關係",
+        "short-roles": "角色",
+        "short-themes": "主題",
+        "short-values": "價值",
+        "custom": "自訂"
+      },
+      "allocation": {
+        "pyramid": "金字塔",
+        "diamond": "菱形",
+        "fae": "取向起始（+3/+2/+2/+1/+1/+0）",
+        "point-buy": "點數購買",
+        "custom": "自訂"
+      },
+      "stress": {
+        "split": "分軌",
+        "unified": "合軌",
+        "custom": "自訂"
+      },
+      "injuries": {
+        "consequences": "後果",
+        "conditions": "條件",
+        "conditions-separate": "條件（分開）",
+        "custom": "自訂"
+      },
+      "extreme": {
+        "off": "不使用",
+        "srd": "極端後果",
+        "custom": "自訂"
+      },
+      "ratings": {
+        "off": "不使用",
+        "srd": "武器與護甲等級",
+        "custom": "自訂"
+      },
+      "scale": {
+        "off": "不使用",
+        "srd": "規模",
+        "custom": "自訂"
+      }
+    }
   }
 }

@@ -1,0 +1,12 @@
+{
+  "searchLabel": "搜尋技能",
+  "clear": "清除搜尋",
+  "filters": "技能篩選",
+  "pinnedGroup": "常用",
+  "pin": "把{name}加入常用",
+  "unpin": "把{name}移出常用",
+  "mark": "標記{name}",
+  "roll": "擲{name}：{value}",
+  "empty": "沒有符合的技能。",
+  "edit": "編輯{name}：{value}"
+}

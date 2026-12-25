@@ -14,7 +14,11 @@ import { SchemaDataContext, SchemaStaticContext } from "@skald/sheet-sdk/modules
 import { RollProvider } from "@skald/sheet-sdk/modules/rolls/ui/context/roll-context";
 import { readFateAspects, readFateStunts } from "../../domain/normalize";
 import { lazySlot } from "./lazy-slots";
+import { retryableLazy } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
 import { FatePlayView } from "./play-view";
+
+// Radix checkbox and radio measure themselves inside a form; jsdom has no ResizeObserver.
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 
@@ -151,7 +155,7 @@ describe("Fate B assembly (F9)", () => {
     await waitFor(() => expect(within(card("trouble")).getByRole("button", { name: "接受強迫 +1 命運點" })).toBeInTheDocument());
     await waitFor(() => expect(within(card("trouble")).getByRole("button", { name: "援引麻煩" })).toBeInTheDocument());
     const small = [...view().querySelectorAll("button")]
-      .filter((target) => !/min-h-11|size-11|h-11/.test(target.className))
+      .filter((target) => !/min-h-11|size-11|h-11|touch:target-44/.test(target.className))
       .map((target) => target.getAttribute("aria-label") ?? target.textContent);
     expect(small).toEqual([]);
     // On a 320px card the title and the chips cannot share a row: the list must wrap, not squeeze.
@@ -321,6 +325,26 @@ describe("lazy slot", () => {
       fireEvent.click(within(alert).getByRole("button", { name: "重試" }));
     });
     expect(await screen.findByText("loaded surface")).toBeInTheDocument();
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("imports a failed part inside a surface again on the surface's retry", async () => {
+    const load = vi.fn<() => Promise<{ default: () => ReactNode }>>()
+      .mockRejectedValueOnce(new Error("ChunkLoadError"))
+      .mockResolvedValue({ default: () => <p>loaded part</p> });
+    const Part = retryableLazy(load);
+    function Surface() {
+      return <Part />;
+    }
+    const Slot = lazySlot(async () => Surface);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await act(async () => {
+      render(<NextIntlClientProvider locale="zh-TW" messages={appZh} timeZone="UTC"><Slot /></NextIntlClientProvider>);
+    });
+    await act(async () => {
+      fireEvent.click(within(await screen.findByRole("alert")).getByRole("button", { name: "重試" }));
+    });
+    expect(await screen.findByText("loaded part")).toBeInTheDocument();
     expect(load).toHaveBeenCalledTimes(2);
   });
 });

@@ -5,6 +5,7 @@
  */
 import fateSample from "../characters/fate-condensed.json";
 import dndSample from "../characters/dnd5e-2024.json";
+import cocSample from "../characters/coc7e.json";
 
 export type CharacterData = Record<string, unknown>;
 export type CharacterSource = "blank" | "sample" | "saved";
@@ -12,6 +13,7 @@ export type CharacterSource = "blank" | "sample" | "saved";
 const SAMPLES: Readonly<Record<string, CharacterData>> = {
   "fate-condensed": fateSample,
   "dnd5e-2024": dndSample,
+  coc7e: cocSample,
 };
 
 const storageKey = (slug: string) => `skald-previewer:${slug}:character`;

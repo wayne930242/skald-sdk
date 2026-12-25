@@ -1,7 +1,8 @@
 "use client";
 
+import { copyListSeparator } from "@skald/sheet-sdk/i18n/copy-separators";
 import { ChevronDown } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@skald/sheet-sdk/lib/utils";
 import { EditSlot, rowFieldRoll, usePlay } from "./play-context";
 import { PlayRollButton } from "./play-roll-button";
@@ -27,6 +28,7 @@ function damageText(dice: string, mod: number, type: string): string {
 }
 
 function WeaponRow({ row, compact }: { row: Record<string, unknown>; compact: boolean }) {
+  const copyListPunctuation = copyListSeparator(useLocale());
   const t = useTranslations("play");
   const { values, schema, reference } = usePlay();
   const openRow = useOpenRowEditor();
@@ -37,7 +39,7 @@ function WeaponRow({ row, compact }: { row: Record<string, unknown>; compact: bo
   const { attack, damageMod } = weaponAttack(values, row);
   const data = { ...values, ...row, attack, damageMod };
   const damage = damageText(text(row.damageDice), damageMod, labels.damageType);
-  const sub = [labels.notes, labels.mastery].filter(Boolean).join(" · ");
+  const sub = [labels.notes, labels.mastery].filter(Boolean).join(copyListPunctuation);
   // The attack's own description (編輯文字): a weapon row has no rules text of its own.
   const body = rowBodyText(row, null).trim();
   const summary = summaryOf(body);
@@ -85,12 +87,13 @@ function WeaponRow({ row, compact }: { row: Record<string, unknown>; compact: bo
 
 /** A damage cantrip in the attack table, rolled like the spells tab does. */
 function CantripRow({ spell, compact }: { spell: Record<string, unknown>; compact: boolean }) {
+  const copyListPunctuation = copyListSeparator(useLocale());
   const t = useTranslations("play");
   const { values, reference } = usePlay();
   const facts = useSpellFacts(text(spell.ref));
   if (!facts?.dice) return null;
   const name = displayName(reference, spell);
-  const sub = [t("spells.cantrips"), spellLine(reference, spell)].filter(Boolean).join(" · ");
+  const sub = [t("spells.cantrips"), spellLine(reference, spell)].filter(Boolean).join(copyListPunctuation);
   return (
     <li className={cn("grid items-center gap-2 border-t border-border py-2.5 first:border-t-0", compact ? "grid-cols-2" : "grid-cols-[minmax(0,1fr)_16.5rem]")} data-play-cantrip>
       <div className={cn("min-w-0", compact && "col-span-2")}>

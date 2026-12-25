@@ -6,12 +6,16 @@ import { cn } from "@skald/sheet-sdk/lib/utils";
 import { GripVertical } from "lucide-react";
 import {
   DndContext,
+  closestCenter,
+  pointerWithin,
   rectIntersection,
   KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
+  type DndContextProps,
+  type CollisionDetection,
 } from "@dnd-kit/core";
 import {
   arrayMove,
@@ -20,6 +24,7 @@ import {
   useSortable,
   verticalListSortingStrategy,
   horizontalListSortingStrategy,
+  rectSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
@@ -66,10 +71,15 @@ export interface SortableListProps<T extends SortableItem> {
   disabled?: boolean;
   /** Additional CSS class for the wrapper */
   className?: string;
-  /** Additional CSS class for each item wrapper */
-  itemClassName?: string;
-  /** Layout direction for the list */
-  direction?: "vertical" | "horizontal";
+  /** Additional CSS class for each item wrapper, or per item */
+  itemClassName?: string | ((item: T) => string | undefined);
+  /**
+   * Layout direction for the list. "grid" leaves the layout to `className` (a CSS grid whose
+   * items may span columns) and moves items without resizing them.
+   */
+  direction?: "vertical" | "horizontal" | "grid";
+  /** Screen reader instructions and announcements, in the host's language */
+  accessibility?: DndContextProps["accessibility"];
 }
 
 // ============================================================================
@@ -118,6 +128,7 @@ interface SortableListItemProps<T extends SortableItem> {
   disabled: boolean;
   renderItem: SortableListProps<T>["renderItem"];
   className?: string;
+  grid: boolean;
 }
 
 function SortableListItem<T extends SortableItem>({
@@ -126,6 +137,7 @@ function SortableListItem<T extends SortableItem>({
   disabled,
   renderItem,
   className,
+  grid,
 }: SortableListItemProps<T>) {
   const {
     attributes,
@@ -141,7 +153,8 @@ function SortableListItem<T extends SortableItem>({
   });
 
   const style: React.CSSProperties = {
-    transform: CSS.Transform.toString(transform),
+    // A grid's items differ in size: move them, never stretch one to another's box.
+    transform: grid ? CSS.Translate.toString(transform) : CSS.Transform.toString(transform),
     transition,
   };
 
@@ -168,6 +181,15 @@ function SortableListItem<T extends SortableItem>({
 // ============================================================================
 
 /**
+ * In a grid a wide item overlaps several narrow ones, so its box says little about where it
+ * goes: the item under the pointer is the target, else (keyboard) the nearest centre.
+ */
+const gridCollision: CollisionDetection = (args) => {
+  const hits = pointerWithin(args);
+  return hits.length > 0 ? hits : closestCenter(args);
+};
+
+/**
  * A generic sortable list component using @dnd-kit.
  *
  * @example
@@ -192,6 +214,7 @@ export function SortableList<T extends SortableItem>({
   className,
   itemClassName,
   direction = "vertical",
+  accessibility,
 }: SortableListProps<T>) {
   // Configure sensors for pointer and keyboard interactions
   const sensors = useSensors(
@@ -226,15 +249,18 @@ export function SortableList<T extends SortableItem>({
 
   // Select sorting strategy based on direction
   const sortingStrategy =
-    direction === "horizontal"
-      ? horizontalListSortingStrategy
-      : verticalListSortingStrategy;
+    direction === "grid"
+      ? rectSortingStrategy
+      : direction === "horizontal"
+        ? horizontalListSortingStrategy
+        : verticalListSortingStrategy;
 
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={rectIntersection}
+      collisionDetection={direction === "grid" ? gridCollision : rectIntersection}
       onDragEnd={handleDragEnd}
+      accessibility={accessibility}
     >
       <SortableContext
         items={items.map((item) => item.id)}
@@ -242,8 +268,9 @@ export function SortableList<T extends SortableItem>({
       >
         <div
           className={cn(
-            "flex",
-            direction === "vertical" ? "flex-col" : "flex-row",
+            direction !== "grid" && "flex",
+            direction === "vertical" && "flex-col",
+            direction === "horizontal" && "flex-row",
             className
           )}
         >
@@ -254,7 +281,8 @@ export function SortableList<T extends SortableItem>({
               index={index}
               disabled={disabled}
               renderItem={renderItem}
-              className={itemClassName}
+              className={typeof itemClassName === "function" ? itemClassName(item) : itemClassName}
+              grid={direction === "grid"}
             />
           ))}
         </div>

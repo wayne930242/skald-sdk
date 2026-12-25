@@ -11,7 +11,7 @@ import { useLatestLevelUp, useLevelUpNotice } from "./level-up-notice";
 type CompendiumStart = Parameters<NonNullable<LevelUpRequest["openCompendium"]>>[0];
 
 /**
- * The result screen (UAT m8): what the run changed, 復原上次升級 while it is still the latest level
+ * The result screen: what the run changed, 復原上次升級 while it is still the latest level
  * up (M2), then the follow-ups (feats, spells), 繼續升級 and 關閉.
  */
 export function AppliedView({
@@ -57,7 +57,7 @@ export function AppliedView({
           <p className="text-xs text-muted-foreground" data-level-up-undo-gone>{t("result.undoGone")}</p>
         )}
       </div>
-      <div className="flex shrink-0 flex-wrap gap-2 border-t border-border pt-3" data-level-up-result>
+      <div className="flex shrink-0 flex-wrap gap-2 border-t border-border pt-3" data-level-up-result data-mini-clear="">
         {canOpen && feats && (
           <Button type="button" onClick={() => onFollowUp({ tab: "feats", category: feats })}>
             {feats === "epicBoon" ? t("result.epicBoon") : feats === "fightingStyle" ? t("result.fightingStyle") : t("result.feats")}

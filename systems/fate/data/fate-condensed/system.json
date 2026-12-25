@@ -5,6 +5,7 @@
   "version": "1.0.0",
   "sheetComponent": "fate",
   "category": "fate",
+  "tags": [],
   "description": "Fate Condensed character sheets - a streamlined version of the Fate Core RPG",
   "author": "Skald",
   "schema": "./schema.json",
@@ -17,6 +18,7 @@
   "gameData": {
     "skills": "./skills-master.json"
   },
+  "turnOrder": "./turn-order.json",
   "i18n": {
     "en": "./messages/en.json",
     "zh-TW": "./messages/zh-TW.json"

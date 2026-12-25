@@ -201,7 +201,7 @@ export function PageRenderer({
           CC BY 3.0 要求使用 game-icons 時標示來源，但沒用到就不必——
           印在每張角色卡上只是噪音。因此依這份 schema 是否真的引用而定。
         */}
-        {usesGameIcons && " · game icons by game-icons.net (CC BY 3.0)"}
+        {usesGameIcons && ", game icons by game-icons.net (CC BY 3.0)"}
       </div>
     </div>
     </div>

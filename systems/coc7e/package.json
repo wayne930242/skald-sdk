@@ -1,0 +1,24 @@
+{
+  "name": "@skald/system-coc7e",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "exports": {
+    "./*": "./*"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@skald/dice": "workspace:*",
+    "@skald/formula": "workspace:*",
+    "@skald/sheet-sdk": "workspace:*",
+    "@skald/types": "workspace:*",
+    "lucide-react": "0.562.0",
+    "nanoid": "5.1.6",
+    "next-intl": "4.8.1",
+    "react": "19.2.3",
+    "sonner": "2.0.7",
+    "zustand": "5.0.10"
+  }
+}

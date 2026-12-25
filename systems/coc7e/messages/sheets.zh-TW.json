@@ -1,0 +1,132 @@
+{
+  "cocSheets": {
+    "undo": "撤銷",
+    "hp": {
+      "title": "耐久值",
+      "description": "受到傷害或回復耐久值",
+      "current": "HP {current} / {max}",
+      "mode": {
+        "label": "受到傷害或回復",
+        "damage": "受到傷害",
+        "heal": "回復"
+      },
+      "amount": {
+        "damage": "傷害量",
+        "heal": "回復量"
+      },
+      "decrease": "減 1",
+      "increase": "加 1",
+      "diceHint": "也可以輸入骰式，例如 1D6+1",
+      "invalid": "輸入數字或骰式，例如 6 或 1D6+1",
+      "roll": "擲 {dice}",
+      "rollDamage": "受到傷害 {dice}",
+      "rollHeal": "回復 {dice}",
+      "preview": "HP {before} → {after}",
+      "major": {
+        "death": "單次傷害 ≥ 最大 HP：依核心規則書即死（由守秘人裁定）",
+        "title": "單次傷害 {amount} ≥ 最大 HP 一半（{threshold}）",
+        "body": "重傷：倒地，並擲體質，失敗就昏迷",
+        "mark": "勾選重傷",
+        "already": "已經有重傷",
+        "con": "套用後擲 CON {value}",
+        "conMoot": {
+          "zero": "HP 歸零就昏迷，不用擲 CON",
+          "unconscious": "已經昏迷，不用擲 CON"
+        }
+      },
+      "notes": {
+        "zero": "HP 歸零：沒有重傷就昏迷，有重傷就瀕死",
+        "armor": "超出的傷害不記錄；護甲請先自己扣掉",
+        "readOnly": "這張角色卡唯讀，不能套用。",
+        "heal": {
+          "ordinary": "回復到 HP 上限為止",
+          "major-wound-recovery": "重傷的復原：HP 回到上限一半以上時取消重傷",
+          "medicine-after-stabilization": "醫學成功：取消瀕死，並回復擲出的耐久值",
+          "dying": "瀕死時要先用急救穩定，之後才能用醫學回復"
+        }
+      },
+      "apply": {
+        "damage": "套用：HP {amount, plural, =0 {0} other {−#}}",
+        "heal": "套用：HP +{amount}"
+      },
+      "conLabel": "體質（重傷）",
+      "separator": "、",
+      "status": {
+        "majorWound": "重傷",
+        "unconscious": "昏迷",
+        "dying": "瀕死"
+      },
+      "toast": {
+        "damage": "HP {before} → {after}",
+        "heal": "HP {before} → {after}"
+      },
+      "chat": {
+        "damage": "受到傷害 {amount}：HP {before} → {after}",
+        "heal": "回復 {amount}：HP {before} → {after}",
+        "undo": "撤銷：HP {before} → {after}",
+        "unconscious": "體質失敗：昏迷"
+      }
+    },
+    "dying": {
+      "title": "瀕死",
+      "body": "每輪結束擲體質，失敗就死亡。隊友急救成功可以穩定他，之後改成每小時擲一次。",
+      "stableTitle": "瀕死（已穩定）",
+      "stableBody": "急救已穩定：改成每小時擲一次體質，失敗就死亡。醫學成功（HP 回復）就取消瀕死。",
+      "rollCon": "擲 CON {value}",
+      "conLabel": "體質（瀕死）",
+      "stabilize": "已穩定",
+      "stabilizedToast": "已記錄急救穩定"
+    },
+    "improvement": {
+      "title": "成長結算",
+      "count": "{count} 個勾選",
+      "close": "關閉",
+      "rule": "擲 1D100，大於技能值或 96 以上就成功",
+      "mode": {
+        "label": "提升方式",
+        "d10": "成功提升 1D10"
+      },
+      "listLabel": "成長檢定結果",
+      "empty": "沒有勾選可成長的技能。技能檢定成功時，在技能列勾選可成長。",
+      "row": {
+        "success": "擲 {check} > {before}，成功",
+        "success96": "擲 {check}（96 以上），成功",
+        "failure": "擲 {check} ≤ {before}，沒有提升",
+        "d10": "1D10 → +{gain}",
+        "san": "升到 90：+{amount} 心智",
+        "change": "{before} → {after}"
+      },
+      "dot": "、",
+      "separator": "、",
+      "summary": "{improved} 項提升；套用後清除全部 {marked} 個勾選",
+      "sanNote": "升到 90 以上的技能另得 2D6 心智",
+      "apply": "套用 {count} 項提升",
+      "applyNone": "清除 {count} 個勾選",
+      "cancel": "取消，不套用",
+      "readOnly": "這張角色卡唯讀，不能套用。",
+      "stale": "技能在擲骰後改過了，請重新開啟成長結算。",
+      "toast": {
+        "applied": "已套用 {count} 項提升",
+        "cleared": "已清除 {count} 個勾選"
+      },
+      "chat": {
+        "itemSuccess": "{name} 擲 {check}：{before}→{after}",
+        "itemFailure": "{name} 擲 {check}：{before} 未提升",
+        "applied": "成長結算：{list}",
+        "san": "心智 +{amount}",
+        "undo": "撤銷成長結算"
+      }
+    },
+    "cancel": "取消",
+    "reset": {
+      "day": {
+        "title": "開始新的一天？",
+        "body": "本日 SAN 損失（−{loss}）歸零，不定性瘋狂門檻改以目前 SAN 計算。瘋狂狀態不變。",
+        "confirm": "開始新的一天",
+        "done": "已開始新的一天",
+        "chat": "新的一天：本日 SAN 損失 −{loss} 歸零",
+        "chatUndo": "撤銷新的一天：本日 SAN 損失回到 −{loss}"
+      }
+    }
+  }
+}

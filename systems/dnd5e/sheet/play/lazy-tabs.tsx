@@ -1,40 +1,21 @@
 "use client";
 
-import { lazy, type ComponentType } from "react";
+import { preloadableLazy } from "@skald/sheet-sdk/modules/systems/ui/retryable-lazy";
 
-type Loaded<P> = { default: ComponentType<P> };
-
-/**
- * A play tab loaded when it first opens: the view opens on 角色, so the other tabs stay out of
- * the sheet's first load (D&D sheet extra over CoC ≤ 60 KB). `preload` loads it ahead; once
- * loaded, the lazy component's thenable answers at once, so the tab renders without a fallback.
+/*
+ * A play tab loads when it first opens: the view opens on 角色, so the other tabs stay out of the
+ * sheet's first load (D&D sheet extra over CoC ≤ 60 KB). `preload` loads it ahead.
  */
-function lazyTab<P extends object>(load: () => Promise<ComponentType<P>>) {
-  let loaded: Loaded<P> | null = null;
-  let pending: Promise<Loaded<P>> | null = null;
-  const preload = () => (pending ??= load().then((component) => (loaded = { default: component })));
-  const Tab = lazy<ComponentType<P>>(() => {
-    const thenable = {
-      then(resolve: (value: Loaded<P>) => void, reject: (reason: unknown) => void) {
-        if (loaded) resolve(loaded);
-        else preload().then(resolve, reject);
-      },
-    };
-    return thenable as unknown as Promise<Loaded<P>>;
-  });
-  return { Tab, preload };
-}
-
-const combat = lazyTab(() => import("./combat-tab").then((module) => module.CombatTab));
-const spells = lazyTab(() => import("./spells-tab").then((module) => module.SpellsTab));
-const features = lazyTab(() => import("./features-tab").then((module) => module.FeaturesTab));
+const combat = preloadableLazy(() => import("./combat-tab").then((module) => module.CombatTab));
+const spells = preloadableLazy(() => import("./spells-tab").then((module) => module.SpellsTab));
+const features = preloadableLazy(() => import("./features-tab").then((module) => module.FeaturesTab));
 // 物品 also needs the item catalog (shop, equip slots, carried weight): it loads with the tab.
-const items = lazyTab(() => import("./items-tab-intl").then((module) => module.loadItemsTab()));
+const items = preloadableLazy(() => import("./items-tab-intl").then((module) => module.loadItemsTab()));
 
-export const CombatTab = combat.Tab;
-export const SpellsTab = spells.Tab;
-export const FeaturesTab = features.Tab;
-export const ItemsTab = items.Tab;
+export const CombatTab = combat.Component;
+export const SpellsTab = spells.Component;
+export const FeaturesTab = features.Component;
+export const ItemsTab = items.Component;
 
 /** Loads every lazy play tab. */
 export function preloadPlayTabs(): Promise<unknown> {

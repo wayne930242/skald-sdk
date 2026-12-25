@@ -1,11 +1,12 @@
 "use client";
 
+import { Button } from "@skald/sheet-sdk/components/ui/button";
+import { Input } from "@skald/sheet-sdk/components/ui/input";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import type { FatePresetCatalog, FateRosterSkill } from "../../domain/presets";
-import { FATE_CONTROL } from "../harm/fate-dialog";
-import { ICON_BUTTON, MUTED, TEXT_BUTTON } from "../play/card-styles";
+import { MUTED } from "../play/card-styles";
 import { useSkillName } from "../play/use-skill-name";
 import { useFatePlay } from "../play/play-context";
 import { InfoTip } from "@skald/sheet-sdk/components/ui/info-tip";
@@ -41,8 +42,8 @@ export function FateRosterEditor({ catalog, sheet, skillName, focusSkill }: {
       event.preventDefault();
       if (name.trim() && edit({ kind: "add", id: `custom-${crypto.randomUUID()}`, name })) setName("");
     }}>
-      <label className="grid min-w-0 gap-1 text-sm">{t("name")}<input {...SKILL_NAME_INPUT} className={FATE_CONTROL} value={name} onChange={event => setName(event.target.value)} /></label>
-      <button className={TEXT_BUTTON} type="submit" disabled={!name.trim()}>{t("add")}</button>
+      <label className="grid min-w-0 gap-1 text-sm">{t("name")}<Input {...SKILL_NAME_INPUT} className="max-sm:min-h-11" value={name} onChange={event => setName(event.target.value)} /></label>
+      <Button variant="outline" type="submit" disabled={!name.trim()}>{t("add")}</Button>
     </form>
     <ul className="space-y-2">
       {sheet.roster.active.map(skill => {
@@ -55,7 +56,7 @@ export function FateRosterEditor({ catalog, sheet, skillName, focusSkill }: {
       <ul className="flex flex-wrap gap-2">{[...new Set(sheet.input.hidden)].map(id => {
         const label = skillName(id);
         return <li key={id}>
-          <button className={TEXT_BUTTON} type="button" aria-label={t("restoreLabel", { skill: label })} onClick={() => edit({ kind: "hide", id, hidden: false })}>{label}</button>
+          <Button variant="outline" type="button" className="h-auto min-h-9 min-w-0 max-w-full shrink whitespace-normal [overflow-wrap:anywhere]" aria-label={t("restoreLabel", { skill: label })} onClick={() => edit({ kind: "hide", id, hidden: false })}>{label}</Button>
         </li>;
       })}</ul>
     </div>}
@@ -82,19 +83,19 @@ function RosterRow({ skill, label, edit, focus }: { skill: FateRosterSkill; labe
     <form className="flex min-w-0 flex-wrap items-end gap-2" onSubmit={event => { event.preventDefault(); if (name.trim() && name.trim() !== label) edit({ kind: "rename", id, name }); }}>
       <label className="grid min-w-0 gap-1 text-sm">
         <span className="sr-only">{t("renameLabel", { skill: label })}</span>
-        <input {...SKILL_NAME_INPUT} ref={input} className={FATE_CONTROL} value={name} onChange={event => setName(event.target.value)} />
+        <Input {...SKILL_NAME_INPUT} className="max-sm:min-h-11" ref={input} value={name} onChange={event => setName(event.target.value)} />
       </label>
-      <button className={TEXT_BUTTON} type="submit" disabled={!name.trim() || name.trim() === label}>{t("rename")}</button>
+      <Button variant="outline" type="submit" disabled={!name.trim() || name.trim() === label}>{t("rename")}</Button>
     </form>
     <span className="flex min-h-11 items-center text-sm" aria-live="polite">
       {skill.explicit ? t("skillRank", { name: label, rank: skill.rating }) : t("unrated")}
     </span>
-    <button className={ICON_BUTTON} type="button" aria-label={t("lowerRank", { skill: label })}
-      disabled={!skill.explicit} onClick={() => edit({ kind: "rank", id, rank: skill.rating <= 0 ? null : skill.rating - 1 })}><Minus size={16} aria-hidden /></button>
-    <button className={ICON_BUTTON} type="button" aria-label={t("raiseRank", { skill: label })}
-      onClick={() => edit({ kind: "rank", id, rank: skill.explicit ? Math.max(0, skill.rating + 1) : 0 })}><Plus size={16} aria-hidden /></button>
-    {skill.explicit && <button className={ICON_BUTTON} type="button" aria-label={t("clearRank", { skill: label })}
-      onClick={() => edit({ kind: "rank", id, rank: null })}><RotateCcw size={16} aria-hidden /></button>}
-    <button className={TEXT_BUTTON} type="button" aria-label={t("hideLabel", { skill: label })} onClick={() => edit({ kind: "hide", id, hidden: true })}>{t("hide")}</button>
+    <Button variant="ghost" size="icon-sm" type="button" aria-label={t("lowerRank", { skill: label })}
+      disabled={!skill.explicit} onClick={() => edit({ kind: "rank", id, rank: skill.rating <= 0 ? null : skill.rating - 1 })}><Minus aria-hidden /></Button>
+    <Button variant="ghost" size="icon-sm" type="button" aria-label={t("raiseRank", { skill: label })}
+      onClick={() => edit({ kind: "rank", id, rank: skill.explicit ? Math.max(0, skill.rating + 1) : 0 })}><Plus aria-hidden /></Button>
+    {skill.explicit && <Button variant="ghost" size="icon-sm" type="button" aria-label={t("clearRank", { skill: label })}
+      onClick={() => edit({ kind: "rank", id, rank: null })}><RotateCcw aria-hidden /></Button>}
+    <Button variant="outline" type="button" aria-label={t("hideLabel", { skill: label })} onClick={() => edit({ kind: "hide", id, hidden: true })}>{t("hide")}</Button>
   </div>;
 }

@@ -102,7 +102,7 @@ describe("per-class spellcasting (CLASS-IMPL §7.5 M5)", () => {
     expect(openCompendium.mock.calls.at(-1)?.[2]).toEqual({ tab: "spells", classId: "wizard" });
   });
 
-  it.skipIf(zhWithheld("messages/play/zh-TW.json"))("a single-class third caster rolls the subclass bonus it shows, on Spells and Combat (UAT F009)", async () => {
+  it.skipIf(zhWithheld("messages/play/zh-TW.json"))("a single-class third caster rolls the subclass bonus it shows, on Spells and Combat", async () => {
     // Fighter 3 (Spell Blade), INT 16, proficiency +2: shows and rolls +5, not the stored flat +2.
     const blade = {
       level: 3, classId: "fighter", className: "Fighter", subclass: "Spell Blade", spellAbility: "none", int: 16, spellAttack: 2,

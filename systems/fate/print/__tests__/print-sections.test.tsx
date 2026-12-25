@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { loadFatePresetCatalog, loadFatePresetLabels } from "../../domain/presets";
 import { loadFatePrintMessages } from "../print-messages";
 import { buildFatePrintModel } from "../print-model";
-import { FatePrintAspects, FatePrintHarm, FatePrintIdentity, FatePrintStunts } from "../print-sections";
+import { FatePrintAspects, FatePrintHarm, FatePrintIdentity, FatePrintSkills, FatePrintStunts } from "../print-sections";
 
 const [catalog, labels, messages] = await Promise.all([
   loadFatePresetCatalog(), loadFatePresetLabels("en"), loadFatePrintMessages("en"),
@@ -27,6 +27,19 @@ it.each([true, false])("leaves Fate Points empty for pencil and keeps a named ch
   for (const circle of circles) expect(circle).toBeEmptyDOMElement();
 });
 
+it("prints a table's name for a book skill its custom list renamed (ADR 0031)", () => {
+  const { model } = project({ skills: { skills: [{ id: "athletics", level: 3 }, { id: "physique", level: 2 }] } });
+  const renamed = { ...labels, skills: { ...labels.skills, athletics: "Parkour" } };
+  // The print document's System messages name the book skills.
+  const { container } = render(
+    <NextIntlClientProvider locale="en" messages={{ ...messages, skill: { athletics: "Athletics", physique: "Physique" } }} timeZone="UTC">
+      <FatePrintSkills model={model} labels={renamed} />
+    </NextIntlClientProvider>,
+  );
+  expect(container.querySelector('[data-fate-print-rung="3"]')).toHaveTextContent("Parkour");
+  expect(container.querySelector('[data-fate-print-rung="2"]')).toHaveTextContent("Physique");
+});
+
 it("uses a number-only meter for refresh above six", () => {
   const { container } = renderSection(<FatePrintIdentity {...project({ refresh: 8 })} portrait={null} />);
   expect(container.querySelector(".fate-print-refresh")).toHaveTextContent("8");
@@ -46,7 +59,7 @@ it("segments the blank stunt area and moves the populated ledger under the banne
     <FatePrintStunts model={populated} from={0} to={1} />
   </NextIntlClientProvider>);
   expect(container).toHaveTextContent(/base refresh.*earned/i);
-  expect(container.querySelector(".fate-print-accounting")).toHaveTextContent(/stunts: 1 \(3 free\) · refresh cost: 0/i);
+  expect(container.querySelector(".fate-print-accounting")).toHaveTextContent(/stunts: 1 \(3 free\), refresh cost: 0/i);
   expect(container.querySelectorAll(".fate-print-ledger-gap")).toHaveLength(0);
 });
 

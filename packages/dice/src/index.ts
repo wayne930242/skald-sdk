@@ -17,6 +17,9 @@ export type {
   DiceVisibility,
   DiceRollBase,
   SimpleDiceRoll,
+  RollAdjustment,
+  RollChangeGiver,
+  RollStanding,
   SkillCheckRoll,
   CheckDisplay,
   RollDisplayLabels,
@@ -31,6 +34,7 @@ export type {
 } from "./types";
 
 export * from "./pool-highest";
+export * from "./success-pool";
 
 // Roll kind
 export { isFateRoll, isPbtaTier, PBTA_TIERS, rollDisplayLabel, checkDisplayTone } from "./roll-kind";
@@ -38,7 +42,8 @@ export type { PbtaTierId } from "./roll-kind";
 export { keptRollFlags } from "./kept-rolls";
 
 // Parser
-export { parseDiceExpression, validateDiceExpression } from "./parser";
+export { assertNonnegativeInteger, dieFace, parseBoundedDice, totalDice, type BoundedDice, type RollDie } from "./bounded-dice";
+export { isNamedD6Pool, parseDiceExpression, validateDiceExpression } from "./parser";
 export type {
   ParsedDiceExpression,
   ValidationError,
@@ -155,7 +160,7 @@ export * from "./presentation";
 export * from "./autocomplete";
 
 // Avatar resolution (shared between web send path and bot embed construction)
-export { isPublicHttpUrl, resolveAvatarUrl } from "./avatar";
+export { characterPicture, isPublicHttpUrl, resolveAvatarUrl } from "./avatar";
 export type { ResolveAvatarUrlInput } from "./avatar";
 
 // Inline handout reference tokens (shared between chat composer, chat log
@@ -168,5 +173,10 @@ export {
 } from "./handout-tokens";
 export type { HandoutTokenSegment } from "./handout-tokens";
 
+// Page comment mention tokens (shared between the web's comment thread and the bot's notice card)
+export { splitCommentBody, commentMentionPageIds, commentPlainText } from "./comment-mention-tokens";
+export type { CommentMention, CommentSegment } from "./comment-mention-tokens";
+
 // Handout chat card parsing (shared between web chat and the Discord bot)
 export { parseHandoutCardData } from "./handout-card";
+export { parseSecretRollNotice, type SecretRollNotice } from "./secret-roll-notice";

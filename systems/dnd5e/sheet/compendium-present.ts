@@ -1,5 +1,5 @@
 /**
- * What the sheet already holds, for the compendium (UAT M6): a spell or a feature on the sheet shows
+ * What the sheet already holds, for the compendium: a spell or a feature on the sheet shows
  * 已加入 and is not added again. Kept apart from `compendium-rows.ts` so the sheet adapter can
  * read it without the row builders.
  */

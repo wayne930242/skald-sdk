@@ -1,0 +1,95 @@
+{
+  "scenarios": {
+    "promotion": {
+      "title": "桌上角色扮演冒險",
+      "page": "劇本宣傳頁",
+      "story": "故事簡介",
+      "facts": "開團前要知道",
+      "system": "系統",
+      "anySystem": "不限系統",
+      "players": "人數",
+      "duration": "時間",
+      "author": "作者",
+      "licence": "授權",
+      "version": "版本",
+      "adapted": "改編自",
+      "open": "用這個劇本開桌",
+      "loginOpen": "我是 GM，登入開桌",
+      "join": "輸入邀請碼加入",
+      "share": "分享",
+      "copied": "已複製連結",
+      "copy": "複製連結",
+      "preview": "宣傳頁",
+      "chapters": "章節",
+      "static": "減少動態效果",
+      "visible": "有連結的人都看得到",
+      "hidden": "不會公開",
+      "cover": "封面圖",
+      "copyFields": "標題與簡介",
+      "details": "系統、人數與時間",
+      "credit": "作者與授權",
+      "private": "章節、場景、線索、NPC 與主持人備註",
+      "teaser": "收到 GM 的邀請了嗎？輸入邀請碼，找到你的遊戲桌。"
+    },
+    "reader": {
+      "toc": "目錄",
+      "openToc": "開啟目錄",
+      "search": "搜尋劇本",
+      "searchPlaceholder": "搜尋場景內文",
+      "noResults": "沒有符合的場景",
+      "language": "語言",
+      "localeName": {
+        "zh-TW": "繁體中文",
+        "en": "English"
+      },
+      "resume": "繼續閱讀：{scene}",
+      "unreadable": "這份劇本的內容無法讀取。",
+      "close": "關閉",
+      "opensInNewTab": "（在新分頁開啟）",
+      "sceneLocation": "地點",
+      "sceneNpcs": "NPC",
+      "card": {
+        "npc": "NPC 卡",
+        "reference": "參考：{book}",
+        "location": "地點卡"
+      },
+      "mysteries": {
+        "heading": "案件",
+        "complexity": "複雜度 {n}",
+        "questions": "問題",
+        "clues": "線索（{n} 條）",
+        "add": "加入案件牆",
+        "adding": "加入中…"
+      }
+    },
+    "callout": {
+      "observation": "觀察",
+      "action": "行動",
+      "stress": "壓力",
+      "gm": "GM 筆記",
+      "sidebar": "補充"
+    },
+    "npc": {
+      "role": {
+        "npc": "NPC",
+        "pregen": "預建角色",
+        "creature": "怪物"
+      }
+    },
+    "attribution": {
+      "title": "出處與授權",
+      "licence": "授權",
+      "licenceName": {
+        "original": "原創，保留所有權利",
+        "publicDomain": "公有領域"
+      },
+      "credits": "製作",
+      "derivedFrom": "原作：{title}",
+      "authors": "作者：{names}",
+      "publisher": "出版：{name}",
+      "source": "原作出處",
+      "sourceLicence": "原作授權",
+      "changes": "變更：{changes}"
+    }
+  }
+}

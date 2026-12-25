@@ -43,9 +43,9 @@ export function getValueByPath(
  * - {{path1 || path2}}         - OR 運算
  *
  * @example
- * evaluateCondition("{{pulpSettings.useArchetype}}", data)
+ * evaluateCondition("{{settings.useTalents}}", data)
  * evaluateCondition("{{archetypeLabel}}", data)
- * evaluateCondition("{{era == 'cold_war'}}", data)
+ * evaluateCondition("{{era == '1920s'}}", data)
  * evaluateCondition("{{age >= 15 && age <= 89}}", data)
  */
 export function evaluateCondition(
