@@ -15,7 +15,7 @@
     "@skald/types": "workspace:*",
     "lucide-react": "0.562.0",
     "nanoid": "5.1.6",
-    "next": "16.1.3",
+    "next": "16.5.3",
     "next-intl": "4.8.1",
     "react": "19.2.3",
     "remark-gfm": "4.0.1",

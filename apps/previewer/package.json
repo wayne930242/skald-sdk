@@ -16,7 +16,7 @@
     "@skald/system-dnd5e": "workspace:*",
     "@skald/system-fate": "workspace:*",
     "@skald/types": "workspace:*",
-    "next": "16.1.3",
+    "next": "16.5.3",
     "next-intl": "4.8.1",
     "react": "19.2.3",
     "react-dom": "19.2.3",
