@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { systemPackHash } from "@skald/sheet-sdk/modules/systems";
 import { buildSystemPack } from "./build";
 import { runSystemPackCli, type SystemPackCliIo } from "./cli";
+import { jsonErrorPlace } from "./json-error";
 import { jsonCollection, markdownBlocks, markdownCollection, rulesSections, SystemPackBuildError } from "./markdown";
 import { RED_FIXTURES, writeRedFixtures } from "./red-fixtures";
 
@@ -186,5 +187,36 @@ describe("system-pack Markdown", () => {
     const fromJson = jsonCollection("hazards", { title: "Hazards", entries: [{ id: "pit", name: "Pit", text: "Deep." }] }, "h.json");
     expect(fromJson.entries[0]).toEqual({ id: "pit", name: "Pit", blocks: [{ type: "paragraph", children: [{ type: "text", value: "Deep." }] }] });
     expect(() => jsonCollection("h", { title: "H", entries: [{ id: "a", name: "A", html: "<b>" }] }, "h.json")).toThrow('unknown key "html"');
+  });
+});
+
+describe("where a JSON file is broken", () => {
+  it.each([
+    ['{\n  "a": 1\n  "b": 2\n}', "line 2, column 9: expected , or }"],
+    ['{\n  "a": [1 2]\n}', "line 2, column 10: expected , or ]"],
+    ['{\n  "a": 1,\n}', 'line 3, column 1: expected a name in "double quotes"'],
+    ['{ "a" 1 }', "line 1, column 7: expected :"],
+    ["{ a: 1 }", 'line 1, column 3: expected a name in "double quotes" or }'],
+    ['{ "a": }', "line 1, column 8: expected a value"],
+    ['{ "a": 1', "line 1, column 9: expected , or }"],
+    ["{} {}", "line 1, column 4: expected the end of the file"],
+    ["", "line 1, column 1: expected a value"],
+  ])("%j", (text, place) => expect(jsonErrorPlace(text)).toBe(place));
+
+  it("agrees with JSON.parse on what is broken", () => {
+    const text = '{ "a": [1, -2.5e3, true, null, "x\\n\\u00e9"], "b": {}, "c": [] }';
+    const parses = (value: string) => {
+      try {
+        JSON.parse(value);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    for (let at = 0; at <= text.length; at += 1) {
+      for (const changed of [text.slice(0, at) + text.slice(at + 1), ...[",", "}", "]", '"', "1", " "].map((mark) => text.slice(0, at) + mark + text.slice(at))]) {
+        expect(jsonErrorPlace(changed) === null, changed).toBe(parses(changed));
+      }
+    }
   });
 });

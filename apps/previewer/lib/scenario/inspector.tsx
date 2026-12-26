@@ -129,7 +129,7 @@ function Inventory({ draft, locale, imageUrl, dir }: Reading & { imageUrl: Image
                 {item.kind === "handout" && (
                   <tr className="border-b">
                     <td colSpan={3} className="pb-4">
-                      <HandoutItem item={item} locale={locale} images={document.images} imageUrl={imageUrl} />
+                      <HandoutItem item={item} locale={locale} images={document.images} imageUrl={imageUrl} dir={dir} manifest={draft.manifest} />
                     </td>
                   </tr>
                 )}
@@ -144,14 +144,18 @@ function Inventory({ draft, locale, imageUrl, dir }: Reading & { imageUrl: Image
   );
 }
 
-function HandoutItem({ item, locale, images, imageUrl }: {
+function HandoutItem({ item, locale, images, imageUrl, dir, manifest }: {
   item: Extract<ScenarioImportItem, { kind: "handout" }>; locale: Locale; images: Draft["document"]["images"]; imageUrl: ImageUrl;
+  dir?: string; manifest?: string;
 }) {
   const { title, caption, body, back } = item.locales[locale]!;
   const image = item.image === undefined ? undefined : images[item.image];
   const src = image && imageUrl(image.assetPath);
-  const picture = useMemo(() => image && src ? { src, width: image.width, height: image.height, caption } : undefined, [image, src, caption]);
-  return <Handout title={title} body={body} back={back} style={item.style} picture={picture} />;
+  const { imageWidth, imageAlign } = item;
+  const picture = useMemo(() => image && src ? { src, width: image.width, height: image.height, caption, imageWidth, imageAlign } : undefined,
+    [image, src, caption, imageWidth, imageAlign]);
+  const edit = dir && manifest ? { dir, handout: item.key, manifest } : undefined;
+  return <Handout title={title} body={body} back={back} style={item.style} picture={picture} edit={edit} />;
 }
 
 function Pages({ draft: { document }, locale }: Reading) {

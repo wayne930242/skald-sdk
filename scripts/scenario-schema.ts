@@ -42,6 +42,8 @@ const HELP: Record<string, string> = {
   body: "The front. Players read it once the GM shares it.",
   back: "The other side, such as a translation.",
   caption: "One line under the picture, in every language or none.",
+  imageWidth: "With image only. Whole percent of the page width (20–100). Defaults to 100 in the center, 40 on either side.",
+  imageAlign: "With image only. Center above the text, or wrap text beside a left or right picture where space permits.",
   markers: "Places on the map. Set them on the preview page with Set places.",
   at: "Percent from the left and from the top of the picture.",
   icon: "The marker's sign. Without one, a pin.",
@@ -126,6 +128,7 @@ function finish(node: Node, kind?: string): Node {
   }
   const own = node.properties?.kind?.const;
   const within = typeof own === "string" ? own : kind;
+  if (own === "handout") node.dependencies = { imageWidth: ["image"], imageAlign: ["image"] };
   // Saved from a table's settings, never written by hand.
   if (node.properties?.config) node.properties.config = { type: "object" };
   for (const [name, field] of Object.entries(node.properties ?? {})) {

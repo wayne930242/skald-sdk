@@ -1,8 +1,8 @@
 import { closeSync, constants, lstatSync, openSync, opendirSync, readSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { SCENARIO_LIMITS } from "@skald/sheet-sdk/modules/scenarios/domain/document";
+import { ScenarioFiles, ScenarioInputError } from "@skald/sheet-sdk/modules/scenarios/domain/public-submission";
 import { isSafePackagePath } from "@skald/sheet-sdk/modules/scenarios/domain/source";
-import { ScenarioFiles, ScenarioInputError } from "./scenario-files";
 import { checkScenario, diagnostic } from "./scenario-report";
 
 function directory(root: string) {

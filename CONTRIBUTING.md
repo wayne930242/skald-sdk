@@ -185,7 +185,7 @@ Selectors for anything else, `@` rules, `!important`, CSS variables and web addr
 
 ### Copy, check and submit
 
-Copy `low-tide` or `low-tide-cited` to `scenarios/submissions/<id>/`, leaving the example intact.
+Move your finished draft from `scenarios/drafts/<id>/` to `scenarios/submissions/<id>/`. Without a draft, copy `low-tide` or `low-tide-cited` there, leaving the example intact.
 The two complete scenarios beside them show a finished pack, but their licences (SA and NC-SA) rule out a submission based on them.
 Use up to 64 lowercase ASCII letters and digits separated by single hyphens, and set `key` to that ID if present.
 Keep `scenario.yaml` at the top of that folder and use the same chapter, scene and NPC IDs in each language.
@@ -207,6 +207,10 @@ bun run check:submissions "$(git rev-parse origin/main)" "$(git rev-parse HEAD)"
 
 The checker reads Git objects, so uncommitted edits do not count.
 Maintainers review and merge scenario PRs in this repository.
+
+To take your scenario down, open a PR that deletes its whole `scenarios/submissions/<id>/` folder and changes nothing else.
+After a maintainer approves and merges it, the scenario is delisted from Skald.
+Tables that already use it keep its content, and the files stay in the Git history.
 
 ## Code workflow
 
@@ -384,7 +388,7 @@ CSS 可以設定 `.letter`、`.kicker`、`.title`、`.subtitle`、`.cover`、`.t
 
 #### 複製、檢查與投稿
 
-把 `low-tide` 或 `low-tide-cited` 複製到 `scenarios/submissions/<id>/`，保留原範例。
+把寫好的草稿從 `scenarios/drafts/<id>/` 移到 `scenarios/submissions/<id>/`。沒有草稿時，把 `low-tide` 或 `low-tide-cited` 複製過去，保留原範例。
 旁邊兩部完整劇本可以參考成品的寫法，但授權分別是相同方式分享與非商業，不能改成投稿。
 識別碼最多 64 個字元，使用小寫英文字母與數字，字組之間可用單一連字號相隔。
 把 `scenario.yaml` 放在這個目錄下，若填 `key`，須與目錄的識別碼相同。
@@ -405,6 +409,10 @@ bun run check:submissions "$(git rev-parse origin/main)" "$(git rev-parse HEAD)"
 ```
 
 維護者在這個儲存庫審查並合併劇本投稿。
+
+要下架自己的劇本，請開一個 PR，刪掉整個 `scenarios/submissions/<id>/` 目錄，其他內容都不要改。
+維護者核准並合併後，劇本就從 Skald 下架。
+已經使用它的桌仍保有內容，檔案也會留在 Git 歷史裡。
 
 ### 程式碼投稿
 

@@ -75,7 +75,8 @@ if (kind === "scenario") {
   const name = JSON.stringify(rest.join(" ") || id).slice(1, -1);
   for (const file of readdirSync(join(root, folder)).filter((entry) => entry.endsWith(".json"))) {
     const path = join(root, folder, file);
-    writeFileSync(path, readFileSync(path, "utf8").replaceAll("lantern-bearers", id).replaceAll('"name": "提燈人"', () => `"name": "${name}"`));
+    writeFileSync(path, readFileSync(path, "utf8").replaceAll("lantern-bearers", id)
+      .replace('"$schema": "../../../data/', '"$schema": "../../packages/sheet-sdk/src/data/').replaceAll('"name": "提燈人"', () => `"name": "${name}"`));
   }
   const about = join(root, folder, "system.json");
   const settings = JSON.parse(readFileSync(about, "utf8")) as Record<string, unknown>;

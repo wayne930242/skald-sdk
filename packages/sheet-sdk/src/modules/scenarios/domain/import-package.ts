@@ -22,7 +22,13 @@ const handoutFace = text(32_768);
 export const HANDOUT_STYLES = ["clipping", "journal", "letter", "note", "typed", "book"] as const;
 /** One line: on a paper only the first line after a picture is set as its caption. */
 const caption = text(200).refine((value) => !/[\r\n]/.test(value));
+export const handoutLayout = z.strictObject({
+  imageWidth: z.number().int().min(20).max(100).optional(),
+  imageAlign: z.enum(["left", "center", "right"]).optional(),
+});
+export type HandoutLayout = z.infer<typeof handoutLayout>;
 const handout = (image: z.ZodType<string>) => z.strictObject({
+  ...handoutLayout.shape,
   // Without a style, the page is a plain one. A picture stands above the front's text, in every language.
   ...item, kind: z.literal("handout"), style: z.enum(HANDOUT_STYLES).optional(), image: image.optional(),
   locales: localizedOwn(z.strictObject({ title: text(120), caption: caption.optional(), body: handoutFace, back: handoutFace.optional() })),
@@ -315,6 +321,11 @@ export function importIssues(document: ScenarioDocument, versionLicence?: string
     if (entry.kind === "handout") {
       if (entry.image) checkImage(where, entry.image);
       checkTranslation(where, entry.locales, "caption");
+      for (const field of ["imageWidth", "imageAlign"] as const) {
+        if (!entry.image && entry[field] !== undefined) {
+          issues.push({ code: "manifest-invalid", detail: `${where}.${field}: add an image or omit ${field}` });
+        }
+      }
       if (!entry.image && Object.values(entry.locales).some(copy => copy.caption)) {
         issues.push({ code: "manifest-invalid", detail: `${where}.caption: add an image or omit caption` });
       }

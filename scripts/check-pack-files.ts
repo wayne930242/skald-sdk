@@ -11,17 +11,12 @@
  */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { containsPackSchema } from "@skald/sheet-sdk/modules/scenarios/domain/public-submission";
 
 /** The one pack file this repository keeps: the example the documentation walks through. */
 export const ALLOWED_PACK_FILES = ["systems/dnd5e/content-pack/open/example/lantern-table.pack.json"];
 
 const SKIPPED_DIRECTORIES = new Set([".git", "node_modules", ".next", ".turbo", "coverage", ".skald"]);
-const PACK_SCHEMA = /"\$schema"\s*:\s*"skald\/(?:content-)?pack\/v\d+"|"\$?schema"\s*:\s*"skald\/system-pack\/v\d+"/;
-
-export function containsPackSchema(json: string): boolean {
-  return PACK_SCHEMA.test(json);
-}
-
 export function findPackFiles(root: string): string[] {
   const found: string[] = [];
   const walk = (directory: string) => {

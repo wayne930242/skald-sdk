@@ -53,6 +53,19 @@ A pack’s folder holds these files. Change one at a time:
 
 [Fields, formulas and rolls](sheet-fields.md) explains what goes in `schema.json` and `dsl-roll-rules.json`, with examples.
 
+The smallest `wizard.json` has one step that fills in a field of the sheet, here a `select` field named `vehicle`:
+
+```json
+{
+  "$schema": "skald/wizard/v1",
+  "steps": [
+    { "id": "ride", "type": "fill", "title": "What do you ride?", "inputs": [{ "target": { "field": "vehicle" }, "required": true }] }
+  ]
+}
+```
+
+[wizard.schema.json](../packages/sheet-sdk/src/data/schemas/wizard.schema.json) lists every kind of step.
+
 A pack has one content language. Switching the previewer’s language does not translate its rules. A pack can’t contain code, HTML, images or CSS `url()`. It can use the built-in Game-Icons, and rules text can link to HTTPS addresses.
 
 Run `bun run system-pack build <source folder> --out my-game.json` to make the JSON file with its hashes, then `bun run system-pack check my-game.json`. A pass means that the format, hashes and links are valid, and that the sheet’s formulas and styles work. A refusal names the word or style at fault. The site runs its own import check as well. The wizard’s structure is checked offline, but whether each step finds the data it needs, and how the wizard looks, can only be checked on the site.

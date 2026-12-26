@@ -1,5 +1,6 @@
 import { GM_NOTE_ATTR, HIDDEN_LINE_ATTR, PLACE_MENTION_ATTR, REVEAL_BLOCK_ATTR, REVEAL_PLACEHOLDER_ATTR } from "../../domain/page-marks";
 import type { PaperKind } from "../../domain/page-paper";
+import { pictureFrame } from "../../domain/picture-frame";
 
 /** What a block is on its paper, for paper.css. */
 type Part =
@@ -344,8 +345,17 @@ export function dress(root: HTMLElement, kind: PaperKind): Dressed {
       if (sheets && blocks.length > 0 && passage !== written[0]) sheet = newSheet();
     }
     sheet.append(...blocks);
-    pictures(blocks, parts);
-    KINDS[kind](blocks, parts, passage === written.at(-1));
+    // A framed caption is never a headline or a date, even when it is long. The first
+    // line beside the picture still opens the letter, clipping or journal.
+    const prose = blocks.filter((block) => {
+      const frame = pictureFrame(block);
+      if (!frame) return true;
+      parts.mark(frame.picture, "picture");
+      parts.mark(frame.caption, "caption");
+      return false;
+    });
+    pictures(prose, parts);
+    KINDS[kind](prose, parts, passage === written.at(-1));
   }
   return { props: parts.props, script: han * 5 > text.length ? "han" : "latin" };
 }

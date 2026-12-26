@@ -77,6 +77,10 @@ export function readScenarioManifest(raw: unknown, report: Report) {
       diagnostics.push({ code: "manifest-invalid", detail: `${path}: use ${SCENARIO_MARKER_ICONS.join(", ")} or omit icon` });
     } else if (issue.path[0] === "inventory" && issue.path[2] === "markers" && issue.path[4] === "visibility") {
       diagnostics.push({ code: "manifest-invalid", detail: `${path}: use gm or public` });
+    } else if (issue.path[0] === "inventory" && issue.path[2] === "imageWidth") {
+      diagnostics.push({ code: "manifest-invalid", detail: `${path}: use a whole percent from 20 to 100` });
+    } else if (issue.path[0] === "inventory" && issue.path[2] === "imageAlign") {
+      diagnostics.push({ code: "manifest-invalid", detail: `${path}: use left, center or right` });
     } else if (issue.path[0] === "inventory" && issue.path[2] === "style") {
       diagnostics.push({ code: "manifest-invalid", detail: `${path}: use ${HANDOUT_STYLES.join(", ")} or omit style` });
     } else if (issue.path[0] === "newTable" && issue.code === "invalid_value" && issue.values.length > 1) {

@@ -412,6 +412,21 @@
           {
             "type": "object",
             "properties": {
+              "imageWidth": {
+                "type": "integer",
+                "minimum": 20,
+                "maximum": 100,
+                "description": "With image only. Whole percent of the page width (20–100). Defaults to 100 in the center, 40 on either side."
+              },
+              "imageAlign": {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "center",
+                  "right"
+                ],
+                "description": "With image only. Center above the text, or wrap text beside a left or right picture where space permits."
+              },
               "key": {
                 "type": "string",
                 "maxLength": 64,
@@ -542,7 +557,15 @@
               "kind",
               "locales"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "dependencies": {
+              "imageWidth": [
+                "image"
+              ],
+              "imageAlign": [
+                "image"
+              ]
+            }
           },
           {
             "type": "object",

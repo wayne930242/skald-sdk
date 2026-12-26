@@ -53,6 +53,19 @@ bun run dev
 
 `schema.json` 和 `dsl-roll-rules.json` 的寫法，見[欄位、公式與擲骰](sheet-fields.zh-TW.md)，裡面有範例。
 
+最小的 `wizard.json` 只有一個步驟，用來填角色卡的一個欄位。這裡是名為 `vehicle` 的 `select` 欄位：
+
+```json
+{
+  "$schema": "skald/wizard/v1",
+  "steps": [
+    { "id": "ride", "type": "fill", "title": "你騎什麼車？", "inputs": [{ "target": { "field": "vehicle" }, "required": true }] }
+  ]
+}
+```
+
+其他步驟種類都列在 [wizard.schema.json](../packages/sheet-sdk/src/data/schemas/wizard.schema.json)。
+
 一套包只用一種內容語言；預覽器切換語言不會翻譯規則。包內不能放程式碼、HTML、圖片或 CSS `url()`。圖示可使用內建 Game-Icons，規則內文可連到 HTTPS 網址。
 
 用 `bun run system-pack build <來源目錄> --out my-game.json` 產生含雜湊的 JSON 檔，再用 `bun run system-pack check my-game.json` 檢查。檢查通過表示檔案格式、雜湊與包內連結沒有問題，角色卡的公式和樣式也能用；沒通過時，會指出是哪個字或哪個樣式有問題。網站匯入時還會再檢查一次。精靈的結構可離線檢查，步驟是否能讀到所需資料則要上站驗證；精靈介面也只能在網站試跑。

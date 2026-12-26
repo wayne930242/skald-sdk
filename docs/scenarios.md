@@ -170,6 +170,8 @@ How the clues fit together, for the GM.
 `icon` is `ticket`, `letter`, `key`, `clock`, `photo`, `document`, `object` or `place`.
 `detail`, `icon` and `image` are optional.
 To show players a picture, use a clue or [a handout with an `image`](../CONTRIBUTING.md#check-and-submit-a-scenario).
+Beside `image`, set `imageWidth` (a whole percent from 20 to 100) and `imageAlign` (`left`, `center` or `right`), or choose **Set picture layout** in the local preview.
+Text wraps beside a left or right picture where space permits (default width 40%); a centered picture sits above the text.
 
 ## Maps
 
@@ -280,7 +282,7 @@ An editor that knows YAML schemas, such as VS Code with the YAML extension, read
 
 Open [the scenario preview](http://localhost:3100/en/scenario). It opens the scenario you changed last.
 Each time you save a file, the page checks the folder again, shows whether it compiled and updates the scenario.
-If it didn’t compile, the page lists the problems with their files and lines and keeps the last version that did. **Copy the problems** copies the list, for a question or for an AI assistant.
+If it didn’t compile, the page lists each problem with its file and the line or field, and keeps the last version that did. **Copy the problems** copies the list, for a question or for an AI assistant.
 After you add a new scenario folder, reload the page.
 
 ### Add content from a form

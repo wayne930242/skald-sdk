@@ -19,6 +19,22 @@
       "failed": "Not sent. Is the local server still running?",
       "kept": "Stays on this computer, where your agent reads it."
     },
+    "picture": {
+      "edit": "Set picture layout",
+      "title": "Picture layout: {title}",
+      "how": "This applies to every language. Text wraps beside a left or right picture where there’s room.",
+      "width": "Width (%)",
+      "position": "Position",
+      "left": "Left",
+      "center": "Center",
+      "right": "Right",
+      "reset": "Reset layout",
+      "save": "Save to scenario.yaml",
+      "cancel": "Cancel",
+      "invalid": "Enter a whole number from 20 to 100, or leave the width blank.",
+      "changed": "Couldn’t save. Close this window and reopen it with the latest scenario.yaml.",
+      "failed": "Couldn’t save. Check that the previewer is running and the folder is writable."
+    },
     "map": {
       "edit": "Set places",
       "legend": "A dashed edge: only the GMs see it.",

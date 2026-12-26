@@ -2,6 +2,7 @@ import { createElement, useMemo, type ReactNode } from "react";
 import type { PaperKind } from "../../domain/page-paper";
 import { dress, type Dressed } from "./dress";
 import { Paper } from "./paper";
+import { pictureFrame } from "../../domain/picture-frame";
 
 type DrawPicture = (image: HTMLImageElement, key: number) => ReactNode;
 
@@ -11,14 +12,14 @@ function draw(parent: Element, parts: Dressed["props"], picture: DrawPicture | u
     if (!(node instanceof HTMLElement)) return node.textContent;
     if (node instanceof HTMLImageElement) return picture?.(node, key);
     const start = node instanceof HTMLOListElement && node.start !== 1 ? { start: node.start } : undefined;
-    return createElement(node.tagName.toLowerCase(), { key, ...start, ...parts.get(node) }, ...draw(node, parts, picture));
+    return createElement(node.tagName.toLowerCase(), { key, ...start, ...pictureFrame(node)?.props, ...parts.get(node) }, ...draw(node, parts, picture));
   });
 }
 
 export interface PlainPaperProps {
   /** One side of a page, in elements that the caller made itself: never the parsed markup of a page. */
   body: HTMLElement;
-  kind: PaperKind;
+  kind?: PaperKind;
   /** Without it no picture is drawn. */
   picture?: DrawPicture;
 }
@@ -28,8 +29,9 @@ export function PlainPaper({ body, kind, picture }: PlainPaperProps) {
   const { script, content } = useMemo(() => {
     // Laid out in a copy: dress takes the tree apart.
     const root = body.cloneNode(true) as HTMLElement;
+    if (!kind) return { content: draw(root, new Map(), picture), script: undefined };
     const { props, script } = dress(root, kind);
     return { script, content: draw(root, props, picture) };
   }, [body, kind, picture]);
-  return <Paper kind={kind} script={script}>{content}</Paper>;
+  return kind ? <Paper kind={kind} script={script}>{content}</Paper> : <div className="flow-root">{content}</div>;
 }

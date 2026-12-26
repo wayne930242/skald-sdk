@@ -138,9 +138,11 @@ export function AgentChat({ about, compiled, area, own = false }: AgentChatProps
       </header>
       <ol ref={list} role="log" aria-label={t("messages")} className="min-h-24 flex-1 space-y-3 overflow-y-auto p-4 text-sm">
         {entries.length === 0 && <li className="text-muted-foreground">{t("empty")}</li>}
-        {entries.map(({ id, from, text, quote }) => (
+        {entries.map(({ id, from, text, quote, about: page }) => (
           <li key={id} className={from === "author" ? "ms-8 rounded-md bg-muted p-3" : "me-8 rounded-md border p-3"}>
             <p className="font-semibold">{t(from)}</p>
+            {/* One conversation serves every folder, as one agent does. */}
+            {page && page !== about && <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{page}</p>}
             {quote && <blockquote className="my-1 line-clamp-3 border-s-2 ps-2 text-muted-foreground">{quote}</blockquote>}
             <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{text}</p>
           </li>

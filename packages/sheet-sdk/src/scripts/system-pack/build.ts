@@ -7,6 +7,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { SYSTEM_PACK_SCHEMA_ID, systemPackHash } from "@skald/sheet-sdk/modules/systems";
+import { jsonErrorPlace } from "./json-error";
 import { jsonCollection, markdownCollection, rulesSections, SystemPackBuildError } from "./markdown";
 
 /** The version of this build tool, written to `manifest.sdk`. */
@@ -38,10 +39,11 @@ const IGNORED_SYSTEM_KEYS = new Set(["$schema", "author", "schema", "template", 
 const SUBFOLDERS = new Set(["game", "rules", "entries"]);
 
 function readJson(file: string): unknown {
+  const text = readFileSync(file, "utf8");
   try {
-    return JSON.parse(readFileSync(file, "utf8"));
+    return JSON.parse(text);
   } catch (error) {
-    throw new SystemPackBuildError(`${file}: ${error instanceof Error ? error.message : String(error)}`);
+    throw new SystemPackBuildError(`${file}: ${jsonErrorPlace(text) ?? (error instanceof Error ? error.message : String(error))}`);
   }
 }
 

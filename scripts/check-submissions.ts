@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { SCENARIO_LIMITS } from "@skald/sheet-sdk/modules/scenarios/domain/document";
+import { packageFile, ScenarioFiles, ScenarioInputError } from "@skald/sheet-sdk/modules/scenarios/domain/public-submission";
 import { idSchema } from "@skald/sheet-sdk/modules/scenarios/domain/schema-values";
-import { packageFile, ScenarioFiles, ScenarioInputError } from "./scenario-files";
 import { checkScenario, diagnostic } from "./scenario-report";
 
 const root = "scenarios/submissions";
@@ -75,15 +75,22 @@ async function check(args: string[]) {
     }
   }
   if (!ids.size) return "code";
+  // A deleted folder delists the scenario: nothing is left to check, but the PR may do nothing else.
+  const removed = [...ids].filter((id) => !fields("ls-tree", "--full-tree", "-rz", "--name-only", head, "--", `${root}/${id}/`).length);
+  if (removed.length && ids.size > 1) throw new ScenarioInputError("mixed removal: remove one submission in its own pull request");
   diagnostic(`submission ${head}; manual review required for asset rights, attribution and CLA §4`);
   let valid = true;
   for (const id of ids) {
     const dir = `${root}/${id}`;
     try {
-      const input = snapshot(head, dir);
       if (merge && git("diff", "--no-ext-diff", "--no-textconv", "--ignore-submodules=none", "--name-only", "-z", head, merge, "--", dir).length) {
         throw new ScenarioInputError("scenario changed in test merge; update the branch");
       }
+      if (removed.includes(id)) {
+        diagnostic(`${dir}: removed; merging delists the scenario`);
+        continue;
+      }
+      const input = snapshot(head, dir);
       if (!await checkScenario(input, dir, id)) valid = false;
     } catch (error) {
       diagnostic(`${dir}: ${error}`);

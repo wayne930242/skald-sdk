@@ -291,6 +291,32 @@
   }
 }
 
+/* A handout's explicit frame owns the percentage, including the caption and, at
+   the side, its rule. If less than 12em of text would fit after a 1em gutter,
+   reserve the remaining width as margin: the first line starts below the float.
+   This uses the actual line width, even on a small sheet in a wide window. */
+[data-picture-frame] {
+  --room: calc(100% - var(--picture-width));
+  --gutter: clamp(min(1em, var(--room)), (13em - var(--room)) * 10000, var(--room));
+  margin: 0 auto 0.75em;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+[data-picture-frame="left"] { float: left; margin: 0 var(--gutter) 0.75em 0; }
+[data-picture-frame="right"] { float: right; margin: 0 0 0.75em var(--gutter); }
+:is([data-sheet], .prose):has(> [data-picture-frame]) { display: flow-root; }
+[data-page-paper="clipping"] [data-picture-frame] ~ [data-columns] { columns: auto; }
+[data-picture-frame] > p:first-child { margin: 0; }
+[data-picture-frame] > p + p { margin: 0.4em 0 0; }
+[data-picture-frame] > hr { margin: 0.6em auto 0; max-width: 100%; }
+[data-picture-frame] > p :is(img, [data-page-picture]) {
+  float: none;
+  width: 100% !important; /* Override the button's inline percentage, already applied to the frame. */
+  max-width: 100%;
+  height: auto;
+  margin: 0;
+}
+
 /* What a reading pane puts round a picture (page-picture.tsx) has classes of its own. */
 [data-page-paper] [data-part="picture"] > [data-page-picture] { margin: 0 auto; border-radius: 0; }
 [data-page-paper] [data-part="picture"] > [data-page-picture] + [data-page-picture] { margin-top: 0.5em; }

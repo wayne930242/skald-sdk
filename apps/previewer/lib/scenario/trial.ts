@@ -18,7 +18,8 @@ export interface Examples {
   cited: Example;
 }
 
-export type Draft = Extract<ScenarioPreview, { ok: true }>;
+/** Base64 of the exact scenario.yaml this local draft compiled, including its comments and line ends. */
+export type Draft = Extract<ScenarioPreview, { ok: true }> & { manifest?: string };
 export type Viewport = "phone" | "desktop";
 export type Selection = { kind: keyof Examples } | { kind: "zip"; file: File } | { kind: "folder"; dir: string };
 export type ImageUrl = (assetPath: string) => string | undefined;
@@ -45,7 +46,10 @@ async function checkFolder(dir: string, folder: FolderFiles): Promise<ScenarioPr
   const label = `scenarios/${dir}`;
   const files = "files" in folder ? new Map(folder.files.map(([name, data]) => [name, bytesOf(data)])) : new Map<string, Uint8Array>();
   const report = await previewScenario({ kind: "files", label, files }, SYSTEM_SLUGS);
-  if ("files" in folder) return report;
+  if ("files" in folder) {
+    const draft = { ...report, manifest: folder.files.find(([path]) => path === "scenario.yaml")?.[1] };
+    return draft;
+  }
   return { ...report, ok: false, document: null, meta: null, images: null, issues: [{ severity: "error", code: "source-too-large", path: "" }] };
 }
 
